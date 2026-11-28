@@ -2,7 +2,10 @@ import { v } from "convex/values";
 import { query } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { requireAdmin } from "./lib/auth";
-import { computeMetrics } from "./lib/metrics";
+import { computeMetrics, parseTime } from "./lib/metrics";
+import { vChecklist } from "./schema";
+
+const CHECKLIST_KEYS = Object.keys(vChecklist.fields) as (keyof typeof vChecklist.type)[];
 
 /** Indicateurs de l'admin sur une période (toutes les lignes ou une seule). */
 export const overview = query({
@@ -17,15 +20,18 @@ export const overview = query({
 
     const allEntries: Doc<"cartonEntries">[] = [];
     const allAttendance: Doc<"attendance">[] = [];
+    const allAssignments: Doc<"runAssignments">[] = [];
     const runsById = new Map<Id<"articleRuns">, Doc<"articleRuns">>();
     const dayById = new Map(days.map((d) => [d._id, d]));
 
     for (const d of days) {
-      const [entries, att, runs] = await Promise.all([
+      const [entries, att, runs, assignments] = await Promise.all([
         ctx.db.query("cartonEntries").withIndex("by_day", (q) => q.eq("dayId", d._id)).collect(),
         ctx.db.query("attendance").withIndex("by_day", (q) => q.eq("dayId", d._id)).collect(),
         ctx.db.query("articleRuns").withIndex("by_day", (q) => q.eq("dayId", d._id)).collect(),
+        ctx.db.query("runAssignments").withIndex("by_day", (q) => q.eq("dayId", d._id)).collect(),
       ]);
+      allAssignments.push(...assignments);
       allEntries.push(...entries);
       allAttendance.push(...att);
       for (const r of runs) runsById.set(r._id, r);
@@ -88,6 +94,27 @@ export const overview = query({
       .sort((a, b) => b.absences - a.absences || b.retards - a.retards)
       .slice(0, 15);
 
+    // Cartons par heure de début de chariot (trous comblés entre la première et la dernière heure).
+    const hourMap = new Map<number, number>();
+    for (const e of allEntries) {
+      const h = Math.floor(parseTime(e.hDebut) / 60);
+      hourMap.set(h, (hourMap.get(h) ?? 0) + e.qCartons);
+    }
+    const hours = [...hourMap.keys()];
+    const byHour =
+      hours.length === 0
+        ? []
+        : Array.from({ length: Math.max(...hours) - Math.min(...hours) + 1 }, (_, i) => {
+            const hour = Math.min(...hours) + i;
+            return { hour, cartons: hourMap.get(hour) ?? 0 };
+          });
+
+    const runs = [...runsById.values()];
+    const checklist = CHECKLIST_KEYS.map((key) => ({
+      key,
+      pct: runs.length === 0 ? 0 : (runs.filter((r) => r.checklist[key]).length / runs.length) * 100,
+    }));
+
     const pointages = allAttendance.length;
     const absents = allAttendance.filter((a) => a.status === "absent").length;
 
@@ -96,6 +123,24 @@ export const overview = query({
       daysCount: days.length,
       pending: days.filter((d) => d.status === "submitted").length,
       drafts: days.filter((d) => d.status === "draft").length,
+      statuses: {
+        draft: days.filter((d) => d.status === "draft").length,
+        submitted: days.filter((d) => d.status === "submitted").length,
+        validated: days.filter((d) => d.status === "validated").length,
+      },
+      attendanceTotals: {
+        presents: allAttendance.filter((a) => a.status === "present").length,
+        retards: allAttendance.filter((a) => a.status === "retard").length,
+        absents,
+      },
+      tasks: {
+        R: allAssignments.filter((a) => a.task === "R").length,
+        S: allAssignments.filter((a) => a.task === "S").length,
+        P: allAssignments.filter((a) => a.task === "P").length,
+      },
+      runsCount: runs.length,
+      byHour,
+      checklist,
       tauxAbsence: pointages === 0 ? 0 : (absents / pointages) * 100,
       byDate,
       byArticle,

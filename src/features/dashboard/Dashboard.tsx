@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { useQuery } from "convex/react";
 import { Archive, ChevronRight, Inbox } from "lucide-react";
-import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { Dot, PageTitle, Segmented, Select, Spinner } from "../../components/ui";
@@ -16,6 +16,53 @@ const WARN_SOFT = "rgba(166,95,23,0.45)";
 const tick = { fill: "#656873", fontSize: 11, fontFamily: "IBM Plex Mono, monospace" };
 const tooltipStyle = { borderRadius: 10, border: "1px solid rgba(17,24,39,0.14)", boxShadow: "0 8px 24px rgba(0,0,0,0.06)", fontSize: 13 };
 const pct = (n: number) => `${fmtNum(n, 2)} %`;
+const OK = "#2e7d4f";
+const WARN = "#a65f17";
+const MUTED = "#c9c5bc";
+
+/** Libellés courts des 7 points FOR-PRD-023, pour le graphique. */
+const CHECKLIST_SHORT: Record<string, string> = {
+  eliminationAncienArticle: "Élimination ancien article",
+  cartonSemiComplet: "Carton semi complet",
+  nettoyageLigne: "Nettoyage de ligne",
+  preparationNouvelArticle: "Préparation nouvel article",
+  verificationDatage: "Vérification datage",
+  controle5Premiers: "Contrôle 5 premiers",
+  suiviEffectifs: "Suivi des effectifs",
+};
+
+/** Anneau avec légende : une part par catégorie, total au centre. */
+function Donut({ data, total, unit }: { data: { name: string; value: number; color: string }[]; total: number; unit: string }) {
+  return (
+    <div>
+      <div className="relative">
+        <ResponsiveContainer width="100%" height={150}>
+          <PieChart>
+            <Pie data={total === 0 ? [{ name: "", value: 1, color: MUTED }] : data} dataKey="value" nameKey="name" innerRadius={46} outerRadius={64} stroke="none" isAnimationActive={false}>
+              {(total === 0 ? [{ color: MUTED }] : data).map((d, i) => <Cell key={i} fill={d.color} />)}
+            </Pie>
+            {total > 0 && <Tooltip contentStyle={tooltipStyle} />}
+          </PieChart>
+        </ResponsiveContainer>
+        <div className="pointer-events-none absolute inset-0 grid place-items-center text-center">
+          <div>
+            <p className="font-mono text-lg font-medium leading-6 text-fg">{fmtInt(total)}</p>
+            <p className="text-xs text-fg3">{unit}</p>
+          </div>
+        </div>
+      </div>
+      <ul className="mt-2 space-y-1 text-xs">
+        {data.map((d) => (
+          <li key={d.name} className="flex items-center gap-2">
+            <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: d.color }} />
+            <span className="flex-1 text-fg2">{d.name}</span>
+            <span className="font-mono text-fg">{fmtInt(d.value)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 function Stat({ label, value, sub }: { label: string; value: string; sub: string }) {
   return (
@@ -111,6 +158,36 @@ export function Dashboard() {
             <Stat label="Déchet boîte" value={pct(data.totals.pctBoite)} sub={`DS ${fmtNum(data.totals.pctDS)} · BE ${fmtNum(data.totals.pctBE)} · BQ ${fmtNum(data.totals.pctBQ)}`} />
           </div>
 
+          <Panel title="Production par jour" aside={<span className="font-mono text-xs text-fg3">cartons</span>}>
+            {data.byDate.length === 0 ? (
+              <p className="py-12 text-center text-sm text-fg3">Aucune production sur la période</p>
+            ) : (
+              <ResponsiveContainer width="100%" height={200}>
+                <BarChart data={data.byDate} margin={{ top: 8, right: 0, bottom: 0, left: -16 }}>
+                  <CartesianGrid stroke={GRID} vertical={false} />
+                  <XAxis dataKey="date" tickFormatter={short} tick={tick} axisLine={false} tickLine={false} />
+                  <YAxis tick={tick} axisLine={false} tickLine={false} allowDecimals={false} width={48} />
+                  <Tooltip contentStyle={tooltipStyle} formatter={(v) => fmtInt(Number(v))} labelFormatter={(d) => fmtDate(String(d))} cursor={{ fill: "rgba(26,31,43,0.04)" }} />
+                  <Bar dataKey="totalCartons" name="Cartons" fill={INK} radius={[3, 3, 0, 0]} maxBarSize={32} />
+                </BarChart>
+              </ResponsiveContainer>
+            )}
+          </Panel>
+
+          {data.byHour.length > 0 && (
+            <Panel title="Cartons par heure" aside={<span className="font-mono text-xs text-fg3">heure de début du chariot</span>}>
+              <ResponsiveContainer width="100%" height={180}>
+                <BarChart data={data.byHour} margin={{ top: 8, right: 0, bottom: 0, left: -16 }}>
+                  <CartesianGrid stroke={GRID} vertical={false} />
+                  <XAxis dataKey="hour" tickFormatter={(h) => `${h}h`} tick={tick} axisLine={false} tickLine={false} />
+                  <YAxis tick={tick} axisLine={false} tickLine={false} allowDecimals={false} width={48} />
+                  <Tooltip contentStyle={tooltipStyle} formatter={(v) => fmtInt(Number(v))} labelFormatter={(h) => `${h}h – ${Number(h) + 1}h`} cursor={{ fill: "rgba(26,31,43,0.04)" }} />
+                  <Bar dataKey="cartons" name="Cartons" fill={FG2} radius={[3, 3, 0, 0]} maxBarSize={28} />
+                </BarChart>
+              </ResponsiveContainer>
+            </Panel>
+          )}
+
           <Panel
             title="Déchets par jour"
             aside={
@@ -165,6 +242,98 @@ export function Dashboard() {
                     <span className="font-mono text-xs text-fg2">
                       {fmtInt(l.totalCartons)} cartons · {fmtNum(l.cadenceCartons)} c/min · {pct(l.pctBoite)}
                     </span>
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          )}
+
+          {data.totals.totalDC + data.totals.totalDB > 0 && (
+            <Panel title="Déchets par type" aside={<span className="font-mono text-xs text-fg3">quantités</span>}>
+              <ResponsiveContainer width="100%" height={190}>
+                <BarChart
+                  layout="vertical"
+                  data={[
+                    { code: "CF", label: "Cartons fournisseurs", value: data.totals.qteCF },
+                    { code: "MC", label: "Mise en carton", value: data.totals.qteMC },
+                    { code: "DS", label: "Défaut de sertissage", value: data.totals.qteDS },
+                    { code: "BE", label: "Boîte emballage", value: data.totals.qteBE },
+                    { code: "BQ", label: "Boîte pour qualité", value: data.totals.qteBQ },
+                  ]}
+                  margin={{ top: 0, right: 16, bottom: 0, left: 0 }}
+                >
+                  <CartesianGrid stroke={GRID} horizontal={false} />
+                  <XAxis type="number" tick={tick} axisLine={false} tickLine={false} allowDecimals={false} />
+                  <YAxis type="category" dataKey="code" tick={tick} axisLine={false} tickLine={false} width={32} />
+                  <Tooltip contentStyle={tooltipStyle} formatter={(v) => fmtInt(Number(v))} labelFormatter={(_, p) => (p?.[0]?.payload ? `${p[0].payload.code} · ${p[0].payload.label}` : "")} cursor={{ fill: "rgba(26,31,43,0.04)" }} />
+                  <Bar dataKey="value" name="Quantité" radius={[0, 3, 3, 0]} maxBarSize={22}>
+                    {["CF", "MC", "DS", "BE", "BQ"].map((c, i) => <Cell key={c} fill={i < 2 ? INK : FG2} />)}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+              <p className="mt-2 text-xs text-fg3">Bleu : déchets carton · gris : déchets boîte</p>
+            </Panel>
+          )}
+
+          <div className="grid grid-cols-2 gap-3">
+            <Panel title="Journées">
+              <Donut
+                total={data.daysCount}
+                unit="journées"
+                data={[
+                  { name: "Validées", value: data.statuses.validated, color: INK },
+                  { name: "À valider", value: data.statuses.submitted, color: WARN },
+                  { name: "Brouillons", value: data.statuses.draft, color: MUTED },
+                ]}
+              />
+            </Panel>
+            <Panel title="Appel">
+              <Donut
+                total={data.attendanceTotals.presents + data.attendanceTotals.retards + data.attendanceTotals.absents}
+                unit="pointages"
+                data={[
+                  { name: "Présents", value: data.attendanceTotals.presents, color: OK },
+                  { name: "Retards", value: data.attendanceTotals.retards, color: WARN },
+                  { name: "Absents", value: data.attendanceTotals.absents, color: BAD },
+                ]}
+              />
+            </Panel>
+          </div>
+
+          {data.tasks.R + data.tasks.S + data.tasks.P > 0 && (
+            <Panel title="Affectations par tâche" aside={<span className="font-mono text-xs text-fg3">FOR-PRD-024</span>}>
+              <ResponsiveContainer width="100%" height={130}>
+                <BarChart
+                  layout="vertical"
+                  data={[
+                    { name: "Remplissage", value: data.tasks.R },
+                    { name: "Scotcheuse", value: data.tasks.S },
+                    { name: "Palettisation", value: data.tasks.P },
+                  ]}
+                  margin={{ top: 0, right: 16, bottom: 0, left: 0 }}
+                >
+                  <CartesianGrid stroke={GRID} horizontal={false} />
+                  <XAxis type="number" tick={tick} axisLine={false} tickLine={false} allowDecimals={false} />
+                  <YAxis type="category" dataKey="name" tick={{ ...tick, fontFamily: "IBM Plex Sans, sans-serif" }} axisLine={false} tickLine={false} width={96} />
+                  <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "rgba(26,31,43,0.04)" }} />
+                  <Bar dataKey="value" name="Affectations" fill={INK} radius={[0, 3, 3, 0]} maxBarSize={22} />
+                </BarChart>
+              </ResponsiveContainer>
+            </Panel>
+          )}
+
+          {data.runsCount > 0 && (
+            <Panel title="Checklist nouvel article" aside={<span className="font-mono text-xs text-fg3">{data.runsCount} article(s) · FOR-PRD-023</span>}>
+              <ul className="space-y-3">
+                {data.checklist.map((c) => (
+                  <li key={c.key}>
+                    <div className="flex items-baseline justify-between gap-3 text-sm">
+                      <span className="truncate text-fg">{CHECKLIST_SHORT[c.key] ?? c.key}</span>
+                      <span className="shrink-0 font-mono text-xs text-fg2">{fmtNum(c.pct, 0)} %</span>
+                    </div>
+                    <div className="mt-1.5 h-1.5 rounded-full bg-raised">
+                      <div className={`h-1.5 rounded-full ${c.pct >= 100 ? "bg-ok" : c.pct >= 80 ? "bg-accent" : "bg-warn"}`} style={{ width: `${c.pct}%` }} />
+                    </div>
                   </li>
                 ))}
               </ul>
