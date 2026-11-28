@@ -43,11 +43,6 @@ function TabList<T extends string>({ tabs, value, onChange, label, variant }: { 
   );
 }
 
-/** Onglets principaux de la journée (Appel / Production) : gros boutons segmentés. */
-export const SectionTabs = <T extends string>(p: { tabs: Tab<T>[]; value: T; onChange: (t: T) => void }) => (
-  <TabList {...p} label="Sections de la journée" variant="section" />
-);
-
 /** Sous-onglets de la production (Articles, Carton, Datage, Visa) : texte souligné, plus discret. */
 export const SubTabs = <T extends string>(p: { tabs: Tab<T>[]; value: T; onChange: (t: T) => void; label: string }) => <TabList {...p} variant="sub" />;
 

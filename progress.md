@@ -32,6 +32,16 @@ Ligne « 2 / Emb », articles « Sidi Ach HV » et « La Goulette HV », 4 opér
 - E-mail : envoi du lien de confirmation par Resend vérifié (statut « delivered ») sur le dev.
 - Production : connexion `admin` et `chef1` testée sur le site Vercel.
 
+## Articles : affectation à la création, article en cours (28/11/2026)
+- La fiche « Nouvel article » contient l'affectation R/S/P de chaque présent ; l'équipe du dernier article est proposée d'office. Bouton « Enregistrer et ajouter un autre article ».
+- Article **en cours** tant qu'il n'a pas d'heure de fin. Bouton « Terminer l'article » (heure de fin = maintenant, corrigeable dans « Modifier ») ; créer un nouvel article termine automatiquement celui en cours sur la ligne.
+- Un opérant affecté à un article en cours (toutes lignes, même date) ne peut pas être affecté ailleurs avant la fin de cet article (`convex/lib/assignments.ts`, `lib/busy.ts`, test `runs.test.ts`).
+- Chariots : la liste montre le détail des déchets et un bouton « Modifier » bien visible (la correction existait déjà en touchant la ligne).
+- Code : articles et affectations déplacés de `days.ts` vers `convex/runs.ts` ; droits communs dans `convex/lib/dayAccess.ts`.
+
+## Accueil de la journée (28/11/2026)
+- À l'ouverture de la journée, deux grandes tuiles **Appel** et **Production** (avec l'avancement) ; « Accueil » en haut de chaque écran (ou le bouton retour du téléphone) ramène au choix. « Ouvrir la journée et faire l'appel » mène directement à l'appel.
+
 ## À faire ensuite
 - Production : avant de pousser, vérifier qu'aucun pointage « retard » n'existe (sinon le déploiement du schéma échoue) et que les opérants ont un matricule numérique (les « Test » T001 à T004 ne pourront plus être modifiés).
 - Rapports : l'admin doit confirmer son e-mail (Plus → E-mail de connexion) pour les recevoir ; sans domaine vérifié chez Resend, l'envoi ne marche que vers l'adresse du compte Resend.

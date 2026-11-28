@@ -4,7 +4,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { requireAdmin } from "./lib/auth";
 import { isWorking } from "./lib/attendance";
 import { vAttendance } from "./schema";
-import { dropAssignments } from "./days";
+import { dropAssignments } from "./lib/dayAccess";
 
 /* ------------------------------------------------------------------ */
 /* Calendrier de présence (admin)                                      */

@@ -1,10 +1,11 @@
 import { Link, useParams } from "react-router";
 import { useQuery } from "convex/react";
-import { AlertTriangle, ChevronLeft } from "lucide-react";
+import { AlertTriangle, ChevronLeft, ClipboardCheck, Package } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { Spinner } from "../../components/ui";
-import { NextStep, SectionTabs, SubTabs } from "./DayTabs";
+import { NextStep, SubTabs } from "./DayTabs";
+import { BackHome, DayHome } from "./DayHome";
 import { useDayTabs } from "./useDayTabs";
 import { fmtDate } from "../../lib/format";
 import { StatusBadge } from "./StatusBadge";
@@ -60,15 +61,19 @@ export function DayPage({ dayId: dayIdProp, isAdmin }: { dayId?: Id<"productionD
         </div>
       )}
 
-      <div className="sticky top-0 z-10 -mx-4 mb-5 space-y-2 bg-page/95 px-4 py-2 backdrop-blur-sm">
-        <SectionTabs
-          value={section}
-          onChange={setSection}
-          tabs={[
-            { id: "appel", label: "Appel", count: `${data.attendance.length}/${data.operators.length}`, state: data.operators.length && !missing ? "done" : missing ? "todo" : null },
-            { id: "prod", label: "Production", count: runs ? String(runs) : null, state: day.status === "validated" ? "done" : null },
+      {section === "home" && (
+        <DayHome
+          onChoose={setSection}
+          choices={[
+            { id: "appel", label: "Appel", icon: ClipboardCheck, detail: `${data.attendance.length}/${data.operators.length} pointés`, done: data.operators.length > 0 && !missing, todo: missing > 0 },
+            { id: "prod", label: "Production", icon: Package, detail: runs ? `${runs} article(s) · ${total("entries")} chariot(s)` : "Aucun article", done: signed },
           ]}
         />
+      )}
+
+      {section !== "home" && (
+      <div className="sticky top-0 z-10 -mx-4 mb-5 space-y-1 bg-page/95 px-4 py-2 backdrop-blur-sm">
+        <BackHome label={section === "appel" ? "Appel" : "Production"} onClick={() => setSection("home")} />
         {section === "prod" && (
           <SubTabs
             label="Fiches de production"
@@ -83,6 +88,7 @@ export function DayPage({ dayId: dayIdProp, isAdmin }: { dayId?: Id<"productionD
           />
         )}
       </div>
+      )}
 
       {section === "appel" && (
         <>

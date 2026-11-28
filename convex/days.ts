@@ -1,60 +1,12 @@
 import { ConvexError, v } from "convex/values";
-import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
+import { mutation, query } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { requireAdmin, requireChef, requireUser } from "./lib/auth";
-import { computeMetrics, isValidTime } from "./lib/metrics";
-import { vAttendance, vChecklist, vSupport, vTask } from "./schema";
+import { checkNonNegative, checkTime, dropAssignments, loadEditableDay, loadEditableRun, loadReadableDay } from "./lib/dayAccess";
+import { busyOperators } from "./lib/busy";
+import { computeMetrics } from "./lib/metrics";
+import { vAttendance, vSupport } from "./schema";
 import { countByStatus, defaultStatus, isWorking, type AttendanceStatus } from "./lib/attendance";
-
-type Ctx = QueryCtx | MutationCtx;
-
-/* ------------------------------------------------------------------ */
-/* Droits                                                              */
-/* ------------------------------------------------------------------ */
-
-/** Lecture : l'admin voit tout, le chef seulement sa ligne. */
-async function loadReadableDay(ctx: Ctx, dayId: Id<"productionDays">) {
-  const user = await requireUser(ctx);
-  const day = await ctx.db.get(dayId);
-  if (!day) throw new ConvexError("Journée introuvable.");
-  if (user.role === "chef" && day.lineId !== user.lineId) throw new ConvexError("Cette journée n'est pas sur votre ligne.");
-  return { user, day };
-}
-
-/**
- * Écriture :
- * - chef : sa ligne, statut brouillon uniquement ;
- * - admin : tant que la journée n'est pas validée.
- */
-async function loadEditableDay(ctx: MutationCtx, dayId: Id<"productionDays">) {
-  const { user, day } = await loadReadableDay(ctx, dayId);
-  if (day.status === "validated") throw new ConvexError("Journée validée : elle n'est plus modifiable.");
-  if (user.role === "chef" && day.status !== "draft") throw new ConvexError("Journée déjà transmise à l'administrateur.");
-  return { user, day };
-}
-
-async function loadEditableRun(ctx: MutationCtx, runId: Id<"articleRuns">) {
-  const run = await ctx.db.get(runId);
-  if (!run) throw new ConvexError("Article introuvable.");
-  const { day } = await loadEditableDay(ctx, run.dayId);
-  return { run, day };
-}
-
-/** Un opérant qui ne travaille pas (absent, congé…) ne peut pas rester affecté à un poste. */
-export async function dropAssignments(ctx: MutationCtx, dayId: Id<"productionDays">, operatorId: Id<"operators">) {
-  const assigned = await ctx.db.query("runAssignments").withIndex("by_day", (q) => q.eq("dayId", dayId)).collect();
-  for (const a of assigned) if (a.operatorId === operatorId) await ctx.db.delete(a._id);
-}
-
-function checkTime(label: string, t: string) {
-  if (!isValidTime(t)) throw new ConvexError(`${label} : heure invalide (format HH:MM).`);
-}
-
-function checkNonNegative(fields: Record<string, number | undefined>) {
-  for (const [k, n] of Object.entries(fields)) {
-    if (n !== undefined && (!Number.isFinite(n) || n < 0)) throw new ConvexError(`${k} : valeur invalide.`);
-  }
-}
 
 /* ------------------------------------------------------------------ */
 /* Journée                                                             */
@@ -157,6 +109,8 @@ export const get = query({
       planned,
       runs: runsOut,
       dayMetrics: computeMetrics(entries),
+      // Opérants sur un article en cours (toutes lignes) à cette date : non affectables ailleurs.
+      busy: await busyOperators(ctx, day.date),
       canEdit,
     };
   },
@@ -219,67 +173,6 @@ export const markAllPresent = mutation({
       const status = defaultStatus(day.date, o.dayOff, plan?.status);
       await ctx.db.insert("attendance", { dayId, operatorId: o._id, status, motif: plan?.status === status ? plan.motif : undefined });
     }
-  },
-});
-
-/* ------------------------------------------------------------------ */
-/* Articles (FOR-023) et affectations (FOR-024)                        */
-/* ------------------------------------------------------------------ */
-
-export const saveRun = mutation({
-  args: {
-    dayId: v.id("productionDays"),
-    runId: v.optional(v.id("articleRuns")),
-    articleId: v.id("articles"),
-    lot: v.string(),
-    startTime: v.string(),
-    checklist: vChecklist,
-  },
-  handler: async (ctx, { dayId, runId, ...doc }) => {
-    await loadEditableDay(ctx, dayId);
-    checkTime("Heure de démarrage", doc.startTime);
-    if (!doc.lot.trim()) throw new ConvexError("Le lot est obligatoire.");
-    if (runId) {
-      const run = await ctx.db.get(runId);
-      if (!run || run.dayId !== dayId) throw new ConvexError("Article introuvable.");
-      await ctx.db.patch(runId, doc);
-      return runId;
-    }
-    return ctx.db.insert("articleRuns", { dayId, ...doc });
-  },
-});
-
-export const removeRun = mutation({
-  args: { runId: v.id("articleRuns") },
-  handler: async (ctx, { runId }) => {
-    await loadEditableRun(ctx, runId);
-    for (const table of ["runAssignments", "cartonEntries", "printControls"] as const) {
-      const rows = await ctx.db.query(table).withIndex("by_run", (q) => q.eq("runId", runId)).collect();
-      for (const r of rows) await ctx.db.delete(r._id);
-    }
-    await ctx.db.delete(runId);
-  },
-});
-
-/** task = null retire l'affectation. */
-export const setAssignment = mutation({
-  args: { runId: v.id("articleRuns"), operatorId: v.id("operators"), task: v.union(vTask, v.null()) },
-  handler: async (ctx, { runId, operatorId, task }) => {
-    const { run } = await loadEditableRun(ctx, runId);
-    const existing = (await ctx.db.query("runAssignments").withIndex("by_run", (q) => q.eq("runId", runId)).collect()).find(
-      (a) => a.operatorId === operatorId,
-    );
-    if (task === null) {
-      if (existing) await ctx.db.delete(existing._id);
-      return;
-    }
-    const att = await ctx.db
-      .query("attendance")
-      .withIndex("by_day_operator", (q) => q.eq("dayId", run.dayId).eq("operatorId", operatorId))
-      .first();
-    if (!att || !isWorking(att.status)) throw new ConvexError("Seuls les opérants présents peuvent être affectés.");
-    if (existing) await ctx.db.patch(existing._id, { task });
-    else await ctx.db.insert("runAssignments", { dayId: run.dayId, runId, operatorId, task });
   },
 });
 

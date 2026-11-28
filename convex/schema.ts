@@ -106,6 +106,8 @@ export default defineSchema({
     articleId: v.id("articles"),
     lot: v.string(),
     startTime: v.string(),
+    /** Heure de fin (bouton « Terminer ») ; absente = article en cours. */
+    endTime: v.optional(v.string()),
     checklist: vChecklist,
   }).index("by_day", ["dayId"]),
 

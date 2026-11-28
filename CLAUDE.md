@@ -33,8 +33,8 @@ PWA mobile-first **en français** qui remplace les fiches papier de l'atelier em
 | Schéma, validateurs | `schema.ts` | — |
 | Rôles, droits | `lib/auth.ts` (`requireAdmin`, `requireChef`, `requireUser`) | `App.tsx` (routes, gardes) |
 | Connexion, comptes | `auth.ts`, `users.ts` | `features/auth/*`, `admin/Accounts.tsx`, `admin/AdminEmail.tsx` |
-| Journée (appel, articles, chariots, datage, visas) | `days.ts` (`get`, `setAttendance`, `markAllPresent`, `saveRun`, `setAssignment`, `saveEntry`, `saveControl`, `submit`, `validate`, `sendBack`, `list`) | `features/production/DayPage.tsx` + onglets ci-dessous |
-| Onglets de la journée | — | `DayTabs.tsx`, `useDayTabs.ts` (URL `?s=prod&t=…`) ; Appel : `AppelTab` ; Production : `ArticlesTab` (FOR-023/024), `CartonTab` (FOR-012), `DatageTab` (FOR-013), `RecapTab` (visa) |
+| Journée (appel, articles, chariots, datage, visas) | `days.ts` (`get`, `setAttendance`, `markAllPresent`, `saveEntry`, `saveControl`, `submit`, `validate`, `sendBack`, `list`) ; articles et affectations : `runs.ts` (`saveRun`, `endRun`, `removeRun`, `setAssignment`) ; droits de la journée `lib/dayAccess.ts` ; règle « un opérant sur un seul article en cours » `lib/assignments.ts`, `lib/busy.ts` | `features/production/DayPage.tsx` + onglets ci-dessous |
+| Onglets de la journée | — | `DayHome.tsx` (accueil : tuiles Appel / Production, retour), `DayTabs.tsx`, `useDayTabs.ts` (URL `?s=appel` ou `?s=prod&t=…`, sans `s` = accueil) ; Appel : `AppelTab` ; Production : `ArticlesTab` (FOR-023/024, fiches dans `production/articles/` : `RunSheet`, `AssignSheet`, `TaskAssigner`), `CartonTab` (FOR-012, fiche chariot `production/carton/EntrySheet`), `DatageTab` (FOR-013), `RecapTab` (visa) |
 | Codes de présence P A C R AUTO RC | `lib/attendance.ts` (seule source : libellés, `isWorking`, `defaultStatus`, `WEEKDAYS`) | `production/AttendancePicker.tsx` |
 | Opérants | `operators.ts` (`list`, `save`, `importMany`) | `admin/Operators.tsx`, `admin/operators/` (`OperatorSheet`, `OperatorForm`, `ImportSheet`) |
 | Calendrier / planning de l'opérant | `presence.ts` (`calendar`, `setDay`, table `plannedAttendance`) | `admin/operators/PresenceCalendar.tsx` |
@@ -47,9 +47,9 @@ PWA mobile-first **en français** qui remplace les fiches papier de l'atelier em
 | Dates (Tunis UTC+1, périodes) | `lib/dates.ts` | `lib/format.ts` (affichage fr, erreurs) |
 | Composants UI | — | `components/ui.tsx` (Button, Field, Input, Select, Sheet, Segmented, Badge, useToast, useConfirm, useRunner), `Stamp.tsx`, `Logo.tsx`, `layout/Shell.tsx` |
 | Types du front | — | `production/types.ts` (`DayData` = retour de `days.get`) |
-| Tests | `lib/metrics.test.ts`, `dashboard.test.ts`, `presence.test.ts`, `reports.test.ts` | — |
+| Tests | `lib/metrics.test.ts`, `dashboard.test.ts`, `presence.test.ts`, `runs.test.ts`, `reports.test.ts` | — |
 
-**Tables** : `users`, `lines`, `articles`, `operators` (matricule, site, dayOff, lineId), `productionDays` (statut draft → submitted → validated, `exportedAt`), `attendance`, `plannedAttendance`, `articleRuns`, `runAssignments` (R/S/P), `cartonEntries`, `printControls`.
+**Tables** : `users`, `lines`, `articles`, `operators` (matricule, site, dayOff, lineId), `productionDays` (statut draft → submitted → validated, `exportedAt`), `attendance`, `plannedAttendance`, `articleRuns` (`endTime` absent = en cours), `runAssignments` (R/S/P), `cartonEntries`, `printControls`.
 
 ## Règles du projet
 - **Interface 100 % en français**, pensée pour le téléphone (voir Contraintes) ; fichiers < 200 lignes (voir Architecture).

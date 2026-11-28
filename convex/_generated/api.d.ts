@@ -13,9 +13,12 @@ import type * as crons from "../crons.js";
 import type * as dashboard from "../dashboard.js";
 import type * as days from "../days.js";
 import type * as exports from "../exports.js";
+import type * as lib_assignments from "../lib/assignments.js";
 import type * as lib_attendance from "../lib/attendance.js";
 import type * as lib_auth from "../lib/auth.js";
+import type * as lib_busy from "../lib/busy.js";
 import type * as lib_dates from "../lib/dates.js";
+import type * as lib_dayAccess from "../lib/dayAccess.js";
 import type * as lib_metrics from "../lib/metrics.js";
 import type * as lib_reportStats from "../lib/reportStats.js";
 import type * as operators from "../operators.js";
@@ -28,6 +31,7 @@ import type * as reports_excel from "../reports/excel.js";
 import type * as reports_html from "../reports/html.js";
 import type * as reports_mailer from "../reports/mailer.js";
 import type * as reports_send from "../reports/send.js";
+import type * as runs from "../runs.js";
 import type * as users from "../users.js";
 
 import type {
@@ -42,9 +46,12 @@ declare const fullApi: ApiFromModules<{
   dashboard: typeof dashboard;
   days: typeof days;
   exports: typeof exports;
+  "lib/assignments": typeof lib_assignments;
   "lib/attendance": typeof lib_attendance;
   "lib/auth": typeof lib_auth;
+  "lib/busy": typeof lib_busy;
   "lib/dates": typeof lib_dates;
+  "lib/dayAccess": typeof lib_dayAccess;
   "lib/metrics": typeof lib_metrics;
   "lib/reportStats": typeof lib_reportStats;
   operators: typeof operators;
@@ -57,6 +64,7 @@ declare const fullApi: ApiFromModules<{
   "reports/html": typeof reports_html;
   "reports/mailer": typeof reports_mailer;
   "reports/send": typeof reports_send;
+  runs: typeof runs;
   users: typeof users;
 }>;
 

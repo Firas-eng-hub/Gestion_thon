@@ -53,8 +53,8 @@ describe("codes de présence", () => {
     expect(day.planned).toHaveLength(1);
 
     // Un opérant en congé ne peut pas être affecté.
-    await expect(t.mutation(api.days.setAssignment, { runId: ids.runId, operatorId: ids.op1, task: "R" })).rejects.toThrow();
-    await t.mutation(api.days.setAssignment, { runId: ids.runId, operatorId: ids.op2, task: "R" });
+    await expect(t.mutation(api.runs.setAssignment, { runId: ids.runId, operatorId: ids.op1, task: "R" })).rejects.toThrow();
+    await t.mutation(api.runs.setAssignment, { runId: ids.runId, operatorId: ids.op2, task: "R" });
 
     // L'admin met Op 2 en autorisation (il reste affecté), puis absent (l'affectation saute).
     await t.mutation(api.presence.setDay, { operatorId: ids.op2, date: "2026-11-27", status: "autorisation", motif: "10h-12h" });
