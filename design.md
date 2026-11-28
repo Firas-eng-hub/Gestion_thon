@@ -15,9 +15,9 @@ Un registre d'atelier soigné. Calme, lisible toute une journée sur un téléph
 | `fg2` | `#4a4f5c` | libellés, texte secondaire |
 | `fg3` | `#656873` | aides, métadonnées (contraste AA sur `page` et `card`) |
 | `line` / `line-strong` | `fg` à 8 % / 15 % | filets, bordures de champs |
-| `accent` | `#00233a` (marine du logo BK Food) | action principale, sélection, onglet actif, tampon, bandeaux de la page d'accueil |
+| `accent` | `#00233a` (marine du logo BK Food) | action principale, sélection, onglet actif, tampon |
 | `accent-hover` / `accent-soft` | `#001827` / `#e3eaef` | survol / fond de badge accent |
-| `gold` | `#c99240` (or du logo) | filet de marque sous les titres ; sur la page d'accueil seulement : bouton « Se connecter » sur fond marine, surtitres |
+| `gold` | `#c99240` (or du logo) | filet de marque sous les titres |
 | `ok` · `warn` · `bad` | `#2e7d4f` · `#a65f17` · `#b3362f` | statuts, un peu désaturés pour le fond chaud |
 | `kraft` | `#b8945f` | couleur carton (illustration du datage) |
 
@@ -34,12 +34,12 @@ Un seul accent. Pas de dégradé, pas de lueur, pas de couleur de fond vive.
 - Bordures fines (`line`) plutôt qu'ombres. Ombre seulement sur l'option choisie d'un `Segmented`.
 
 ## Le filet or
-Un filet `gold` de 1 px × 32 px, sous « Gestion Thon » sur l'écran de connexion, sous chaque titre de page (`PageTitle`) et sous les titres de la page d'accueil.
+Un filet `gold` de 1 px × 32 px, sous « Gestion Thon » sur l'écran de connexion, sous chaque titre de page (`PageTitle`).
 
 ## Logo BK Food
-- Fichiers d'origine (bkfood.com.tn) dans `src/assets/bkfood/` : `logo-on-light.svg` (texte marine), `logo-on-dark.svg` (texte blanc), `mark.svg` (poisson dans son disque).
-- `BrandLogo` / `BrandMark` (`components/brand/BrandLogo.tsx`) : en-tête de la page d'accueil, en-tête de l'app (disque seul).
-- `AnimatedLogo` (`components/brand/AnimatedLogo.tsx`) : version SVG interactive (dessin à l'apparition, la queue du poisson remue au survol ou au toucher) sur l'écran de connexion et le pied de la page d'accueil.
+- Fichiers d'origine (bkfood.com.tn) : `src/assets/bkfood/mark.svg` (poisson dans son disque) ; tracés complets dans `components/brand/logoPaths.ts`.
+- **Écran de connexion uniquement** : `AnimatedLogo`, logo SVG interactif (dessin à l'apparition, le poisson nage sur place, coup de queue au survol ou au toucher ; fixe si les animations sont réduites).
+- **Partout ailleurs** : logo fixe, `BrandMark` (en-tête de l'app), aucune animation.
 - Icône de l'app : `public/favicon.svg` (disque sur carré marine), puis `npm run generate-pwa-assets`.
 
 ## Le tampon

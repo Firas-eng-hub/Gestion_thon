@@ -5,7 +5,6 @@ import { CalendarDays, ClipboardList, History, KeyRound, LayoutDashboard, Slider
 import { api } from "../convex/_generated/api";
 import { ConfirmProvider, Spinner, ToastProvider } from "./components/ui";
 import { Login } from "./features/auth/Login";
-import { Landing } from "./features/landing/Landing";
 import { ResetPassword } from "./features/auth/ResetPassword";
 import { ConfirmEmail } from "./features/admin/AdminEmail";
 import { Shell, type NavItem } from "./features/layout/Shell";
@@ -79,10 +78,8 @@ export default function App() {
       </AuthLoading>
       <Unauthenticated>
         <Routes>
-          <Route path="/" element={<Landing />} />
-          <Route path="/connexion" element={<Login />} />
           <Route path="/nouveau-mot-de-passe" element={<ResetPassword />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<Login />} />
         </Routes>
       </Unauthenticated>
       <Authenticated>

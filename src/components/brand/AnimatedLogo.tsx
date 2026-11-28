@@ -4,8 +4,9 @@ import { FISH, LETTERS, RING, TAGLINE } from "./logoPaths";
 import "./logo.css";
 
 /**
- * Logo BK Food en SVG interactif : il se dessine à l'apparition, et le poisson
- * remue la queue au survol, au toucher ou au focus clavier.
+ * Logo BK Food en SVG interactif, réservé à l'écran de connexion : il se dessine à l'apparition,
+ * le poisson nage sur place, et donne un coup de queue au survol, au toucher ou au focus clavier.
+ * Partout ailleurs : logo fixe (BrandLogo, BrandMark).
  * tone « light » : texte marine (fond clair) ; « dark » : texte blanc (fond marine).
  * Animations dans index.css (.bk-logo), coupées si l'utilisateur réduit les animations.
  */

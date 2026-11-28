@@ -51,6 +51,10 @@ Ligne « 2 / Emb », articles « Sidi Ach HV » et « La Goulette HV », 4 opér
 - Le chef peut avoir autant d'articles en cours qu'il veut : créer un article ne termine plus le précédent (chacun se termine par son bouton « Terminer l'article »). Un opérant reste sur un seul article en cours ; la nouvelle fiche ne propose que les opérants libres.
 - Historique : une journée s'ouvre sur `/chef/historique/:id` avec un lien « ‹ Historique » en haut, et l'onglet Historique reste actif en bas.
 
+## Connexion directe, logo animé seulement à la connexion (28/11/2026)
+- Page d'accueil publique retirée : un visiteur non connecté arrive directement sur l'écran de connexion (toutes les adresses).
+- Logo SVG interactif uniquement sur la connexion : le poisson nage sur place (queue, ouïes, clignement) et donne un coup de queue au survol ou au toucher. Partout ailleurs, logo fixe.
+
 ## À faire ensuite
 - Production : avant de pousser, vérifier qu'aucun pointage « retard » n'existe (sinon le déploiement du schéma échoue) et que les opérants ont un matricule numérique (les « Test » T001 à T004 ne pourront plus être modifiés).
 - Rapports : l'admin doit confirmer son e-mail (Plus → E-mail de connexion) pour les recevoir ; sans domaine vérifié chez Resend, l'envoi ne marche que vers l'adresse du compte Resend.

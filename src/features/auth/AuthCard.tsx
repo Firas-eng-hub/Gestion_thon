@@ -1,6 +1,4 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router";
-import { ChevronLeft } from "lucide-react";
 import { AnimatedLogo } from "../../components/brand/AnimatedLogo";
 
 /** Cadre commun des écrans hors connexion (connexion, nouveau mot de passe). */
@@ -8,10 +6,6 @@ export function AuthCard({ children, footer }: { children: ReactNode; footer?: R
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center bg-page px-4 py-12">
       <div className="w-full max-w-sm">
-        <Link to="/" className="-ml-1 mb-6 inline-flex h-10 items-center gap-1 text-sm text-fg2 hover:text-fg">
-          <ChevronLeft size={16} strokeWidth={1.5} aria-hidden />
-          Accueil
-        </Link>
         <div className="mb-8">
           <AnimatedLogo className="w-full max-w-[280px]" />
           <div className="mt-6 animate-rise">
