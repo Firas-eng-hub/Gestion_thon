@@ -55,6 +55,10 @@ Ligne « 2 / Emb », articles « Sidi Ach HV » et « La Goulette HV », 4 opér
 - Page d'accueil publique retirée : un visiteur non connecté arrive directement sur l'écran de connexion (toutes les adresses).
 - Logo SVG interactif uniquement sur la connexion : le poisson nage sur place (queue, ouïes, clignement) et donne un coup de queue au survol ou au toucher. Partout ailleurs, logo fixe.
 
+## Bouton « + » pour ajouter des articles (28/11/2026)
+- Onglet Articles : bouton rond « + » fixe en bas à droite, et « Ajouter un autre article » sous la liste, en plus de « Nouvel article » en haut.
+- Si la journée est transmise ou validée, un message explique pourquoi on ne peut plus ajouter d'article (avant, le bouton disparaissait sans explication).
+
 ## À faire ensuite
 - Production : avant de pousser, vérifier qu'aucun pointage « retard » n'existe (sinon le déploiement du schéma échoue) et que les opérants ont un matricule numérique (les « Test » T001 à T004 ne pourront plus être modifiés).
 - Rapports : l'admin doit confirmer son e-mail (Plus → E-mail de connexion) pour les recevoir ; sans domaine vérifié chez Resend, l'envoi ne marche que vers l'adresse du compte Resend.

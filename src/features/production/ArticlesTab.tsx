@@ -25,6 +25,13 @@ export function ArticlesTab({ data }: { data: DayData }) {
           Nouvel article
         </Button>
       )}
+      {!data.canEdit && (
+        <p className="rounded-[10px] bg-raised px-3 py-2.5 text-sm text-fg2">
+          {data.day.status === "validated"
+            ? "Journée validée : plus aucun article ne peut être ajouté."
+            : "Journée transmise à l'administrateur : seul lui peut encore ajouter ou modifier des articles."}
+        </p>
+      )}
       {data.runs.length === 0 && <Empty>Aucun article pour cette journée. À chaque changement d'article, remplissez la checklist puis affectez les opérants</Empty>}
 
       {data.runs.map((r) => {
@@ -86,6 +93,23 @@ export function ArticlesTab({ data }: { data: DayData }) {
           </Card>
         );
       })}
+
+      {data.canEdit && data.runs.length > 0 && (
+        <Button block variant="secondary" onClick={() => setEditing("new")}>
+          <Plus size={18} strokeWidth={1.5} aria-hidden />
+          Ajouter un autre article
+        </Button>
+      )}
+      {data.canEdit && (
+        <button
+          type="button"
+          aria-label="Nouvel article"
+          onClick={() => setEditing("new")}
+          className="fixed bottom-[calc(80px+env(safe-area-inset-bottom))] right-4 z-20 flex h-14 w-14 items-center justify-center rounded-full bg-accent text-white shadow-[0_4px_12px_rgba(0,35,58,0.3)] transition-colors duration-150 hover:bg-accent-hover active:translate-y-px"
+        >
+          <Plus size={24} strokeWidth={1.5} aria-hidden />
+        </button>
+      )}
 
       {editing && <RunSheet data={data} run={editing === "new" ? null : editing} onClose={() => setEditing(null)} />}
       {assigning && <AssignSheet data={data} run={data.runs.find((r) => r._id === assigning._id) ?? assigning} onClose={() => setAssigning(null)} />}
