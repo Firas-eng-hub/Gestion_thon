@@ -126,7 +126,7 @@ export function PageTitle({ children, action, meta }: { children: ReactNode; act
       <div className="min-w-0">
         <h1 className="font-serif text-2xl font-medium leading-tight text-fg">{children}</h1>
         {meta && <p className="mt-1 text-sm text-fg2">{meta}</p>}
-        <span aria-hidden className="mt-2.5 block h-px w-8 bg-kraft" />
+        <span aria-hidden className="mt-2.5 block h-px w-8 bg-gold" />
       </div>
       {action}
     </div>

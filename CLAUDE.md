@@ -45,7 +45,8 @@ PWA mobile-first **en français** qui remplace les fiches papier de l'atelier em
 | Rapports e-mail hebdo / mensuel | `reports/` : `data.ts`, `excel.ts`, `charts.ts`, `html.ts`, `mailer.ts` (API Resend), `send.ts` ; stats `lib/reportStats.ts` | `export/ReportsCard.tsx` |
 | Purge 30 jours, crons | `purge.ts`, `crons.ts` | — |
 | Dates (Tunis UTC+1, périodes) | `lib/dates.ts` | `lib/format.ts` (affichage fr, erreurs) |
-| Composants UI | — | `components/ui.tsx` (Button, Field, Input, Select, Sheet, Segmented, Badge, useToast, useConfirm, useRunner), `Stamp.tsx`, `Logo.tsx`, `layout/Shell.tsx` |
+| Page d'accueil publique, logo | — | `features/landing/` (`Landing`, `Hero`, `Sections`, `Faq`…, route `/` hors connexion ; connexion sur `/connexion`), `components/brand/` (`BrandLogo`, `AnimatedLogo`), `assets/bkfood/` |
+| Composants UI | — | `components/ui.tsx` (Button, Field, Input, Select, Sheet, Segmented, Badge, useToast, useConfirm, useRunner), `Stamp.tsx`, `layout/Shell.tsx` |
 | Types du front | — | `production/types.ts` (`DayData` = retour de `days.get`) |
 | Tests | `lib/metrics.test.ts`, `dashboard.test.ts`, `presence.test.ts`, `runs.test.ts`, `reports.test.ts` | — |
 
@@ -61,7 +62,7 @@ PWA mobile-first **en français** qui remplace les fiches papier de l'atelier em
 - Connexion : chefs par matricule, admin par e-mail ou matricule. Comptes créés par l'admin seulement (`users.createAccount`) : ne jamais exporter `signUpWithUsernamePassword`.
 - **Secrets** : `RESEND_API_KEY`, `SITE_URL`, `AUTH_EMAIL_FROM` = variables du déploiement Convex (`npx convex env set`, `--prod`), jamais dans le code ni sur Vercel. Copie locale dans `.env` (ignoré par git, ne jamais commiter).
 - **Rapports** : cron lundi (semaine précédente) et 1er du mois (mois précédent) vers les admins à e-mail confirmé ; graphiques en HTML pur, Excel joint, rien de stocké. L'e-mail doit rester **sous 100 Ko** avec 100 opérants (Gmail coupe à 102 Ko ; test dans `reports.test.ts`) : styles répétés en classes (`EMAIL_CSS`), détail complet dans l'Excel.
-- **Design « Atelier »** (`design.md` avant toute UI) : fonds `page`/`card`/`raised`, textes `fg`/`fg2`/`fg3`, un seul accent marine (action principale, sélection), filet `kraft` sous marque et titres, IBM Plex Serif/Sans/Mono, icônes lucide 16–20 px trait 1.5, pas d'emoji ni de majuscules. `Stamp` = visas uniquement. Modales via `Sheet`, mots de passe via `PasswordInput`, jamais `window.confirm`/`alert` (`useConfirm`, `useToast`).
+- **Design « Atelier »** (`design.md` avant toute UI) : fonds `page`/`card`/`raised`, textes `fg`/`fg2`/`fg3`, un seul accent marine (action principale, sélection), filet `gold` (or du logo) sous marque et titres, logo BK Food officiel (`components/brand/`), IBM Plex Serif/Sans/Mono, icônes lucide 16–20 px trait 1.5, pas d'emoji ni de majuscules. `Stamp` = visas uniquement. Modales via `Sheet`, mots de passe via `PasswordInput`, jamais `window.confirm`/`alert` (`useConfirm`, `useToast`).
 - Après chaque étape : **mettre à jour `progress.md`** (et `glossary.md` si nouveau terme, cette carte si nouveau fichier).
 
 ## Convex

@@ -1,0 +1,17 @@
+/* Page d'accueil publique. Courbe de décélération commune, transform et opacity seulement. */
+.reveal { opacity: 0; transform: translateY(32px); transition: opacity 700ms cubic-bezier(0.22, 1, 0.36, 1), transform 700ms cubic-bezier(0.22, 1, 0.36, 1); }
+.reveal.is-visible { opacity: 1; transform: none; }
+
+/* Phrase révélée mot à mot. */
+.word { color: rgb(0 35 58 / 0.28); transition: color 500ms cubic-bezier(0.22, 1, 0.36, 1); }
+.word.is-on { color: #00233a; }
+
+/* Questions fréquentes : signe plus qui tourne. */
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item .faq-icon { transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1); }
+.faq-item[open] .faq-icon { transform: rotate(45deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .word { color: #00233a; transition: none; }
+}

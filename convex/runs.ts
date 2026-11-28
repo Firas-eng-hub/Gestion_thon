@@ -31,9 +31,7 @@ export const saveRun = mutation({
       if (assignments) await replaceAssignments(ctx, day, (await ctx.db.get(runId))!, assignments);
       return runId;
     }
-    // Jamais 2 articles en même temps sur la ligne : le nouvel article termine celui en cours.
-    const open = (await ctx.db.query("articleRuns").withIndex("by_day", (q) => q.eq("dayId", dayId)).collect()).filter((r) => !r.endTime);
-    for (const r of open) await ctx.db.patch(r._id, { endTime: doc.startTime });
+    // Plusieurs articles peuvent être en cours ; chaque opérant n'est que sur un seul (checkAssignable).
     const id = await ctx.db.insert("articleRuns", { dayId, ...doc });
     if (assignments) await replaceAssignments(ctx, day, (await ctx.db.get(id))!, assignments);
     return id;

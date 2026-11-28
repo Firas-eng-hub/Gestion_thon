@@ -15,9 +15,11 @@
   --color-fg3: #656873;
   --color-line: rgb(26 31 43 / 0.08);
   --color-line-strong: rgb(26 31 43 / 0.15);
-  --color-accent: #1a2740;
-  --color-accent-hover: #111b2e;
-  --color-accent-soft: #e8ebf1;
+  /* Marine et or du logo BK Food. */
+  --color-accent: #00233a;
+  --color-accent-hover: #001827;
+  --color-accent-soft: #e3eaef;
+  --color-gold: #c99240;
   --color-ok: #2e7d4f;
   --color-warn: #a65f17;
   --color-bad: #b3362f;

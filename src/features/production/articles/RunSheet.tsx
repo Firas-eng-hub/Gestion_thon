@@ -9,11 +9,15 @@ import { ChecklistFields } from "./ChecklistFields";
 import { TaskAssigner, type TaskMap } from "./TaskAssigner";
 import { workingOperators } from "./workingOperators";
 
-/** Affectations de départ : celles de l'article modifié, sinon celles du dernier article (même équipe). */
+/**
+ * Affectations de départ : celles de l'article modifié ; pour un nouvel article, l'équipe du dernier
+ * article, sans les opérants encore pris sur un article en cours.
+ */
 function initialTasks(data: DayData, existing: RunData | null): TaskMap {
   const source = existing ?? data.runs[data.runs.length - 1];
   const working = new Set(workingOperators(data).map((o) => o._id));
-  return new Map((source?.assignments ?? []).filter((a) => working.has(a.operatorId)).map((a) => [a.operatorId, a.task]));
+  const busy = new Set(existing ? [] : data.busy.map((b) => b.operatorId));
+  return new Map((source?.assignments ?? []).filter((a) => working.has(a.operatorId) && !busy.has(a.operatorId)).map((a) => [a.operatorId, a.task]));
 }
 
 /** Création / modification d'un article : infos, checklist (FOR-023) et affectation des postes (FOR-024). */
@@ -29,9 +33,7 @@ export function RunSheet({ data, run: existing, onClose }: { data: DayData; run:
   const [tasks, setTasks] = useState<TaskMap>(() => initialTasks(data, existing));
   const [added, setAdded] = useState(0);
 
-  const openRun = existing ? null : data.runs.find((r) => !r.endTime);
-  // Nouvel article : celui en cours sur la ligne sera terminé, son équipe est donc libre.
-  const isFree = (b: DayData["busy"][number]) => (existing ? b.runId === existing._id || !!existing.endTime : b.dayId === data.day._id);
+  const isFree = (b: DayData["busy"][number]) => !!existing && (b.runId === existing._id || !!existing.endTime);
   const active = (articles ?? []).filter((a) => a.active || a._id === existing?.articleId);
 
   async function submit(another: boolean) {
@@ -77,7 +79,6 @@ export function RunSheet({ data, run: existing, onClose }: { data: DayData; run:
           <Field label="Heure (T)"><Input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} /></Field>
           {existing?.endTime && <Field label="Heure de fin"><Input type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} /></Field>}
         </div>
-        {openRun && <p className="text-sm text-fg2">{openRun.articleName} (en cours) sera terminé à {startTime || "l'heure T"}</p>}
         <ChecklistFields value={checklist} onChange={setChecklist} />
         <fieldset>
           <legend className="mb-2 flex w-full items-baseline justify-between text-sm text-fg2">

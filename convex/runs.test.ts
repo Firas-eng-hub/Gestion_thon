@@ -43,13 +43,16 @@ describe("articles et affectations", () => {
     const runB = await t.mutation(api.runs.saveRun, { ...base, dayId: ids.dayB, startTime: "08:00" });
     await expect(t.mutation(api.runs.setAssignment, { runId: runB, operatorId: ids.op, task: "S" })).rejects.toThrow(/déjà sur Thon/);
 
-    // Nouvel article sur la ligne A : termine le précédent, l'équipe passe au suivant.
-    await t.mutation(api.runs.saveRun, { ...base, dayId: ids.dayA, startTime: "09:00", assignments: [{ operatorId: ids.op, task: "P" }] });
+    // Plusieurs articles en cours sur la même ligne : le 2e ne peut pas reprendre l'opérant du 1er.
+    await expect(
+      t.mutation(api.runs.saveRun, { ...base, dayId: ids.dayA, startTime: "09:00", assignments: [{ operatorId: ids.op, task: "P" }] }),
+    ).rejects.toThrow(/déjà sur Thon/);
+    await t.mutation(api.runs.saveRun, { ...base, dayId: ids.dayA, startTime: "09:00" });
     day = await t.query(api.days.get, { dayId: ids.dayA });
-    expect(day.runs.find((r) => r._id === run1)?.endTime).toBe("09:00");
+    expect(day.runs.filter((r) => !r.endTime)).toHaveLength(2);
 
     // Bouton Terminer : l'opérant devient libre pour la ligne B.
-    await t.mutation(api.runs.endRun, { runId: day.runs[1]._id, endTime: "10:00" });
+    await t.mutation(api.runs.endRun, { runId: run1, endTime: "10:00" });
     await t.mutation(api.runs.setAssignment, { runId: runB, operatorId: ids.op, task: "S" });
     expect((await t.query(api.days.get, { dayId: ids.dayB })).runs[0].assignments).toHaveLength(1);
   });

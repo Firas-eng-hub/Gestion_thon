@@ -42,6 +42,15 @@ Ligne « 2 / Emb », articles « Sidi Ach HV » et « La Goulette HV », 4 opér
 ## Accueil de la journée (28/11/2026)
 - À l'ouverture de la journée, deux grandes tuiles **Appel** et **Production** (avec l'avancement) ; « Accueil » en haut de chaque écran (ou le bouton retour du téléphone) ramène au choix. « Ouvrir la journée et faire l'appel » mène directement à l'appel.
 
+## Page d'accueil et logo BK Food (28/11/2026)
+- Logo officiel récupéré sur bkfood.com.tn (SVG) dans `src/assets/bkfood/` ; couleurs de l'app alignées : marine `#00233a`, or `#c99240` pour le filet.
+- Page d'accueil publique sur `/` (visiteur non connecté) : bandeau marine, phrase révélée mot à mot, les 4 fiches, 3 étapes, rôles, questions fréquentes, pied de page. Connexion déplacée sur `/connexion`. `noindex` (usage interne).
+- Logo SVG interactif (`AnimatedLogo`) sur l'écran de connexion et en pied de page ; disque du logo dans l'en-tête de l'app ; icônes PWA régénérées.
+
+## Plusieurs articles en cours, retour à l'historique (28/11/2026)
+- Le chef peut avoir autant d'articles en cours qu'il veut : créer un article ne termine plus le précédent (chacun se termine par son bouton « Terminer l'article »). Un opérant reste sur un seul article en cours ; la nouvelle fiche ne propose que les opérants libres.
+- Historique : une journée s'ouvre sur `/chef/historique/:id` avec un lien « ‹ Historique » en haut, et l'onglet Historique reste actif en bas.
+
 ## À faire ensuite
 - Production : avant de pousser, vérifier qu'aucun pointage « retard » n'existe (sinon le déploiement du schéma échoue) et que les opérants ont un matricule numérique (les « Test » T001 à T004 ne pourront plus être modifiés).
 - Rapports : l'admin doit confirmer son e-mail (Plus → E-mail de connexion) pour les recevoir ; sans domaine vérifié chez Resend, l'envoi ne marche que vers l'adresse du compte Resend.

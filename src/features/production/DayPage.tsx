@@ -36,10 +36,10 @@ export function DayPage({ dayId: dayIdProp, isAdmin }: { dayId?: Id<"productionD
 
   return (
     <div>
-      {admin && (
-        <Link to="/admin/journees" className="-ml-1 mb-3 inline-flex h-8 items-center gap-1 text-sm text-fg2 hover:text-fg">
+      {(admin || params.dayId) && (
+        <Link to={admin ? "/admin/journees" : "/chef/historique"} className="-ml-1 mb-3 inline-flex h-8 items-center gap-1 text-sm text-fg2 hover:text-fg">
           <ChevronLeft size={16} strokeWidth={1.5} aria-hidden />
-          Journées
+          {admin ? "Journées" : "Historique"}
         </Link>
       )}
       <div className="mb-5 flex items-start justify-between gap-3">

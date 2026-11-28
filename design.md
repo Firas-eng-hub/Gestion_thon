@@ -15,10 +15,11 @@ Un registre d'atelier soigné. Calme, lisible toute une journée sur un téléph
 | `fg2` | `#4a4f5c` | libellés, texte secondaire |
 | `fg3` | `#656873` | aides, métadonnées (contraste AA sur `page` et `card`) |
 | `line` / `line-strong` | `fg` à 8 % / 15 % | filets, bordures de champs |
-| `accent` | `#1a2740` (marine) | action principale, sélection, onglet actif, tampon, logo |
-| `accent-hover` / `accent-soft` | `#111b2e` / `#e8ebf1` | survol / fond de badge accent |
+| `accent` | `#00233a` (marine du logo BK Food) | action principale, sélection, onglet actif, tampon, bandeaux de la page d'accueil |
+| `accent-hover` / `accent-soft` | `#001827` / `#e3eaef` | survol / fond de badge accent |
+| `gold` | `#c99240` (or du logo) | filet de marque sous les titres ; sur la page d'accueil seulement : bouton « Se connecter » sur fond marine, surtitres |
 | `ok` · `warn` · `bad` | `#2e7d4f` · `#a65f17` · `#b3362f` | statuts, un peu désaturés pour le fond chaud |
-| `kraft` | `#b8945f` | filet de marque uniquement |
+| `kraft` | `#b8945f` | couleur carton (illustration du datage) |
 
 Un seul accent. Pas de dégradé, pas de lueur, pas de couleur de fond vive.
 
@@ -32,8 +33,14 @@ Un seul accent. Pas de dégradé, pas de lueur, pas de couleur de fond vive.
 - Rayon 10 px : champs, boutons. 14 px : cartes, listes. 20 px : feuilles modales.
 - Bordures fines (`line`) plutôt qu'ombres. Ombre seulement sur l'option choisie d'un `Segmented`.
 
-## Le kraft
-Un filet de 1 px × 32 px, sous « Gestion Thon » sur l'écran de connexion et sous chaque titre de page (`PageTitle`). Jamais en fond, jamais sur un bouton ou un texte.
+## Le filet or
+Un filet `gold` de 1 px × 32 px, sous « Gestion Thon » sur l'écran de connexion, sous chaque titre de page (`PageTitle`) et sous les titres de la page d'accueil.
+
+## Logo BK Food
+- Fichiers d'origine (bkfood.com.tn) dans `src/assets/bkfood/` : `logo-on-light.svg` (texte marine), `logo-on-dark.svg` (texte blanc), `mark.svg` (poisson dans son disque).
+- `BrandLogo` / `BrandMark` (`components/brand/BrandLogo.tsx`) : en-tête de la page d'accueil, en-tête de l'app (disque seul).
+- `AnimatedLogo` (`components/brand/AnimatedLogo.tsx`) : version SVG interactive (dessin à l'apparition, la queue du poisson remue au survol ou au toucher) sur l'écran de connexion et le pied de la page d'accueil.
+- Icône de l'app : `public/favicon.svg` (disque sur carré marine), puis `npm run generate-pwa-assets`.
 
 ## Le tampon
 `Stamp`, en marine, uniquement pour les visas et les journées validées.

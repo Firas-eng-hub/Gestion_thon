@@ -4,7 +4,7 @@ import { useConvexConnectionState } from "convex/react";
 import { useAuthActions } from "@convex-dev/auth/react";
 import { LogOut, WifiOff, type LucideIcon } from "lucide-react";
 import type { Doc } from "../../../convex/_generated/dataModel";
-import { LogoMark } from "../../components/Logo";
+import { BrandMark } from "../../components/brand/BrandLogo";
 
 export type NavItem = { to: string; label: string; icon: LucideIcon; end?: boolean };
 
@@ -46,7 +46,7 @@ export function Shell({ user, nav, children }: { user: Doc<"users"> & { line: Do
       <header className="border-b border-line bg-card pt-[env(safe-area-inset-top)]">
         <div className="mx-auto flex h-16 max-w-3xl items-center justify-between gap-3 px-4">
           <div className="flex min-w-0 items-center gap-3">
-            <LogoMark size={32} />
+            <BrandMark size={36} className="shrink-0" />
             <div className="min-w-0">
               <p className="truncate text-[15px] font-medium leading-5 text-fg">{user.fullName}</p>
               <p className="truncate text-xs leading-4 text-fg3">

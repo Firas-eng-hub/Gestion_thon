@@ -19,7 +19,7 @@ export function ChecklistFields({ value, onChange }: { value: Checklist; onChang
           </label>
         ))}
       </div>
-      <p className="mt-3 text-xs text-fg3">Strictement interdit de mettre 2 articles en même temps sur la même ligne. Ce cycle termine en 5 minutes.</p>
+      <p className="mt-3 text-xs text-fg3">Ce cycle termine en 5 minutes.</p>
     </fieldset>
   );
 }

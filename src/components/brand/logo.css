@@ -1,0 +1,39 @@
+/* Logo BK Food animé (AnimatedLogo). Courbe : décélération douce, jamais de clignotement en boucle. */
+.bk-logo { --bk-ease: cubic-bezier(0.22, 1, 0.36, 1); overflow: visible; }
+.bk-logo .bk-disc,
+.bk-logo .bk-ring,
+.bk-logo .bk-tail,
+.bk-logo .bk-eye,
+.bk-logo .bk-gills,
+.bk-logo .bk-letter { transform-box: fill-box; }
+
+/* Apparition : disque, anneau qui tourne en place, poisson qui arrive, lettres une à une. */
+.bk-logo .bk-disc { transform-origin: center; animation: bk-disc 700ms var(--bk-ease) both; }
+.bk-logo .bk-ring { transform-origin: center; animation: bk-ring 1000ms var(--bk-ease) both; }
+.bk-logo .bk-fish { animation: bk-swim-in 900ms var(--bk-ease) 250ms both; }
+.bk-logo .bk-letter { animation: bk-letter 500ms var(--bk-ease) both; animation-delay: calc(450ms + var(--i) * 70ms); }
+.bk-logo .bk-tag { animation: bk-fade 700ms var(--bk-ease) 950ms both; }
+
+@keyframes bk-disc { from { transform: scale(0.6); opacity: 0; } }
+@keyframes bk-ring { from { transform: rotate(-140deg) scale(0.85); opacity: 0; } }
+@keyframes bk-swim-in { from { transform: translateX(-12px); opacity: 0; } }
+@keyframes bk-letter { from { transform: translateY(6px); opacity: 0; } }
+@keyframes bk-fade { from { opacity: 0; } }
+
+/* Interaction : la queue remue, l'œil cligne une fois, les arêtes suivent, l'anneau accroche la lumière. */
+.bk-logo.is-playing .bk-tail { transform-origin: left center; animation: bk-tail 800ms var(--bk-ease); }
+.bk-logo.is-playing .bk-eye { transform-origin: center; animation: bk-blink 450ms var(--bk-ease) 150ms; }
+.bk-logo.is-playing .bk-gills { transform-origin: center; animation: bk-gills 800ms var(--bk-ease); }
+.bk-logo.is-playing .bk-head { animation: bk-nudge 800ms var(--bk-ease); }
+.bk-logo.is-playing .bk-ring { animation: bk-glint 900ms var(--bk-ease); }
+
+@keyframes bk-tail {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(-16deg); }
+  45% { transform: rotate(12deg); }
+  70% { transform: rotate(-6deg); }
+}
+@keyframes bk-blink { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.15); } }
+@keyframes bk-gills { 0%, 100% { transform: translateX(0); } 30% { transform: translateX(1.2px); } 65% { transform: translateX(-0.8px); } }
+@keyframes bk-nudge { 0%, 100% { transform: translateX(0); } 30% { transform: translateX(-1px); } 65% { transform: translateX(0.6px); } }
+@keyframes bk-glint { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
