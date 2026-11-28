@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router";
 import { Authenticated, AuthLoading, Unauthenticated, useQuery } from "convex/react";
+import { CalendarDays, ClipboardList, History, KeyRound, LayoutDashboard, SlidersHorizontal, Users } from "lucide-react";
 import { api } from "../convex/_generated/api";
 import { ConfirmProvider, Spinner, ToastProvider } from "./components/ui";
 import { Login } from "./features/auth/Login";
@@ -18,23 +19,23 @@ import { ExportPage } from "./features/export/ExportPage";
 const Dashboard = lazy(() => import("./features/dashboard/Dashboard").then((m) => ({ default: m.Dashboard })));
 
 const CHEF_NAV: NavItem[] = [
-  { to: "/chef", label: "Aujourd'hui", icon: "📋", end: true },
-  { to: "/chef/historique", label: "Historique", icon: "🗓️" },
+  { to: "/chef", label: "Aujourd'hui", icon: ClipboardList, end: true },
+  { to: "/chef/historique", label: "Historique", icon: History },
 ];
 
 const ADMIN_NAV: NavItem[] = [
-  { to: "/admin", label: "Tableau", icon: "📊", end: true },
-  { to: "/admin/journees", label: "Journées", icon: "🗓️" },
-  { to: "/admin/operants", label: "Opérants", icon: "👷" },
-  { to: "/admin/comptes", label: "Comptes", icon: "🔑" },
-  { to: "/admin/plus", label: "Plus", icon: "⚙️" },
+  { to: "/admin", label: "Tableau", icon: LayoutDashboard, end: true },
+  { to: "/admin/journees", label: "Journées", icon: CalendarDays },
+  { to: "/admin/operants", label: "Opérants", icon: Users },
+  { to: "/admin/comptes", label: "Comptes", icon: KeyRound },
+  { to: "/admin/plus", label: "Réglages", icon: SlidersHorizontal },
 ];
 
 function Routed() {
   const me = useQuery(api.users.me);
   if (me === undefined) return <Spinner />;
   if (me === null) {
-    return <p className="p-6 text-center">Compte désactivé ou introuvable. Contactez l'administrateur.</p>;
+    return <p className="p-6 text-center text-fg2">Compte désactivé ou introuvable. Contactez l'administrateur.</p>;
   }
   if (me.role === "chef") {
     return (

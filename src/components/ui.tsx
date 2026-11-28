@@ -1,25 +1,34 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode, type ButtonHTMLAttributes, type InputHTMLAttributes, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
+import { createPortal } from "react-dom";
+import { ChevronDown, X } from "lucide-react";
 import { errorMessage } from "../lib/format";
 
-const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
+export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
 /* ---------- Bouton ---------- */
 type Variant = "primary" | "secondary" | "danger" | "ghost" | "success";
 const variants: Record<Variant, string> = {
-  primary: "bg-brand-700 text-white active:bg-brand-900 disabled:bg-slate-400",
-  secondary: "bg-white text-brand-700 ring-1 ring-brand-700/30 active:bg-brand-50 disabled:text-slate-400",
-  danger: "bg-red-600 text-white active:bg-red-800 disabled:bg-slate-400",
-  success: "bg-emerald-600 text-white active:bg-emerald-800 disabled:bg-slate-400",
-  ghost: "text-brand-700 active:bg-brand-50 disabled:text-slate-400",
+  primary: "bg-accent text-white hover:bg-accent-hover disabled:bg-fg3/40",
+  success: "bg-accent text-white hover:bg-accent-hover disabled:bg-fg3/40",
+  secondary: "bg-card text-fg border border-line-strong hover:bg-raised disabled:text-fg3",
+  danger: "bg-bad text-white hover:bg-bad/90 disabled:bg-fg3/40",
+  ghost: "text-fg2 hover:bg-raised disabled:text-fg3",
 };
 
-export function Button({ variant = "primary", className, block, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; block?: boolean }) {
+export function Button({
+  variant = "primary",
+  size = "md",
+  className,
+  block,
+  ...props
+}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; block?: boolean; size?: "md" | "sm" }) {
   return (
     <button
       type="button"
       {...props}
       className={cx(
-        "inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-4 text-base font-semibold transition-colors disabled:cursor-not-allowed",
+        "inline-flex items-center justify-center gap-2 rounded-[10px] font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.98] disabled:cursor-not-allowed disabled:active:scale-100",
+        size === "md" ? "h-12 px-5 text-[15px]" : "h-10 px-4 text-sm",
         variants[variant],
         block && "w-full",
         className,
@@ -32,21 +41,26 @@ export function Button({ variant = "primary", className, block, ...props }: Butt
 export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-sm font-medium text-slate-700">{label}</span>
+      <span className="mb-1.5 block text-sm text-fg2">{label}</span>
       {children}
-      {hint && <span className="mt-1 block text-xs text-slate-500">{hint}</span>}
+      {hint && <span className="mt-1.5 block text-xs text-fg3">{hint}</span>}
     </label>
   );
 }
 
-const inputCls = "block w-full min-h-12 rounded-xl border border-slate-300 bg-white px-3 text-base outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 disabled:bg-slate-100";
+const inputCls =
+  "block w-full h-12 rounded-[10px] border border-line-strong bg-card px-3 text-[15px] text-fg placeholder:text-fg3 outline-none transition-colors duration-150 focus:border-accent focus:ring-2 focus:ring-accent/20 disabled:bg-raised disabled:text-fg2";
 
 export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={cx(inputCls, props.className)} />;
 }
 
 /** Champ numérique : clavier numérique sur mobile, valeur vide = undefined. */
-export function NumberInput({ value, onChange, ...props }: Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange" | "type"> & { value: number | undefined; onChange: (n: number | undefined) => void }) {
+export function NumberInput({
+  value,
+  onChange,
+  ...props
+}: Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange" | "type"> & { value: number | undefined; onChange: (n: number | undefined) => void }) {
   return (
     <input
       {...props}
@@ -55,55 +69,86 @@ export function NumberInput({ value, onChange, ...props }: Omit<InputHTMLAttribu
       min={0}
       value={value ?? ""}
       onChange={(e) => onChange(e.target.value === "" ? undefined : Number(e.target.value))}
-      className={cx(inputCls, props.className)}
+      className={cx(inputCls, "font-mono", props.className)}
     />
   );
 }
 
-export function Select(props: SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select {...props} className={cx(inputCls, "pr-8", props.className)} />;
+export function Select({ className, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <div className="relative">
+      <select {...props} className={cx(inputCls, "appearance-none pr-10", className)} />
+      <ChevronDown aria-hidden size={16} strokeWidth={1.5} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-fg3" />
+    </div>
+  );
 }
 
 export function Textarea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  return <textarea {...props} className={cx(inputCls, "min-h-24 py-2", props.className)} />;
+  return <textarea {...props} className={cx(inputCls, "h-auto min-h-24 py-3", props.className)} />;
 }
 
 /* ---------- Mise en page ---------- */
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cx("rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200", className)}>{children}</div>;
+  return <div className={cx("rounded-2xl border border-line bg-card p-4", className)}>{children}</div>;
 }
 
-export function PageTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
+export function PageTitle({ children, action, meta }: { children: ReactNode; action?: ReactNode; meta?: ReactNode }) {
   return (
-    <div className="mb-4 flex items-center justify-between gap-3">
-      <h1 className="text-xl font-bold text-brand-900">{children}</h1>
+    <div className="mb-5 flex items-end justify-between gap-3">
+      <div className="min-w-0">
+        <h1 className="text-2xl font-medium leading-tight text-fg">{children}</h1>
+        {meta && <p className="mt-1 text-sm text-fg2">{meta}</p>}
+      </div>
       {action}
     </div>
   );
 }
 
-export function Badge({ children, tone = "slate" }: { children: ReactNode; tone?: "slate" | "green" | "amber" | "red" | "blue" }) {
-  const tones = {
-    slate: "bg-slate-100 text-slate-700",
-    green: "bg-emerald-100 text-emerald-800",
-    amber: "bg-amber-100 text-amber-800",
-    red: "bg-red-100 text-red-800",
-    blue: "bg-brand-100 text-brand-700",
-  };
-  return <span className={cx("inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold", tones[tone])}>{children}</span>;
+/** Titre de section avec, à droite, le code de la fiche papier correspondante. */
+export function SectionTitle({ children, code }: { children: ReactNode; code?: string }) {
+  return (
+    <div className="mb-3 flex items-baseline justify-between gap-3">
+      <h2 className="text-base font-medium text-fg">{children}</h2>
+      {code && <span className="font-mono text-xs text-fg3">{code}</span>}
+    </div>
+  );
 }
 
-export function Spinner({ label = "Chargement…" }: { label?: string }) {
+type Tone = "neutral" | "ok" | "warn" | "bad" | "accent";
+const tones: Record<Tone, string> = {
+  neutral: "bg-raised text-fg2",
+  ok: "bg-ok/10 text-ok",
+  warn: "bg-warn/10 text-warn",
+  bad: "bg-bad/10 text-bad",
+  accent: "bg-accent-soft text-accent",
+};
+
+export function Badge({ children, tone = "neutral" }: { children: ReactNode; tone?: Tone }) {
+  return <span className={cx("inline-flex h-6 shrink-0 items-center rounded-md px-2 text-xs font-medium", tones[tone])}>{children}</span>;
+}
+
+/** Point de statut (présent, retard, absent…). */
+export function Dot({ tone }: { tone: Tone }) {
+  const c = { neutral: "bg-fg3", ok: "bg-ok", warn: "bg-warn", bad: "bg-bad", accent: "bg-accent" }[tone];
+  return <span aria-hidden className={cx("inline-block h-2 w-2 shrink-0 rounded-full", c)} />;
+}
+
+export function Spinner({ label = "Chargement" }: { label?: string }) {
   return (
-    <div className="flex items-center justify-center gap-3 py-10 text-slate-500" role="status">
-      <span className="h-5 w-5 animate-spin rounded-full border-2 border-slate-300 border-t-brand-600" />
+    <div className="flex items-center justify-center gap-3 py-12 text-sm text-fg3" role="status">
+      <span className="h-4 w-4 animate-spin rounded-full border-2 border-line-strong border-t-fg2" />
       {label}
     </div>
   );
 }
 
 export function Empty({ children }: { children: ReactNode }) {
-  return <p className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-slate-500">{children}</p>;
+  return <p className="rounded-2xl border border-dashed border-line-strong px-4 py-8 text-center text-sm text-fg3">{children}</p>;
+}
+
+/** Liste dans une carte, lignes séparées par des filets. */
+export function List({ children }: { children: ReactNode }) {
+  return <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-card">{children}</ul>;
 }
 
 /* ---------- Feuille modale (bas d'écran sur mobile) ---------- */
@@ -115,24 +160,31 @@ export function Sheet({ open, title, onClose, children }: { open: boolean; title
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
   if (!open) return null;
-  return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/40 sm:items-center" onClick={onClose}>
+  // Portail : un ancêtre animé (transform) casserait position: fixed.
+  return createPortal(
+    <div className="fixed inset-0 z-40 flex animate-fade items-end justify-center bg-fg/30 sm:items-center" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="max-h-[92dvh] w-full overflow-y-auto rounded-t-2xl bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:max-w-lg sm:rounded-2xl"
+        className="max-h-[92dvh] w-full animate-sheet overflow-y-auto rounded-t-[20px] bg-card px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4 sm:max-w-lg sm:rounded-[20px]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-bold text-brand-900">{title}</h2>
-          <button type="button" onClick={onClose} className="h-10 w-10 rounded-full text-2xl leading-none text-slate-500 active:bg-slate-100" aria-label="Fermer">
-            ×
+        <div className="mb-5 flex items-center justify-between gap-3">
+          <h2 className="text-lg font-medium text-fg">{title}</h2>
+          <button
+            type="button"
+            onClick={onClose}
+            className="grid h-10 w-10 place-items-center rounded-[10px] text-fg3 transition-colors duration-150 hover:bg-raised hover:text-fg"
+            aria-label="Fermer"
+          >
+            <X size={18} strokeWidth={1.5} />
           </button>
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -144,15 +196,20 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const push = useCallback((text: string, tone: Toast["tone"] = "ok") => {
     const id = Date.now() + Math.random();
-    setToasts((t) => [...t, { id, text, tone }]);
-    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), tone === "error" ? 6000 : 2500);
+    // Un seul message à la fois : le dernier remplace le précédent.
+    setToasts([{ id, text, tone }]);
+    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), tone === "error" ? 6000 : 2400);
   }, []);
   return (
     <ToastCtx.Provider value={push}>
       {children}
-      <div className="pointer-events-none fixed inset-x-0 bottom-20 z-50 flex flex-col items-center gap-2 px-4">
+      <div className="pointer-events-none fixed inset-x-0 bottom-24 z-50 flex flex-col items-center gap-2 px-4">
         {toasts.map((t) => (
-          <div key={t.id} role="alert" className={cx("max-w-md rounded-xl px-4 py-3 text-sm font-medium text-white shadow-lg", t.tone === "error" ? "bg-red-600" : "bg-slate-900")}>
+          <div
+            key={t.id}
+            role="alert"
+            className={cx("max-w-md animate-rise rounded-[10px] px-4 py-3 text-sm text-white", t.tone === "error" ? "bg-bad" : "bg-fg")}
+          >
             {t.text}
           </div>
         ))}
@@ -182,8 +239,8 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
     <ConfirmCtx.Provider value={ask}>
       {children}
       <Sheet open={req !== null} title="Confirmation" onClose={() => close(false)}>
-        <p className="mb-4">{req?.text}</p>
-        <div className="grid grid-cols-2 gap-2">
+        <p className="mb-6 text-[15px] text-fg2">{req?.text}</p>
+        <div className="grid grid-cols-2 gap-3">
           <Button variant="secondary" onClick={() => close(false)}>Annuler</Button>
           <Button variant={req?.danger ? "danger" : "primary"} onClick={() => close(true)}>{req?.okLabel}</Button>
         </div>
@@ -221,25 +278,44 @@ export function useRunner() {
   return { run, busy };
 }
 
-/** Choix segmenté (gros boutons tactiles). */
-export function Segmented<T extends string>({ value, options, onChange, disabled }: { value: T | undefined; options: { value: T; label: string; tone?: string }[]; onChange: (v: T) => void; disabled?: boolean }) {
+/**
+ * Choix segmenté (gros boutons tactiles).
+ * `selected` : classes de l'option choisie, pour les statuts (présent, absent…).
+ */
+export function Segmented<T extends string>({
+  value,
+  options,
+  onChange,
+  disabled,
+  label,
+}: {
+  value: T | undefined;
+  options: { value: T; label: ReactNode; selected?: string }[];
+  onChange: (v: T) => void;
+  disabled?: boolean;
+  label?: string;
+}) {
   return (
-    <div className="flex gap-1.5">
-      {options.map((o) => (
-        <button
-          key={o.value}
-          type="button"
-          disabled={disabled}
-          onClick={() => onChange(o.value)}
-          aria-pressed={value === o.value}
-          className={cx(
-            "min-h-11 flex-1 rounded-lg px-2 text-sm font-semibold ring-1 transition-colors disabled:opacity-60",
-            value === o.value ? (o.tone ?? "bg-brand-700 text-white ring-brand-700") : "bg-white text-slate-700 ring-slate-300",
-          )}
-        >
-          {o.label}
-        </button>
-      ))}
+    <div role="radiogroup" aria-label={label} className="flex gap-1 rounded-[10px] bg-raised p-1">
+      {options.map((o) => {
+        const on = value === o.value;
+        return (
+          <button
+            key={o.value}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            disabled={disabled}
+            onClick={() => onChange(o.value)}
+            className={cx(
+              "h-10 min-w-0 flex-1 truncate rounded-md px-2 text-sm transition-colors duration-150 disabled:opacity-60",
+              on ? (o.selected ?? "bg-card font-medium text-fg shadow-[0_1px_2px_rgba(17,24,39,0.08)]") : "text-fg2 hover:text-fg",
+            )}
+          >
+            {o.label}
+          </button>
+        );
+      })}
     </div>
   );
 }

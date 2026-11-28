@@ -17,8 +17,8 @@ export default defineConfig({
         short_name: 'GestionThon',
         description: "Suivi de production de l'atelier emballage",
         lang: 'fr',
-        theme_color: '#0f3d5e',
-        background_color: '#ffffff',
+        theme_color: '#ffffff',
+        background_color: '#f5f6f8',
         display: 'standalone',
         start_url: '/',
         icons: [

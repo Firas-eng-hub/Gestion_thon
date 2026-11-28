@@ -2,9 +2,11 @@ import { useEffect, useState, type ReactNode } from "react";
 import { NavLink } from "react-router";
 import { useConvexConnectionState } from "convex/react";
 import { useAuthActions } from "@convex-dev/auth/react";
+import { LogOut, WifiOff, type LucideIcon } from "lucide-react";
 import type { Doc } from "../../../convex/_generated/dataModel";
+import { LogoMark } from "../../components/Logo";
 
-export type NavItem = { to: string; label: string; icon: string; end?: boolean };
+export type NavItem = { to: string; label: string; icon: LucideIcon; end?: boolean };
 
 /** Bandeau affiché quand la connexion au serveur est perdue. */
 function OfflineBanner() {
@@ -29,8 +31,9 @@ function OfflineBanner() {
   const disconnected = !online || (!grace && !conn.isWebSocketConnected);
   if (!disconnected) return null;
   return (
-    <div role="alert" className="sticky top-0 z-30 bg-amber-500 px-4 py-2 text-center text-sm font-semibold text-amber-950">
-      Hors connexion : les modifications ne seront pas enregistrées tant que le réseau n'est pas revenu.
+    <div role="alert" className="sticky top-0 z-30 flex items-center justify-center gap-2 border-b border-warn/20 bg-[#fdf6ec] px-4 py-2 text-sm text-warn">
+      <WifiOff size={16} strokeWidth={1.5} aria-hidden />
+      Hors connexion, les saisies ne sont pas enregistrées
     </div>
   );
 }
@@ -40,34 +43,42 @@ export function Shell({ user, nav, children }: { user: Doc<"users"> & { line: Do
   return (
     <div className="min-h-dvh pb-24">
       <OfflineBanner />
-      <header className="bg-brand-700 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] text-white">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-3">
-          <div className="min-w-0">
-            <p className="truncate font-bold">{user.fullName}</p>
-            <p className="truncate text-xs text-brand-100">
-              {user.role === "admin" ? "Administrateur" : "Chef de ligne"}
-              {user.line ? ` · Ligne ${user.line.site} / ${user.line.name}` : ""}
-            </p>
+      <header className="border-b border-line bg-card pt-[env(safe-area-inset-top)]">
+        <div className="mx-auto flex h-16 max-w-3xl items-center justify-between gap-3 px-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <LogoMark size={32} />
+            <div className="min-w-0">
+              <p className="truncate text-[15px] font-medium leading-5 text-fg">{user.fullName}</p>
+              <p className="truncate text-xs leading-4 text-fg3">
+                {user.role === "admin" ? "Administrateur" : "Chef de ligne"}
+                {user.line ? ` · Ligne ${user.line.site} / ${user.line.name}` : ""}
+              </p>
+            </div>
           </div>
-          <button type="button" onClick={() => void signOut()} className="min-h-10 rounded-lg px-3 text-sm font-semibold text-brand-100 ring-1 ring-brand-100/40 active:bg-brand-900">
+          <button
+            type="button"
+            onClick={() => void signOut()}
+            className="flex h-10 items-center gap-2 rounded-[10px] px-3 text-sm text-fg2 transition-colors duration-150 hover:bg-raised hover:text-fg"
+          >
+            <LogOut size={16} strokeWidth={1.5} aria-hidden />
             Déconnexion
           </button>
         </div>
       </header>
-      <main className="mx-auto max-w-3xl px-3 py-4 sm:px-4">{children}</main>
-      <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)]">
+      <main className="mx-auto max-w-3xl animate-rise px-4 py-6">{children}</main>
+      <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-card pb-[env(safe-area-inset-bottom)]">
         <div className="mx-auto flex max-w-3xl">
-          {nav.map((n) => (
+          {nav.map(({ to, label, icon: Icon, end }) => (
             <NavLink
-              key={n.to}
-              to={n.to}
-              end={n.end}
+              key={to}
+              to={to}
+              end={end}
               className={({ isActive }) =>
-                `flex min-h-16 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${isActive ? "text-brand-700" : "text-slate-500"}`
+                `flex h-16 flex-1 flex-col items-center justify-center gap-1 text-xs transition-colors duration-150 ${isActive ? "font-medium text-accent" : "text-fg3 hover:text-fg2"}`
               }
             >
-              <span aria-hidden className="text-xl leading-none">{n.icon}</span>
-              {n.label}
+              <Icon size={20} strokeWidth={1.5} aria-hidden />
+              {label}
             </NavLink>
           ))}
         </div>

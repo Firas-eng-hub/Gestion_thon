@@ -1,9 +1,10 @@
 import { Link } from "react-router";
 import { useQuery } from "convex/react";
+import { ChevronRight } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
-import { Badge, Empty, PageTitle, Spinner } from "../../components/ui";
+import { Empty, List, PageTitle, Spinner } from "../../components/ui";
 import { addDaysLocal, fmtDate, todayLocal } from "../../lib/format";
-import { STATUS_LABEL, STATUS_TONE } from "./types";
+import { StatusBadge } from "./StatusBadge";
 
 export function ChefHistory() {
   const today = todayLocal();
@@ -11,23 +12,27 @@ export function ChefHistory() {
   if (days === undefined) return <Spinner />;
   return (
     <div>
-      <PageTitle>Mes 30 derniers jours</PageTitle>
-      {days.length === 0 && <Empty>Aucune journée.</Empty>}
-      <ul className="space-y-2">
-        {days.map((d) => (
-          <li key={d._id}>
-            <Link to={`/chef/journee/${d._id}`} className="flex items-center justify-between rounded-2xl bg-white p-3 ring-1 ring-slate-200 active:bg-slate-50">
-              <div>
-                <p className="font-semibold capitalize">{fmtDate(d.date)}</p>
-                <p className="text-xs text-slate-500">
-                  {d.presents} présents · {d.retards} retards · {d.absents} absents
-                </p>
-              </div>
-              <Badge tone={STATUS_TONE[d.status]}>{STATUS_LABEL[d.status]}</Badge>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <PageTitle meta="Les 30 derniers jours de votre ligne">Historique</PageTitle>
+      {days.length === 0 ? (
+        <Empty>Aucune journée</Empty>
+      ) : (
+        <List>
+          {days.map((d) => (
+            <li key={d._id}>
+              <Link to={`/chef/journee/${d._id}`} className="flex min-h-16 items-center gap-3 px-4 py-3 transition-colors duration-150 hover:bg-raised/60">
+                <div className="min-w-0 flex-1">
+                  <p className="text-[15px] font-medium capitalize text-fg">{fmtDate(d.date)}</p>
+                  <p className="font-mono text-xs text-fg3">
+                    {d.presents} P · {d.retards} R · {d.absents} A
+                  </p>
+                </div>
+                <StatusBadge status={d.status} />
+                <ChevronRight size={16} strokeWidth={1.5} className="shrink-0 text-fg3" aria-hidden />
+              </Link>
+            </li>
+          ))}
+        </List>
+      )}
     </div>
   );
 }

@@ -20,3 +20,18 @@ npm test        # formules
 npm run lint
 npm run build
 ```
+
+## Déployer sur Vercel
+
+Le build Vercel (`vercel.json`) lance `npx convex deploy --cmd 'npm run build'` : il déploie les fonctions Convex en **production**, puis construit le front avec la bonne `VITE_CONVEX_URL`.
+
+1. Importer le dépôt GitHub dans Vercel (le framework Vite est détecté).
+2. Dans le tableau de bord Convex, projet *gestion-thon* → **Production** → Settings → **Generate Production Deploy Key**.
+3. Dans Vercel → Settings → Environment Variables : `CONVEX_DEPLOY_KEY` = cette clé (environnement *Production*).
+4. Déployer, puis créer le premier admin de production (une seule fois) :
+
+```bash
+npx convex run --prod users:seedAdmin '{"matricule":"admin","fullName":"Administrateur","password":"..."}'
+```
+
+La base de production est séparée de celle de développement : elle démarre vide.

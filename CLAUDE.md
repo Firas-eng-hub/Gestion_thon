@@ -38,5 +38,20 @@ PWA mobile-first, **en français**, qui remplace les formulaires papier de l'ate
 - Le cron purge les journées de plus de **30 jours uniquement si elles ont été exportées** (`exportedAt`).
 - Les clés des objets renvoyés par Convex doivent être en ASCII (pas d'accents) : l'export renvoie donc des en-têtes + lignes.
 - Les comptes sont créés uniquement par l'admin (`users.createAccount`) : ne jamais exporter `signUpWithUsernamePassword` dans `convex/auth.ts`.
+- **Design** : fonds neutres (`page`, `card`, `raised`), trois rôles de texte (`fg`, `fg2`, `fg3`), un seul accent `accent` (bleu encre) réservé à l'action principale et à la sélection. IBM Plex Sans, IBM Plex Mono pour chiffres et codes, poids 400 à 600, icônes lucide 16 à 20 px trait 1.5, pas d'emoji ni de libellés en majuscules. Le tampon (`Stamp`) sert uniquement aux visas et aux journées validées. Les feuilles modales passent par `Sheet` (portail).
 - Pas de `window.confirm` / `alert` : utiliser `useConfirm` et `useToast` (`src/components/ui.tsx`).
 - Après chaque étape terminée, **mettre à jour `progress.md`**.
+
+<!-- convex-ai-start -->
+
+This project uses [Convex](https://convex.dev) as its backend.
+
+When working on Convex code, **always read
+`convex/_generated/ai/guidelines.md` first** for important guidelines on
+how to correctly use Convex APIs and patterns. The file contains rules that
+override what you may have learned about Convex from training data.
+
+Convex agent skills for common tasks can be installed by running
+`npx convex ai-files install`.
+
+<!-- convex-ai-end -->

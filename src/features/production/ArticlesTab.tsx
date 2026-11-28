@@ -2,7 +2,8 @@ import { useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
-import { Button, Card, Empty, Field, Input, Segmented, Select, Sheet, useConfirm, useRunner } from "../../components/ui";
+import { Check, Plus, Trash2 } from "lucide-react";
+import { Badge, Button, Card, Empty, Field, Input, Segmented, Select, Sheet, cx, useConfirm, useRunner } from "../../components/ui";
 import { nowTime } from "../../lib/format";
 import { CHECKLIST_ITEMS, EMPTY_CHECKLIST, TASKS, type Checklist, type DayData, type RunData } from "./types";
 
@@ -15,54 +16,52 @@ export function ArticlesTab({ data }: { data: DayData }) {
   const opName = new Map(data.operators.map((o) => [o._id, o.fullName]));
 
   return (
-    <div className="space-y-3">
-      <p className="text-sm text-slate-600">
-        Chaque changement d'article : checklist FOR-PRD-023 puis affectation des opérants (FOR-PRD-024).
-      </p>
+    <div className="space-y-4">
       {data.canEdit && (
         <Button block onClick={() => setEditing("new")}>
-          + Nouvel article
+          <Plus size={18} strokeWidth={1.5} aria-hidden />
+          Nouvel article
         </Button>
       )}
-      {data.runs.length === 0 && <Empty>Aucun article pour cette journée.</Empty>}
+      {data.runs.length === 0 && <Empty>Aucun article pour cette journée. À chaque changement d'article, remplissez la checklist puis affectez les opérants</Empty>}
 
       {data.runs.map((r) => {
         const done = CHECKLIST_ITEMS.filter(([k]) => r.checklist[k]).length;
         const byTask = TASKS.map((t) => ({ ...t, ops: r.assignments.filter((a) => a.task === t.value) }));
         return (
-          <Card key={r._id}>
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <p className="text-lg font-bold">{r.articleName}</p>
-                <p className="text-sm text-slate-500">
-                  Lot {r.lot} · T {r.startTime}
-                </p>
+          <Card key={r._id} className="p-0">
+            <div className="flex items-start justify-between gap-3 p-4 pb-3">
+              <div className="min-w-0">
+                <p className="truncate text-lg font-medium text-fg">{r.articleName}</p>
+                <p className="font-mono text-sm text-fg3">Lot {r.lot} · T {r.startTime}</p>
               </div>
-              <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${done === 7 ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>
-                Checklist {done}/7
-              </span>
+              <Badge tone={done === 7 ? "ok" : "warn"}>Checklist {done}/7</Badge>
             </div>
-            <div className="mt-3 space-y-1 text-sm">
+            <dl className="border-t border-line px-4 py-3 text-sm">
               {byTask.map((t) => (
-                <p key={t.value}>
-                  <span className="font-semibold">{t.full} :</span>{" "}
-                  {t.ops.length ? t.ops.map((a) => opName.get(a.operatorId) ?? "?").join(", ") : <span className="text-slate-400">personne</span>}
-                </p>
+                <div key={t.value} className="flex gap-3 py-1">
+                  <dt className="w-28 shrink-0 text-fg3">{t.full}</dt>
+                  <dd className="min-w-0 text-fg">
+                    {t.ops.length ? t.ops.map((a) => opName.get(a.operatorId) ?? "?").join(", ") : <span className="text-fg3">Personne</span>}
+                  </dd>
+                </div>
               ))}
-            </div>
+            </dl>
             {data.canEdit && (
-              <div className="mt-3 grid grid-cols-3 gap-2">
-                <Button variant="secondary" onClick={() => setAssigning(r)}>Affecter</Button>
-                <Button variant="secondary" onClick={() => setEditing(r)}>Modifier</Button>
+              <div className="flex gap-2 border-t border-line p-3">
+                <Button size="sm" variant="secondary" className="flex-1" onClick={() => setAssigning(r)}>Affecter</Button>
+                <Button size="sm" variant="secondary" className="flex-1" onClick={() => setEditing(r)}>Modifier</Button>
                 <Button
+                  size="sm"
                   variant="ghost"
-                  className="text-red-600"
+                  aria-label={`Supprimer ${r.articleName}`}
+                  className="w-10 px-0 text-bad hover:bg-bad/10"
                   onClick={async () => {
                     if (await confirm(`Supprimer l'article ${r.articleName} et toutes ses saisies (chariots, datage, affectations) ?`, { okLabel: "Supprimer", danger: true }))
                       void run(() => removeRun({ runId: r._id }), "Article supprimé");
                   }}
                 >
-                  Supprimer
+                  <Trash2 size={16} strokeWidth={1.5} aria-hidden />
                 </Button>
               </div>
             )}
@@ -107,27 +106,27 @@ function RunSheet({ dayId, run: existing, onClose }: { dayId: Id<"productionDays
             ))}
           </Select>
         </Field>
-        {articles && articles.length === 0 && <p className="text-sm text-amber-700">Aucun article : l'administrateur doit en créer.</p>}
+        {articles && articles.length === 0 && <p className="text-sm text-warn">Aucun article. L'administrateur doit en créer</p>}
         <div className="grid grid-cols-2 gap-3">
           <Field label="Lot"><Input value={lot} onChange={(e) => setLot(e.target.value)} placeholder="ex. 326.26" /></Field>
           <Field label="Heure (T)"><Input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} /></Field>
         </div>
         <fieldset>
-          <legend className="mb-2 text-sm font-semibold text-slate-700">Checklist nouvel article (FOR-PRD-023)</legend>
+          <legend className="mb-2 flex w-full items-baseline justify-between text-sm text-fg2">Checklist nouvel article <span className="font-mono text-xs text-fg3">FOR-PRD-023</span></legend>
           <div className="space-y-2">
             {CHECKLIST_ITEMS.map(([k, label], i) => (
-              <label key={k} className="flex min-h-12 items-center gap-3 rounded-xl bg-slate-50 px-3 py-2 ring-1 ring-slate-200">
+              <label key={k} className={cx("flex min-h-12 cursor-pointer items-center gap-3 rounded-[10px] border px-3 py-2 transition-colors duration-150", checklist[k] ? "border-accent/30 bg-accent-soft" : "border-line bg-card")}>
                 <input
                   type="checkbox"
-                  className="h-6 w-6 shrink-0 accent-emerald-600"
+                  className="h-5 w-5 shrink-0 accent-[var(--color-accent)]"
                   checked={checklist[k]}
                   onChange={(e) => setChecklist({ ...checklist, [k]: e.target.checked })}
                 />
-                <span className="text-sm">{i + 1}) {label}</span>
+                <span className="text-sm text-fg"><span className="mr-1 font-mono text-fg3">{i + 1}</span> {label}</span>
               </label>
             ))}
           </div>
-          <p className="mt-2 text-xs text-slate-500">Strictement interdit de mettre 2 articles en même temps sur la même ligne. Ce cycle termine en 5 minutes.</p>
+          <p className="mt-3 text-xs text-fg3">Strictement interdit de mettre 2 articles en même temps sur la même ligne. Ce cycle termine en 5 minutes.</p>
         </fieldset>
         <Button block disabled={busy || !articleId || !lot.trim()} onClick={() => void submit()}>
           Enregistrer
@@ -148,12 +147,12 @@ function AssignSheet({ data, run: r, onClose }: { data: DayData; run: RunData; o
 
   return (
     <Sheet open title={`Affectation · ${r.articleName}`} onClose={onClose}>
-      <p className="mb-3 text-sm text-slate-600">R : remplissage · S : scotcheuse · P : palettisation. Seuls les présents sont listés.</p>
-      {ops.length === 0 && <Empty>Faites d'abord l'appel.</Empty>}
+      <p className="mb-4 text-sm text-fg2">R remplissage · S scotcheuse · P palettisation. Seuls les présents sont listés</p>
+      {ops.length === 0 && <Empty>Faites d'abord l'appel</Empty>}
       <ul className="space-y-2">
         {ops.map((o) => (
-          <li key={o._id} className="rounded-xl bg-slate-50 p-2 ring-1 ring-slate-200">
-            <p className="mb-1.5 text-sm font-semibold">{o.fullName} <span className="font-normal text-slate-500">· {o.matricule}</span></p>
+          <li key={o._id} className="rounded-2xl border border-line p-3">
+            <p className="mb-2 flex items-baseline justify-between px-1 text-sm font-medium text-fg">{o.fullName} <span className="font-mono text-xs font-normal text-fg3">{o.matricule}</span></p>
             <Segmented<T>
               value={current.get(o._id) ?? "none"}
               options={options}
@@ -162,7 +161,10 @@ function AssignSheet({ data, run: r, onClose }: { data: DayData; run: RunData; o
           </li>
         ))}
       </ul>
-      <Button block className="mt-4" variant="secondary" onClick={onClose}>Terminé</Button>
+      <Button block className="mt-5" variant="secondary" onClick={onClose}>
+        <Check size={18} strokeWidth={1.5} aria-hidden />
+        Terminé
+      </Button>
     </Sheet>
   );
 }

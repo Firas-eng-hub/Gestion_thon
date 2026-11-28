@@ -6,8 +6,6 @@ export type RunData = DayData["runs"][number];
 export type EntryData = RunData["entries"][number];
 export type ControlData = RunData["controls"][number];
 
-export const STATUS_LABEL = { draft: "Brouillon", submitted: "Transmise", validated: "Validée" } as const;
-export const STATUS_TONE = { draft: "amber", submitted: "blue", validated: "green" } as const;
 
 export const CHECKLIST_ITEMS = [
   ["eliminationAncienArticle", "Élimination des objets de l'ancien article (déchets, cartons…)"],

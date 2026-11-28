@@ -11,14 +11,17 @@ Dernière mise à jour : 2026-11-28
 - [x] 4. Chef : appel → articles (checklist FOR-023 + affectation R/S/P FOR-024) → mise en carton (FOR-012) → datage (FOR-013) → signature
 - [x] 5. Admin : relecture, validation ou renvoi des journées, tableau de bord, export Excel, bandeau et cron de purge (30 jours, journées exportées uniquement)
 
+- [x] 6. Refonte de l'interface (unslop) : fonds neutres, accent bleu encre, IBM Plex, icônes lucide, tampon pour les visas, datage en police jet d'encre, logo couvercle
+- [x] 7. Prêt pour Vercel : `vercel.json` (build = `convex deploy` + build Vite, réécriture SPA), dépôt GitHub Firas-eng-hub/Gestion_thon (28/11/2026)
+
 ## Vérifié
 - `npm test` : 14 tests des formules (convex/lib/metrics.test.ts)
 - Parcours complet sur téléphone simulé (playwright-cli) : admin → chef → admin → export Excel. Les indicateurs exportés correspondent au calcul à la main.
 - Droits : un chef ne peut pas créer d'opérant ni de compte, ne voit pas le tableau de bord et ne modifie pas une journée validée ; l'inscription libre et l'accès anonyme sont refusés.
 
 ## À faire ensuite
-- Déployer : créer le projet Convex cloud (`npx convex login` puis `npx convex deploy`), héberger le front (Vercel, Netlify…) et créer le premier admin en production.
-- Remplacer le logo par défaut (`public/favicon.svg`) par celui de BK Food, puis `npm run generate-pwa-assets`.
+- Vercel : ajouter `CONVEX_DEPLOY_KEY` (clé de production Convex), déployer, puis créer le premier admin en production (voir README).
+- Remplacer le logo (`public/favicon.svg`) par celui de BK Food si souhaité, puis `npm run generate-pwa-assets`.
 - Importer la vraie liste des opérants (écran Opérants → Importer).
 - Tests automatiques des droits avec `convex-test` (pour l'instant vérifiés à la main par script).
 

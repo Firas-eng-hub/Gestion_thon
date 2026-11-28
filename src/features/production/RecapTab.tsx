@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { useMutation } from "convex/react";
+import { AlertTriangle, PenLine, Stamp as StampIcon, Undo2 } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
-import { Button, Card, Sheet, Textarea, useConfirm, useRunner } from "../../components/ui";
+import { Button, Card, Dot, Sheet, SectionTitle, Textarea, useConfirm, useRunner } from "../../components/ui";
+import { Stamp } from "../../components/Stamp";
 import { fmtDateTime } from "../../lib/format";
 import { MetricsCard } from "./MetricsCard";
 import type { DayData } from "./types";
@@ -23,40 +25,53 @@ export function RecapTab({ data, isAdmin }: { data: DayData; isAdmin: boolean })
   const missing = data.operators.length - data.attendance.length;
   const incompleteChecklists = data.runs.filter((r) => Object.values(r.checklist).some((v) => !v));
 
+  const signatureSlot = (label: string, signed: boolean, name: string | null, at?: number) => (
+    <div className="flex min-h-20 flex-col gap-2 px-4 py-3">
+      <p className="text-xs text-fg3">{label}</p>
+      {signed ? (
+        <div><Stamp title="Visa" name={name} when={fmtDateTime(at)} /></div>
+      ) : (
+        <p className="text-sm text-fg3">En attente</p>
+      )}
+    </div>
+  );
+
   return (
-    <div className="space-y-3">
-      {data.runs.length > 0 && <MetricsCard m={data.dayMetrics} title="Total de la journée" />}
-      {data.runs.length > 1 &&
-        data.runs.map((r) => <MetricsCard key={r._id} m={r.metrics} title={`${r.articleName} · lot ${r.lot}`} />)}
+    <div className="space-y-4">
+      {data.runs.length > 0 && (
+        <MetricsCard m={data.dayMetrics} title="Total de la journée" subtitle={data.runs.map((r) => r.articleName).join(", ")} />
+      )}
+      {data.runs.length > 1 && data.runs.map((r) => <MetricsCard key={r._id} m={r.metrics} title={r.articleName} subtitle={`Lot ${r.lot}`} />)}
 
       <Card>
-        <p className="mb-2 font-bold">Absences et retards</p>
+        <SectionTitle>Absences et retards</SectionTitle>
         {absents.length === 0 && retards.length === 0 ? (
-          <p className="text-sm text-slate-500">Aucune absence ni retard.</p>
+          <p className="text-sm text-fg3">Aucune absence ni retard</p>
         ) : (
-          <ul className="space-y-1 text-sm">
-            {[...absents, ...retards].map((a) => (
-              <li key={a._id} className="flex justify-between gap-2">
-                <span>
-                  <span className={a.status === "absent" ? "font-semibold text-red-700" : "font-semibold text-amber-700"}>
-                    {a.status === "absent" ? "Absent" : "Retard"}
-                  </span>{" "}
-                  {opName.get(a.operatorId)?.fullName ?? "?"} ({opName.get(a.operatorId)?.matricule})
-                </span>
-                <span className="text-slate-500">{a.motif}</span>
-              </li>
-            ))}
+          <ul className="divide-y divide-line">
+            {[...absents, ...retards].map((a) => {
+              const op = opName.get(a.operatorId);
+              return (
+                <li key={a._id} className="flex items-center gap-3 py-2.5 text-sm">
+                  <Dot tone={a.status === "absent" ? "bad" : "warn"} />
+                  <span className="min-w-0 flex-1 truncate text-fg">
+                    {op?.fullName ?? "?"} <span className="font-mono text-xs text-fg3">{op?.matricule}</span>
+                  </span>
+                  <span className="shrink-0 text-fg2">{a.motif || (a.status === "absent" ? "Absent" : "Retard")}</span>
+                </li>
+              );
+            })}
           </ul>
         )}
       </Card>
 
       <Card>
         <label className="block">
-          <span className="mb-1 block font-bold">Observations (pauses, incidents…)</span>
+          <span className="mb-3 block text-base font-medium text-fg">Observations</span>
           <Textarea
             defaultValue={day.observations ?? ""}
             disabled={!data.canEdit}
-            placeholder="ex. Pause 12:00 → 12:35"
+            placeholder="Pauses, incidents. Ex. pause 12:00 → 12:35"
             onBlur={(e) => {
               if (e.target.value !== (day.observations ?? "")) void run(() => setObservations({ dayId: day._id, observations: e.target.value }), "Observations enregistrées");
             }}
@@ -64,61 +79,67 @@ export function RecapTab({ data, isAdmin }: { data: DayData; isAdmin: boolean })
         </label>
       </Card>
 
-      <Card>
-        <p className="mb-2 font-bold">Visas</p>
-        <ul className="space-y-1 text-sm">
-          <li>
-            Chef de ligne : {day.chefSignedAt ? <strong className="text-emerald-700">✔ {data.chefName}, le {fmtDateTime(day.chefSignedAt)}</strong> : <span className="text-slate-500">non signé</span>}
-          </li>
-          <li>
-            Resp. emballage / Dir. prod :{" "}
-            {day.adminSignedAt ? <strong className="text-emerald-700">✔ {data.adminSignerName}, le {fmtDateTime(day.adminSignedAt)}</strong> : <span className="text-slate-500">non signé</span>}
-          </li>
-        </ul>
-      </Card>
+      <section className="overflow-hidden rounded-2xl border border-line bg-card">
+        <h2 className="px-4 pt-4 text-base font-medium text-fg">Visas</h2>
+        <div className="mt-2 grid grid-cols-2 divide-x divide-line border-t border-line">
+          {signatureSlot("Chef de ligne", !!day.chefSignedAt, data.chefName, day.chefSignedAt)}
+          {signatureSlot("Resp. emballage / Dir. prod", !!day.adminSignedAt, data.adminSignerName, day.adminSignedAt)}
+        </div>
+      </section>
 
       {!isAdmin && day.status === "draft" && (
-        <Card className="space-y-3">
-          {missing > 0 && <p className="text-sm font-semibold text-amber-700">⚠ Appel incomplet : {missing} opérant(s) non pointé(s).</p>}
-          {incompleteChecklists.length > 0 && (
-            <p className="text-sm text-amber-700">⚠ Checklist incomplète : {incompleteChecklists.map((r) => r.articleName).join(", ")}</p>
+        <Card className="space-y-4">
+          {(missing > 0 || incompleteChecklists.length > 0) && (
+            <div className="space-y-1.5">
+              {missing > 0 && (
+                <p className="flex items-center gap-2 text-sm text-warn">
+                  <AlertTriangle size={16} strokeWidth={1.5} aria-hidden /> Appel incomplet, {missing} opérant(s) à pointer
+                </p>
+              )}
+              {incompleteChecklists.length > 0 && (
+                <p className="flex items-center gap-2 text-sm text-warn">
+                  <AlertTriangle size={16} strokeWidth={1.5} aria-hidden /> Checklist incomplète : {incompleteChecklists.map((r) => r.articleName).join(", ")}
+                </p>
+              )}
+            </div>
           )}
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-fg2">
             En signant, vous confirmez l'appel ({absents.length} absent(s), {retards.length} retard(s)) et les fiches de la journée. Elles ne seront plus modifiables.
           </p>
           <Button
             block
-            variant="success"
             disabled={busy || missing > 0}
             onClick={async () => {
-              if (await confirm("Signer et transmettre la journée à l'administrateur ? Elle ne sera plus modifiable.", { okLabel: "Signer" })) void run(() => submit({ dayId: day._id }), "Journée signée et transmise");
+              if (await confirm("Signer et transmettre la journée à l'administrateur ? Elle ne sera plus modifiable.", { okLabel: "Signer" }))
+                void run(() => submit({ dayId: day._id }), "Journée signée et transmise");
             }}
           >
-            ✍ Signer et transmettre
+            <PenLine size={18} strokeWidth={1.5} aria-hidden />
+            Signer et transmettre
           </Button>
         </Card>
       )}
 
       {isAdmin && day.status === "submitted" && (
-        <Card className="space-y-2">
+        <div className="grid grid-cols-2 gap-3">
+          <Button variant="secondary" disabled={busy} onClick={() => setBackOpen(true)}>
+            <Undo2 size={18} strokeWidth={1.5} aria-hidden />
+            Renvoyer
+          </Button>
           <Button
-            block
-            variant="success"
             disabled={busy}
             onClick={async () => {
               if (await confirm("Valider définitivement cette journée ?", { okLabel: "Valider" })) void run(() => validate({ dayId: day._id }), "Journée validée");
             }}
           >
-            ✔ Valider (visa)
+            <StampIcon size={18} strokeWidth={1.5} aria-hidden />
+            Valider (visa)
           </Button>
-          <Button block variant="secondary" disabled={busy} onClick={() => setBackOpen(true)}>
-            Renvoyer au chef
-          </Button>
-        </Card>
+        </div>
       )}
 
       <Sheet open={backOpen} title="Renvoyer au chef de ligne" onClose={() => setBackOpen(false)}>
-        <div className="space-y-3">
+        <div className="space-y-4">
           <Textarea value={comment} onChange={(e) => setComment(e.target.value)} placeholder="Ce qu'il faut corriger" />
           <Button
             block

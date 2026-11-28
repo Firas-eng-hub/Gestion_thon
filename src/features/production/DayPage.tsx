@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { useQuery } from "convex/react";
+import { AlertTriangle, ChevronLeft } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
-import { Badge, Spinner } from "../../components/ui";
+import { Spinner, cx } from "../../components/ui";
 import { fmtDate } from "../../lib/format";
-import { STATUS_LABEL, STATUS_TONE } from "./types";
+import { StatusBadge } from "./StatusBadge";
 import { AppelTab } from "./AppelTab";
 import { ArticlesTab } from "./ArticlesTab";
 import { CartonTab } from "./CartonTab";
@@ -31,47 +32,62 @@ export function DayPage({ dayId: dayIdProp, isAdmin }: { dayId?: Id<"productionD
   if (data === undefined || me === undefined) return <Spinner />;
   const admin = isAdmin ?? me?.role === "admin";
   const { day, line } = data;
-  const pointes = data.attendance.length;
+
+  const count = (id: TabId) => {
+    if (id === "appel") return `${data.attendance.length}/${data.operators.length}`;
+    if (id === "articles" && data.runs.length) return String(data.runs.length);
+    return null;
+  };
 
   return (
     <div>
       {admin && (
-        <Link to="/admin/journees" className="mb-2 inline-block text-sm font-semibold text-brand-600">
-          ← Journées
+        <Link to="/admin/journees" className="-ml-1 mb-3 inline-flex h-8 items-center gap-1 text-sm text-fg2 hover:text-fg">
+          <ChevronLeft size={16} strokeWidth={1.5} aria-hidden />
+          Journées
         </Link>
       )}
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h1 className="text-xl font-bold capitalize text-brand-900">{fmtDate(day.date, { weekday: "long", day: "numeric", month: "long" })}</h1>
-          <p className="text-sm text-slate-500">
-            Ligne {line?.site} / {line?.name} · Chef : {data.chefName}
+      <div className="mb-5 flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-medium capitalize leading-tight text-fg">
+            {fmtDate(day.date, { weekday: "long", day: "numeric", month: "long" })}
+          </h1>
+          <p className="mt-1 text-sm text-fg2">
+            Ligne {line?.site} / {line?.name} · {data.chefName}
           </p>
         </div>
-        <Badge tone={STATUS_TONE[day.status]}>{STATUS_LABEL[day.status]}</Badge>
+        <StatusBadge status={day.status} />
       </div>
 
       {day.status === "draft" && day.adminComment && (
-        <div role="alert" className="mb-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200">
-          <strong>Renvoyée par l'administrateur :</strong> {day.adminComment}
+        <div role="alert" className="mb-4 flex gap-3 rounded-2xl border border-warn/20 bg-[#fdf6ec] p-4 text-sm text-fg">
+          <AlertTriangle size={18} strokeWidth={1.5} className="mt-0.5 shrink-0 text-warn" aria-hidden />
+          <p><span className="font-medium">Renvoyée par l'administrateur</span> · {day.adminComment}</p>
         </div>
       )}
 
-      <div className="sticky top-0 z-10 -mx-3 mb-4 overflow-x-auto bg-slate-100/95 px-3 py-2 backdrop-blur sm:-mx-4 sm:px-4" role="tablist">
-        <div className="flex gap-1.5">
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              role="tab"
-              type="button"
-              aria-selected={tab === t.id}
-              onClick={() => setTab(t.id)}
-              className={`min-h-11 flex-1 whitespace-nowrap rounded-xl px-3 text-sm font-semibold ${tab === t.id ? "bg-brand-700 text-white" : "bg-white text-slate-700 ring-1 ring-slate-200"}`}
-            >
-              {t.label}
-              {t.id === "appel" && <span className="ml-1 text-xs opacity-75">{pointes}/{data.operators.length}</span>}
-              {t.id === "articles" && data.runs.length > 0 && <span className="ml-1 text-xs opacity-75">{data.runs.length}</span>}
-            </button>
-          ))}
+      <div className="sticky top-0 z-10 -mx-4 mb-5 bg-page/95 px-4 py-2 backdrop-blur-sm">
+        <div role="tablist" className="flex gap-1 rounded-[10px] bg-raised p-1">
+          {TABS.map((t) => {
+            const on = tab === t.id;
+            const c = count(t.id);
+            return (
+              <button
+                key={t.id}
+                role="tab"
+                type="button"
+                aria-selected={on}
+                onClick={() => setTab(t.id)}
+                className={cx(
+                  "flex h-10 min-w-0 flex-1 items-center justify-center gap-1 rounded-md px-1 text-sm transition-colors duration-150",
+                  on ? "bg-card font-medium text-fg shadow-[0_1px_2px_rgba(17,24,39,0.08)]" : "text-fg2 hover:text-fg",
+                )}
+              >
+                {t.label}
+                {c && <span className="font-mono text-xs font-normal text-fg3">{c}</span>}
+              </button>
+            );
+          })}
         </div>
       </div>
 

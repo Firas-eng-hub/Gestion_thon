@@ -1,13 +1,50 @@
 @import "tailwindcss";
 
+/*
+ * Gestion Thon : fiches de l'atelier emballage.
+ * Fonds neutres (on lit l'écran toute la journée), un seul accent : le bleu encre
+ * du tampon des fiches qualité. La couleur riche est réservée au contenu
+ * (synthèse, marquage jet d'encre, graphique principal).
+ */
 @theme {
-  --color-brand-50: #eef6fb;
-  --color-brand-100: #d5e9f4;
-  --color-brand-500: #1f6f9f;
-  --color-brand-600: #175a83;
-  --color-brand-700: #0f3d5e;
-  --color-brand-900: #082236;
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --color-page: #f5f6f8;
+  --color-card: #ffffff;
+  --color-raised: #eef0f3;
+  --color-fg: #111827;
+  --color-fg2: #4b5565;
+  --color-fg3: #6b7487;
+  --color-line: rgb(17 24 39 / 0.08);
+  --color-line-strong: rgb(17 24 39 / 0.14);
+  --color-accent: #2747b8;
+  --color-accent-hover: #1f3a96;
+  --color-accent-soft: #edf1fb;
+  --color-ok: #15803d;
+  --color-warn: #b45309;
+  --color-bad: #c62828;
+  --color-kraft: #c8a578;
+  --color-kraft-dark: #b38f62;
+
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+  --font-dot: "Doto", "IBM Plex Mono", monospace;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-sheet: sheet-in 320ms var(--ease-out);
+  --animate-fade: fade-in 200ms var(--ease-out);
+  --animate-rise: rise-in 400ms var(--ease-out) both;
+
+  @keyframes sheet-in {
+    from { transform: translateY(12px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes rise-in {
+    from { transform: translateY(8px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
 }
 
 html {
@@ -15,7 +52,13 @@ html {
 }
 
 body {
-  @apply bg-slate-100 text-slate-900 antialiased;
+  @apply bg-page font-sans text-fg antialiased;
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 /* Champs numériques sans flèches sur mobile */
@@ -26,4 +69,11 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 input[type="number"] {
   -moz-appearance: textfield;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
 }

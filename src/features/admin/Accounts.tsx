@@ -2,7 +2,8 @@ import { useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import type { Doc, Id } from "../../../convex/_generated/dataModel";
-import { Badge, Button, Field, Input, PageTitle, Segmented, Select, Sheet, Spinner, useRunner } from "../../components/ui";
+import { ChevronRight, Plus } from "lucide-react";
+import { Badge, Button, Field, Input, List, PageTitle, Segmented, Select, Sheet, Spinner, useRunner } from "../../components/ui";
 
 type Account = Doc<"users"> & { line: Doc<"lines"> | null };
 
@@ -16,27 +17,38 @@ export function Accounts() {
 
   return (
     <div>
-      <PageTitle action={<Button onClick={() => setEditing("new")}>+ Créer</Button>}>Comptes</PageTitle>
-      <p className="mb-3 text-sm text-slate-600">Chefs de ligne et administrateurs. Les opérants n'ont pas de compte.</p>
-      <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl bg-white ring-1 ring-slate-200">
+      <PageTitle
+        meta="Chefs de ligne et administrateurs. Les opérants n'ont pas de compte"
+        action={
+          <Button size="sm" onClick={() => setEditing("new")}>
+            <Plus size={16} strokeWidth={1.5} aria-hidden />
+            Créer
+          </Button>
+        }
+      >
+        Comptes
+      </PageTitle>
+      <List>
         {sorted.map((a) => (
           <li key={a._id}>
-            <button type="button" onClick={() => setEditing(a)} className="flex min-h-14 w-full items-center justify-between gap-2 px-3 py-2 text-left active:bg-slate-50">
-              <div>
-                <p className="font-semibold">{a.fullName}{a._id === me?._id ? " (vous)" : ""}</p>
-                <p className="text-xs text-slate-500">
-                  Matricule {a.matricule}
+            <button type="button" onClick={() => setEditing(a)} className="flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left transition-colors duration-150 hover:bg-raised/60">
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[15px] font-medium text-fg">
+                  {a.fullName}
+                  {a._id === me?._id && <span className="font-normal text-fg3"> · vous</span>}
+                </span>
+                <span className="block truncate text-xs text-fg3">
+                  <span className="font-mono">{a.matricule}</span>
                   {a.line ? ` · Ligne ${a.line.site} / ${a.line.name}` : ""}
-                </p>
-              </div>
-              <div className="flex gap-1">
-                <Badge tone={a.role === "admin" ? "blue" : "slate"}>{a.role === "admin" ? "Admin" : "Chef"}</Badge>
-                {!a.active && <Badge tone="red">Désactivé</Badge>}
-              </div>
+                </span>
+              </span>
+              {!a.active && <Badge tone="bad">Désactivé</Badge>}
+              <Badge tone={a.role === "admin" ? "accent" : "neutral"}>{a.role === "admin" ? "Admin" : "Chef"}</Badge>
+              <ChevronRight size={16} strokeWidth={1.5} className="shrink-0 text-fg3" aria-hidden />
             </button>
           </li>
         ))}
-      </ul>
+      </List>
       {editing && <AccountSheet account={editing === "new" ? null : editing} lines={lines} onClose={() => setEditing(null)} />}
     </div>
   );
@@ -89,22 +101,22 @@ function AccountSheet({ account, lines, onClose }: { account: Account | null; li
           </Select>
         </Field>
         {!account && (
-          <Field label="Mot de passe initial" hint="8 caractères minimum. Communiquez-le à la personne.">
+          <Field label="Mot de passe initial" hint="8 caractères minimum, à communiquer à la personne">
             <Input type="text" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
           </Field>
         )}
         {account && (
-          <label className="flex min-h-12 items-center gap-3 rounded-xl bg-slate-50 px-3 ring-1 ring-slate-200">
-            <input type="checkbox" className="h-6 w-6" checked={active} onChange={(e) => setActive(e.target.checked)} />
-            <span>Compte actif (décocher déconnecte immédiatement la personne)</span>
+          <label className="flex min-h-12 items-center gap-3 rounded-[10px] border border-line px-3 py-2">
+            <input type="checkbox" className="h-5 w-5 shrink-0 accent-[var(--color-accent)]" checked={active} onChange={(e) => setActive(e.target.checked)} />
+            <span className="text-sm text-fg">Compte actif <span className="text-fg3">· décocher déconnecte immédiatement la personne</span></span>
           </label>
         )}
         <Button block disabled={busy || !fullName.trim() || (!account && (!matricule.trim() || password.length < 8))} onClick={() => void submit()}>
           Enregistrer
         </Button>
         {account && (
-          <div className="space-y-2 border-t border-slate-200 pt-4">
-            <Field label="Nouveau mot de passe" hint="Déconnecte la personne de tous ses appareils.">
+          <div className="space-y-3 border-t border-line pt-5">
+            <Field label="Nouveau mot de passe" hint="Déconnecte la personne de tous ses appareils">
               <Input type="text" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
             </Field>
             <Button

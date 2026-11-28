@@ -3,7 +3,8 @@ import { useMutation } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { durationMinutes, isValidTime } from "../../../convex/lib/metrics";
-import { Button, Empty, Field, Input, NumberInput, Sheet, useConfirm, useRunner } from "../../components/ui";
+import { ChevronRight, Plus, Trash2 } from "lucide-react";
+import { Button, Empty, Field, Input, List, NumberInput, Sheet, useConfirm, useRunner } from "../../components/ui";
 import { fmtInt, nowTime } from "../../lib/format";
 import { MetricsCard } from "./MetricsCard";
 import { RunPicker } from "./RunPicker";
@@ -14,53 +15,55 @@ export function CartonTab({ data }: { data: DayData }) {
   const [editing, setEditing] = useState<EntryData | "new" | null>(null);
   const current = data.runs.find((r) => r._id === runId) ?? data.runs.at(-1);
 
-  if (data.runs.length === 0) return <Empty>Ajoutez d'abord un article dans l'onglet « Articles ».</Empty>;
+  if (data.runs.length === 0) return <Empty>Ajoutez d'abord un article dans l'onglet Articles</Empty>;
   if (!current) return null;
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <RunPicker runs={data.runs} value={current._id} onChange={setRunId} />
-      <MetricsCard m={current.metrics} title={`Synthèse · ${current.articleName}`} />
+      <MetricsCard m={current.metrics} title={current.articleName} subtitle={`Lot ${current.lot}`} />
       {data.canEdit && (
         <Button block onClick={() => setEditing("new")}>
-          + Ajouter un chariot
+          <Plus size={18} strokeWidth={1.5} aria-hidden />
+          Ajouter un chariot
         </Button>
       )}
-      {current.entries.length === 0 && <Empty>Aucun chariot saisi pour cet article.</Empty>}
-      <ul className="space-y-2">
-        {current.entries.map((e) => {
-          const dech = e.dechetCF + e.dechetMC + e.dechetDS + e.dechetBE + e.dechetBQ;
-          return (
-            <li key={e._id}>
-              <button
-                type="button"
-                disabled={!data.canEdit}
-                onClick={() => setEditing(e)}
-                className="w-full rounded-2xl bg-white p-3 text-left ring-1 ring-slate-200 active:bg-slate-50 disabled:active:bg-white"
-              >
-                <div className="flex items-baseline justify-between">
-                  <p className="font-bold">Chariot {e.nChariot}</p>
-                  <p className="text-sm text-slate-500">
-                    {e.hDebut} → {e.hFin} ({durationMinutes(e.hDebut, e.hFin)} min)
-                  </p>
-                </div>
-                <p className="mt-1 text-sm">
-                  {fmtInt(e.qCartons)} cartons · {fmtInt(e.nbBoites)} boîtes
-                  {e.numPalette ? ` · palette ${e.numPalette}` : ""}
-                  {dech > 0 && <span className="text-red-600"> · {dech} déchets</span>}
-                </p>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+      {current.entries.length === 0 ? (
+        <Empty>Aucun chariot saisi pour cet article</Empty>
+      ) : (
+        <List>
+          {current.entries.map((e) => {
+            const dech = e.dechetCF + e.dechetMC + e.dechetDS + e.dechetBE + e.dechetBQ;
+            return (
+              <li key={e._id}>
+                <button
+                  type="button"
+                  disabled={!data.canEdit}
+                  onClick={() => setEditing(e)}
+                  className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors duration-150 hover:bg-raised/60 disabled:hover:bg-transparent"
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <p className="text-[15px] font-medium text-fg">Chariot {e.nChariot}</p>
+                      <p className="font-mono text-xs text-fg3">
+                        {e.hDebut}–{e.hFin} · {durationMinutes(e.hDebut, e.hFin)} min
+                      </p>
+                    </div>
+                    <p className="mt-0.5 text-sm text-fg2">
+                      {fmtInt(e.qCartons)} cartons · {fmtInt(e.nbBoites)} boîtes
+                      {e.numPalette ? ` · palette ${e.numPalette}` : ""}
+                      {dech > 0 && <span className="text-bad"> · {dech} déchets</span>}
+                    </p>
+                  </div>
+                  {data.canEdit && <ChevronRight size={16} strokeWidth={1.5} className="shrink-0 text-fg3" aria-hidden />}
+                </button>
+              </li>
+            );
+          })}
+        </List>
+      )}
       {editing && (
-        <EntrySheet
-          run={current}
-          dayDate={data.day.date}
-          entry={editing === "new" ? null : editing}
-          onClose={() => setEditing(null)}
-        />
+        <EntrySheet run={current} dayDate={data.day.date} entry={editing === "new" ? null : editing} onClose={() => setEditing(null)} />
       )}
     </div>
   );
@@ -153,7 +156,7 @@ function EntrySheet({ run: r, dayDate, entry, onClose }: { run: RunData; dayDate
           <Field label="H. début"><Input type="time" value={f.hDebut} onChange={(e) => set("hDebut")(e.target.value)} /></Field>
           <Field label="H. fin"><Input type="time" value={f.hFin} onChange={(e) => set("hFin")(e.target.value)} /></Field>
         </div>
-        {timesOk && <p className="-mt-2 text-xs text-slate-500">Durée : {durationMinutes(f.hDebut, f.hFin)} min</p>}
+        {timesOk && <p className="-mt-2 font-mono text-xs text-fg3">Durée {durationMinutes(f.hDebut, f.hFin)} min</p>}
         <div className="grid grid-cols-2 gap-3">
           <Field label="Date production"><Input type="date" value={f.dateProduction} onChange={(e) => set("dateProduction")(e.target.value)} /></Field>
           <Field label="N° lot"><Input value={f.nLot} onChange={(e) => set("nLot")(e.target.value)} /></Field>
@@ -162,7 +165,7 @@ function EntrySheet({ run: r, dayDate, entry, onClose }: { run: RunData; dayDate
           {num("Nbre boîtes", "nbBoites")}
         </div>
         <fieldset>
-          <legend className="mb-2 text-sm font-semibold text-slate-700">Déchets</legend>
+          <legend className="mb-2 text-sm text-fg2">Déchets</legend>
           <div className="grid grid-cols-3 gap-3">
             {num("CF", "dechetCF")}
             {num("MC", "dechetMC")}
@@ -171,20 +174,21 @@ function EntrySheet({ run: r, dayDate, entry, onClose }: { run: RunData; dayDate
             {num("BQ", "dechetBQ")}
             {num("Conservé", "dechetConserve")}
           </div>
-          <p className="mt-2 text-xs text-slate-500">CF : cartons fournisseurs · MC : mise en carton · DS : défaut serti · BE : boîte emballage · BQ : boîte pour qualité</p>
+          <p className="mt-2 text-xs text-fg3">CF cartons fournisseurs · MC mise en carton · DS défaut serti · BE boîte emballage · BQ boîte pour qualité</p>
         </fieldset>
         <Button block disabled={busy || !valid} onClick={() => void submit()}>Enregistrer</Button>
         {entry && (
           <Button
             block
             variant="ghost"
-            className="text-red-600"
+            className="text-bad hover:bg-bad/10"
             onClick={async () => {
               if (!(await confirm("Supprimer ce chariot ?", { okLabel: "Supprimer", danger: true }))) return;
               const ok = await run(() => removeEntry({ entryId: entry._id }), "Chariot supprimé");
               if (ok !== undefined) onClose();
             }}
           >
+            <Trash2 size={16} strokeWidth={1.5} aria-hidden />
             Supprimer ce chariot
           </Button>
         )}

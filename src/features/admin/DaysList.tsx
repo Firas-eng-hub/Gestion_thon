@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { useQuery } from "convex/react";
+import { ChevronRight } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
-import { Badge, Empty, PageTitle, Segmented, Spinner } from "../../components/ui";
+import { Empty, List, PageTitle, Segmented, Spinner } from "../../components/ui";
 import { addDaysLocal, fmtDate, fmtDateTime, todayLocal } from "../../lib/format";
-import { STATUS_LABEL, STATUS_TONE } from "../production/types";
+import { StatusBadge } from "../production/StatusBadge";
 
 type F = "all" | "submitted" | "draft" | "validated";
 
@@ -15,41 +16,47 @@ export function DaysList() {
   if (days === undefined) return <Spinner />;
   const shown = filter === "all" ? days : days.filter((d) => d.status === filter);
   const count = (s: F) => days.filter((d) => d.status === s).length;
+  const n = (s: F) => <span className="ml-1 font-mono text-xs font-normal text-fg3">{count(s)}</span>;
 
   return (
     <div>
-      <PageTitle>Journées (30 jours)</PageTitle>
-      <div className="mb-3">
+      <PageTitle meta="30 derniers jours, toutes lignes">Journées</PageTitle>
+      <div className="mb-4">
         <Segmented<F>
+          label="Filtrer"
           value={filter}
           onChange={setFilter}
           options={[
-            { value: "submitted", label: `À valider (${count("submitted")})` },
-            { value: "draft", label: `En cours (${count("draft")})` },
-            { value: "validated", label: `Validées` },
+            { value: "submitted", label: <>À valider{n("submitted")}</> },
+            { value: "draft", label: <>En cours{n("draft")}</> },
+            { value: "validated", label: "Validées" },
             { value: "all", label: "Toutes" },
           ]}
         />
       </div>
-      {shown.length === 0 && <Empty>Aucune journée.</Empty>}
-      <ul className="space-y-2">
-        {shown.map((d) => (
-          <li key={d._id}>
-            <Link to={`/admin/journee/${d._id}`} className="block rounded-2xl bg-white p-3 ring-1 ring-slate-200 active:bg-slate-50">
-              <div className="flex items-center justify-between gap-2">
-                <p className="font-semibold capitalize">{fmtDate(d.date)}</p>
-                <Badge tone={STATUS_TONE[d.status]}>{STATUS_LABEL[d.status]}</Badge>
-              </div>
-              <p className="text-sm text-slate-600">Ligne {d.lineName} · {d.chefName}</p>
-              <p className="text-xs text-slate-500">
-                {d.presents} présents · {d.retards} retards · <span className={d.absents ? "font-semibold text-red-600" : ""}>{d.absents} absents</span>
-                {d.chefSignedAt ? ` · signée le ${fmtDateTime(d.chefSignedAt)}` : ""}
-                {d.exportedAt ? " · exportée" : ""}
-              </p>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      {shown.length === 0 ? (
+        <Empty>Aucune journée</Empty>
+      ) : (
+        <List>
+          {shown.map((d) => (
+            <li key={d._id}>
+              <Link to={`/admin/journee/${d._id}`} className="flex min-h-16 items-center gap-3 px-4 py-3 transition-colors duration-150 hover:bg-raised/60">
+                <div className="min-w-0 flex-1">
+                  <p className="text-[15px] font-medium capitalize text-fg">{fmtDate(d.date)}</p>
+                  <p className="truncate text-sm text-fg2">Ligne {d.lineName} · {d.chefName}</p>
+                  <p className="font-mono text-xs text-fg3">
+                    {d.presents} P · {d.retards} R · <span className={d.absents ? "text-bad" : ""}>{d.absents} A</span>
+                    {d.chefSignedAt ? ` · signée ${fmtDateTime(d.chefSignedAt)}` : ""}
+                    {d.exportedAt ? " · exportée" : ""}
+                  </p>
+                </div>
+                <StatusBadge status={d.status} />
+                <ChevronRight size={16} strokeWidth={1.5} className="shrink-0 text-fg3" aria-hidden />
+              </Link>
+            </li>
+          ))}
+        </List>
+      )}
     </div>
   );
 }

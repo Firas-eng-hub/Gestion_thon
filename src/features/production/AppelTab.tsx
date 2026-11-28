@@ -1,15 +1,16 @@
 import { useState } from "react";
 import { useMutation } from "convex/react";
+import { Search } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
-import { Button, Card, Empty, Input, Segmented, useRunner } from "../../components/ui";
+import { Button, Dot, Empty, Input, Segmented, cx, useRunner } from "../../components/ui";
 import type { DayData } from "./types";
 
 type Status = "present" | "absent" | "retard";
-const OPTIONS: { value: Status; label: string; tone: string }[] = [
-  { value: "present", label: "Présent", tone: "bg-emerald-600 text-white ring-emerald-600" },
-  { value: "retard", label: "Retard", tone: "bg-amber-500 text-white ring-amber-500" },
-  { value: "absent", label: "Absent", tone: "bg-red-600 text-white ring-red-600" },
+const OPTIONS: { value: Status; label: string; selected: string }[] = [
+  { value: "present", label: "Présent", selected: "bg-card font-medium text-ok shadow-[inset_0_0_0_1px_rgb(21_128_61/0.35)]" },
+  { value: "retard", label: "Retard", selected: "bg-card font-medium text-warn shadow-[inset_0_0_0_1px_rgb(180_83_9/0.35)]" },
+  { value: "absent", label: "Absent", selected: "bg-card font-medium text-bad shadow-[inset_0_0_0_1px_rgb(198_40_40/0.35)]" },
 ];
 
 export function AppelTab({ data }: { data: DayData }) {
@@ -30,24 +31,33 @@ export function AppelTab({ data }: { data: DayData }) {
     return !f || o.fullName.toLowerCase().includes(f) || o.matricule.includes(f);
   });
 
-  const set = (operatorId: Id<"operators">, status: Status, motif?: string) =>
-    run(() => setAttendance({ dayId, operatorId, status, motif }));
+  const set = (operatorId: Id<"operators">, status: Status, motif?: string) => run(() => setAttendance({ dayId, operatorId, status, motif }));
 
-  if (data.operators.length === 0) return <Empty>Aucun opérant sur cette ligne. L'administrateur doit les ajouter.</Empty>;
+  if (data.operators.length === 0) return <Empty>Aucun opérant sur cette ligne. L'administrateur doit les ajouter</Empty>;
+
+  const stat = (label: string, n: number, tone: "ok" | "warn" | "bad" | "neutral") => (
+    <div className="px-3 py-3">
+      <p className="text-2xl font-medium leading-8 text-fg">{n}</p>
+      <p className="flex items-center gap-1.5 text-xs text-fg3"><Dot tone={tone} />{label}</p>
+    </div>
+  );
 
   return (
-    <div className="space-y-3">
-      <Card className="grid grid-cols-4 gap-2 text-center">
-        <div><p className="text-2xl font-bold text-emerald-700">{counts.present}</p><p className="text-xs text-slate-500">Présents</p></div>
-        <div><p className="text-2xl font-bold text-amber-600">{counts.retard}</p><p className="text-xs text-slate-500">Retards</p></div>
-        <div><p className="text-2xl font-bold text-red-600">{counts.absent}</p><p className="text-xs text-slate-500">Absents</p></div>
-        <div><p className="text-2xl font-bold text-slate-500">{missing}</p><p className="text-xs text-slate-500">Non pointés</p></div>
-      </Card>
+    <div className="space-y-4">
+      <div className="grid grid-cols-4 divide-x divide-line rounded-2xl border border-line bg-card">
+        {stat("Présents", counts.present, "ok")}
+        {stat("Retards", counts.retard, "warn")}
+        {stat("Absents", counts.absent, "bad")}
+        {stat("À pointer", missing, "neutral")}
+      </div>
 
       <div className="flex gap-2">
-        <Input placeholder="Rechercher (nom, matricule)" value={filter} onChange={(e) => setFilter(e.target.value)} />
+        <div className="relative flex-1">
+          <Search size={16} strokeWidth={1.5} aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-fg3" />
+          <Input aria-label="Rechercher" placeholder="Nom ou matricule" value={filter} onChange={(e) => setFilter(e.target.value)} className="pl-9" />
+        </div>
         {canEdit && missing > 0 && (
-          <Button variant="secondary" disabled={busy} onClick={() => run(() => markAll({ dayId }), "Opérants restants marqués présents")} className="shrink-0">
+          <Button variant="secondary" disabled={busy} onClick={() => run(() => markAll({ dayId }), "Les autres sont marqués présents")} className="shrink-0">
             Reste présent
           </Button>
         )}
@@ -57,16 +67,16 @@ export function AppelTab({ data }: { data: DayData }) {
         {ops.map((o) => {
           const a = byOp.get(o._id);
           return (
-            <li key={o._id} className={`rounded-2xl bg-white p-3 ring-1 ${a ? "ring-slate-200" : "ring-2 ring-amber-300"}`}>
-              <div className="mb-2 flex items-baseline justify-between gap-2">
-                <p className="font-semibold">{o.fullName}</p>
-                <p className="text-xs text-slate-500">MAT {o.matricule}</p>
+            <li key={o._id} className={cx("rounded-2xl border bg-card p-3", a ? "border-line" : "border-warn/40")}>
+              <div className="mb-2 flex items-baseline justify-between gap-2 px-1">
+                <p className="truncate text-[15px] font-medium text-fg">{o.fullName}</p>
+                <p className="shrink-0 font-mono text-xs text-fg3">{o.matricule}</p>
               </div>
-              <Segmented value={a?.status} options={OPTIONS} disabled={!canEdit} onChange={(s) => void set(o._id, s, a?.motif)} />
+              <Segmented label={`Présence de ${o.fullName}`} value={a?.status} options={OPTIONS} disabled={!canEdit} onChange={(s) => void set(o._id, s, a?.motif)} />
               {a && a.status !== "present" && (
                 <Input
                   className="mt-2"
-                  placeholder={a.status === "absent" ? "Motif de l'absence (facultatif)" : "Heure d'arrivée / motif"}
+                  placeholder={a.status === "absent" ? "Motif de l'absence" : "Heure d'arrivée ou motif"}
                   defaultValue={a.motif ?? ""}
                   disabled={!canEdit}
                   onBlur={(e) => {

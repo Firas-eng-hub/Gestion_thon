@@ -27,3 +27,11 @@ dev-dist
 
 # Scans des fiches réelles (noms, matricules, signatures du personnel) : ne pas versionner
 Refrences/
+
+# Fichiers d'agents IA installés localement (npx convex ai-files install)
+.agents/
+.claude/
+skills-lock.json
+
+# Vercel
+.vercel

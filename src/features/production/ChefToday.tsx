@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useMutation, useQuery } from "convex/react";
+import { ChevronLeft } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
-import { Button, Card, Input, Spinner, useRunner } from "../../components/ui";
+import { Button, Card, Field, Input, Spinner, useRunner } from "../../components/ui";
 import { fmtDate, todayLocal } from "../../lib/format";
 import { DayPage } from "./DayPage";
 
@@ -17,8 +18,9 @@ export function ChefToday() {
     return (
       <>
         {!isToday && (
-          <button type="button" className="mb-2 text-sm font-semibold text-brand-600" onClick={() => setDate(todayLocal())}>
-            ← Revenir à aujourd'hui
+          <button type="button" className="-ml-1 mb-3 inline-flex h-8 items-center gap-1 text-sm text-fg2 hover:text-fg" onClick={() => setDate(todayLocal())}>
+            <ChevronLeft size={16} strokeWidth={1.5} aria-hidden />
+            Aujourd'hui
           </button>
         )}
         <DayPage dayId={day._id} isAdmin={false} />
@@ -27,16 +29,17 @@ export function ChefToday() {
   }
 
   return (
-    <Card className="space-y-4 text-center">
-      <p className="text-lg font-bold capitalize text-brand-900">{fmtDate(date, { weekday: "long", day: "numeric", month: "long" })}</p>
-      <p className="text-slate-600">La journée n'est pas encore ouverte pour votre ligne.</p>
-      <Button block disabled={busy} onClick={() => void run(() => open({ date }))}>
-        Ouvrir la journée et faire l'appel
-      </Button>
-      <label className="block text-left text-sm text-slate-600">
-        Autre date (ex. poste de nuit)
-        <Input type="date" value={date} max={todayLocal()} onChange={(e) => e.target.value && setDate(e.target.value)} className="mt-1" />
-      </label>
-    </Card>
+    <div>
+      <h1 className="text-2xl font-medium capitalize leading-tight text-fg">{fmtDate(date, { weekday: "long", day: "numeric", month: "long" })}</h1>
+      <p className="mb-5 mt-1 text-sm text-fg2">Journée pas encore ouverte pour votre ligne</p>
+      <Card className="space-y-5">
+        <Button block disabled={busy} onClick={() => void run(() => open({ date }))}>
+          Ouvrir la journée et faire l'appel
+        </Button>
+        <Field label="Autre date" hint="Par exemple pour un poste de nuit commencé la veille">
+          <Input type="date" value={date} max={todayLocal()} onChange={(e) => e.target.value && setDate(e.target.value)} />
+        </Field>
+      </Card>
+    </div>
   );
 }

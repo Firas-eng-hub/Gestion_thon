@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useConvex, useMutation, useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
 import { api } from "../../../convex/_generated/api";
+import { Check, Download } from "lucide-react";
 import { Button, Card, Field, Input, PageTitle, useRunner } from "../../components/ui";
 import { addDaysLocal, fmtDate, todayLocal } from "../../lib/format";
 
@@ -41,25 +42,30 @@ export function ExportPage() {
 
   return (
     <div className="space-y-4">
-      <PageTitle>Export Excel</PageTitle>
+      <PageTitle meta="Une feuille par fiche, plus une feuille d'indicateurs">Export Excel</PageTitle>
       {purge && purge.count > 0 && (
-        <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800 ring-1 ring-red-200">
+        <p role="alert" className="rounded-2xl border border-bad/20 bg-bad/5 p-4 text-sm text-fg">
           {purge.count} journée(s) en attente d'export (la plus ancienne du {purge.oldestDate && fmtDate(purge.oldestDate)}).
         </p>
       )}
       <Card className="space-y-4">
-        <p className="text-sm text-slate-600">
-          Un fichier Excel avec une feuille par formulaire (appel, FOR-012, FOR-013, FOR-023, FOR-024) et une feuille d'indicateurs. Une fois exportées, les journées sont
-          supprimées automatiquement 30 jours après leur date.
+        <p className="text-sm text-fg2">
+          Appel, FOR-PRD-012, 013, 023 et 024, et indicateurs. Une fois exportées, les journées sont supprimées automatiquement 30 jours après leur date.
         </p>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Du"><Input type="date" value={from} max={to} onChange={(e) => setFrom(e.target.value)} /></Field>
           <Field label="Au"><Input type="date" value={to} min={from} max={today} onChange={(e) => setTo(e.target.value)} /></Field>
         </div>
         <Button block disabled={busy} onClick={() => void doExport()}>
-          {busy ? "Préparation…" : "⬇ Télécharger le fichier Excel"}
+          <Download size={18} strokeWidth={1.5} aria-hidden />
+          {busy ? "Préparation…" : "Télécharger le fichier Excel"}
         </Button>
-        {last && <p className="text-sm font-semibold text-emerald-700">{last}</p>}
+        {last && (
+          <p className="flex items-center gap-2 text-sm text-ok">
+            <Check size={16} strokeWidth={1.5} aria-hidden />
+            {last}
+          </p>
+        )}
       </Card>
     </div>
   );

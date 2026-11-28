@@ -1,21 +1,55 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { useQuery } from "convex/react";
-import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Archive, ChevronRight, Inbox } from "lucide-react";
+import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
-import { Card, Empty, PageTitle, Segmented, Select, Spinner } from "../../components/ui";
-import { addDaysLocal, fmtDate, fmtInt, fmtNum, fmtPct, todayLocal } from "../../lib/format";
+import { Dot, PageTitle, Segmented, Select, Spinner } from "../../components/ui";
+import { addDaysLocal, fmtDate, fmtInt, fmtNum, todayLocal } from "../../lib/format";
 
-const C = { carton: "#1f6f9f", boite: "#d97706", absent: "#dc2626", retard: "#f59e0b", cadence: "#0f3d5e" };
+const INK = "#2747b8";
+const FG2 = "#4b5565";
+const GRID = "rgba(17,24,39,0.08)";
+const BAD = "#c62828";
+const WARN_SOFT = "rgba(180,83,9,0.45)";
+const tick = { fill: "#6b7487", fontSize: 11, fontFamily: "IBM Plex Mono, monospace" };
+const tooltipStyle = { borderRadius: 10, border: "1px solid rgba(17,24,39,0.14)", boxShadow: "0 8px 24px rgba(0,0,0,0.06)", fontSize: 13 };
+const pct = (n: number) => `${fmtNum(n, 2)} %`;
 
-function Kpi({ label, value, sub }: { label: string; value: string; sub?: string }) {
+function Stat({ label, value, sub }: { label: string; value: string; sub: string }) {
   return (
-    <Card className="p-3">
-      <p className="text-xs uppercase tracking-wide text-slate-500">{label}</p>
-      <p className="text-2xl font-bold text-brand-900">{value}</p>
-      {sub && <p className="text-xs text-slate-500">{sub}</p>}
-    </Card>
+    <div className="rounded-2xl border border-line bg-card p-4">
+      <p className="text-xs text-fg3">{label}</p>
+      <p className="mt-1 text-[28px] font-medium leading-8 text-fg">{value}</p>
+      <p className="mt-1 font-mono text-xs leading-4 text-fg3">{sub}</p>
+    </div>
+  );
+}
+
+function Panel({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) {
+  return (
+    <section className="rounded-2xl border border-line bg-card p-4">
+      <div className="mb-4 flex items-baseline justify-between gap-3">
+        <h2 className="text-base font-medium text-fg">{title}</h2>
+        {aside}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function Notice({ to, icon, children, tone = "neutral" }: { to: string; icon: ReactNode; children: ReactNode; tone?: "neutral" | "bad" }) {
+  return (
+    <Link
+      to={to}
+      role={tone === "bad" ? "alert" : undefined}
+      className={`flex items-center gap-3 rounded-2xl border p-4 text-sm transition-colors duration-150 ${tone === "bad" ? "border-bad/20 bg-bad/5 text-fg hover:bg-bad/10" : "border-line bg-card text-fg hover:bg-raised/60"}`}
+    >
+      <span className={tone === "bad" ? "text-bad" : "text-accent"}>{icon}</span>
+      <span className="flex-1">{children}</span>
+      <ChevronRight size={16} strokeWidth={1.5} className="shrink-0 text-fg3" aria-hidden />
+    </Link>
   );
 }
 
@@ -29,19 +63,17 @@ export function Dashboard() {
   const purge = useQuery(api.purge.upcoming);
 
   const short = (d: string) => fmtDate(d, { day: "2-digit", month: "2-digit" });
+  const lineLabel = lineId ? `Ligne ${lines?.find((l) => l._id === lineId)?.name ?? ""}` : "Toutes les lignes";
+  const periodLabel = period === "1" ? "Aujourd'hui" : `${period} derniers jours`;
+  const maxCartons = Math.max(1, ...(data?.byArticle ?? []).map((a) => a.totalCartons));
 
   return (
     <div className="space-y-4">
-      <PageTitle>Tableau de bord</PageTitle>
+      <PageTitle meta={`${periodLabel} · ${lineLabel}`}>Tableau de bord</PageTitle>
 
-      {purge && purge.count > 0 && (
-        <Link to="/admin/export" role="alert" className="block rounded-xl bg-red-50 p-3 text-sm text-red-800 ring-1 ring-red-200">
-          ⚠ {purge.count} journée(s) de plus de 25 jours en attente d'export. Elles sont conservées jusqu'à l'export puis supprimées après 30 jours. <strong>Exporter maintenant →</strong>
-        </Link>
-      )}
-
-      <div className="space-y-2">
+      <div className="space-y-3">
         <Segmented
+          label="Période"
           value={period}
           onChange={setPeriod}
           options={[
@@ -50,134 +82,125 @@ export function Dashboard() {
             { value: "30", label: "30 jours" },
           ]}
         />
-        <Select value={lineId} onChange={(e) => setLineId(e.target.value)}>
+        <Select aria-label="Ligne" value={lineId} onChange={(e) => setLineId(e.target.value)}>
           <option value="">Toutes les lignes</option>
           {(lines ?? []).map((l) => <option key={l._id} value={l._id}>Ligne {l.site} / {l.name}</option>)}
         </Select>
       </div>
+
+      {purge && purge.count > 0 && (
+        <Notice to="/admin/export" tone="bad" icon={<Archive size={18} strokeWidth={1.5} aria-hidden />}>
+          {purge.count} journée(s) de plus de 25 jours en attente d'export
+        </Notice>
+      )}
 
       {data === undefined ? (
         <Spinner />
       ) : (
         <>
           {data.pending > 0 && (
-            <Link to="/admin/journees" className="block rounded-xl bg-brand-50 p-3 text-sm font-semibold text-brand-700 ring-1 ring-brand-100">
-              {data.pending} journée(s) à valider →
-            </Link>
+            <Notice to="/admin/journees" icon={<Inbox size={18} strokeWidth={1.5} aria-hidden />}>
+              {data.pending} journée(s) à valider
+            </Notice>
           )}
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            <Kpi label="Cartons" value={fmtInt(data.totals.totalCartons)} sub={`${fmtInt(data.totals.totalBoites)} boîtes`} />
-            <Kpi label="Cadence" value={`${fmtNum(data.totals.cadenceCartons)}`} sub={`cartons/min · ${fmtNum(data.totals.cadenceBoites)} boîtes/min`} />
-            <Kpi label="% déchet carton" value={fmtPct(data.totals.pctCarton)} sub={`CF ${fmtPct(data.totals.pctCF)} · MC ${fmtPct(data.totals.pctMC)}`} />
-            <Kpi label="% déchet boîte" value={fmtPct(data.totals.pctBoite)} sub={`DS ${fmtPct(data.totals.pctDS)} · BE ${fmtPct(data.totals.pctBE)} · BQ ${fmtPct(data.totals.pctBQ)}`} />
-            <Kpi label="Taux d'absence" value={fmtPct(data.tauxAbsence)} sub={`${data.daysCount} journée(s)`} />
-            <Kpi label="Temps de production" value={`${fmtInt(data.totals.minutes)} min`} sub={`${fmtNum(data.totals.minutes / 60, 1)} h`} />
+
+          <div className="grid grid-cols-2 gap-3">
+            <Stat label="Cartons" value={fmtInt(data.totals.totalCartons)} sub={`${fmtInt(data.totals.totalBoites)} boîtes`} />
+            <Stat label="Cadence, cartons/min" value={fmtNum(data.totals.cadenceCartons)} sub={`${fmtNum(data.totals.cadenceBoites, 0)} boîtes/min`} />
+            <Stat label="Déchet carton" value={pct(data.totals.pctCarton)} sub={`CF ${fmtNum(data.totals.pctCF)} · MC ${fmtNum(data.totals.pctMC)}`} />
+            <Stat label="Déchet boîte" value={pct(data.totals.pctBoite)} sub={`DS ${fmtNum(data.totals.pctDS)} · BE ${fmtNum(data.totals.pctBE)} · BQ ${fmtNum(data.totals.pctBQ)}`} />
           </div>
 
-          {data.byDate.length === 0 ? (
-            <Empty>Aucune donnée sur la période.</Empty>
-          ) : (
-            <>
-              {data.byDate.length > 1 && (
-                <Card>
-                  <p className="mb-2 font-bold">% déchet par jour</p>
-                  <ResponsiveContainer width="100%" height={220}>
-                    <LineChart data={data.byDate} margin={{ left: -20, right: 8 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                      <XAxis dataKey="date" tickFormatter={short} fontSize={11} />
-                      <YAxis fontSize={11} unit="%" />
-                      <Tooltip formatter={(v) => fmtPct(Number(v))} labelFormatter={(d) => fmtDate(String(d))} />
-                      <Legend />
-                      <Line type="monotone" dataKey="pctCarton" name="Carton" stroke={C.carton} strokeWidth={2} dot />
-                      <Line type="monotone" dataKey="pctBoite" name="Boîte" stroke={C.boite} strokeWidth={2} dot />
-                    </LineChart>
-                  </ResponsiveContainer>
-                </Card>
-              )}
-              {data.byDate.length > 1 && (
-                <Card>
-                  <p className="mb-2 font-bold">Cadence (cartons/min)</p>
-                  <ResponsiveContainer width="100%" height={200}>
-                    <BarChart data={data.byDate} margin={{ left: -20, right: 8 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                      <XAxis dataKey="date" tickFormatter={short} fontSize={11} />
-                      <YAxis fontSize={11} />
-                      <Tooltip formatter={(v) => `${fmtNum(Number(v))} cartons/min`} labelFormatter={(d) => fmtDate(String(d))} />
-                      <Bar dataKey="cadenceCartons" name="Cadence" fill={C.cadence} radius={[4, 4, 0, 0]} />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </Card>
-              )}
-              <Card>
-                <p className="mb-2 font-bold">Présences</p>
-                <ResponsiveContainer width="100%" height={200}>
-                  <BarChart data={data.byDate} margin={{ left: -20, right: 8 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                    <XAxis dataKey="date" tickFormatter={short} fontSize={11} />
-                    <YAxis fontSize={11} allowDecimals={false} />
-                    <Tooltip labelFormatter={(d) => fmtDate(String(d))} />
-                    <Legend />
-                    <Bar dataKey="absents" name="Absents" stackId="a" fill={C.absent} />
-                    <Bar dataKey="retards" name="Retards" stackId="a" fill={C.retard} radius={[4, 4, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </Card>
-            </>
-          )}
+          <Panel
+            title="Déchets par jour"
+            aside={
+              <span className="flex items-center gap-3 text-xs text-fg3">
+                <span className="flex items-center gap-1.5"><span className="h-0.5 w-4 rounded bg-accent" />Carton</span>
+                <span className="flex items-center gap-1.5"><span className="h-0.5 w-4 rounded border-t border-dashed border-fg2" />Boîte</span>
+              </span>
+            }
+          >
+            {data.byDate.length < 2 ? (
+              <p className="py-12 text-center text-sm text-fg3">La courbe s'affiche à partir de deux jours de production</p>
+            ) : (
+              <ResponsiveContainer width="100%" height={260}>
+                <LineChart data={data.byDate} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
+                  <CartesianGrid stroke={GRID} vertical={false} />
+                  <XAxis dataKey="date" tickFormatter={short} tick={tick} axisLine={false} tickLine={false} />
+                  <YAxis tick={tick} axisLine={false} tickLine={false} unit="%" width={48} />
+                  <Tooltip contentStyle={tooltipStyle} formatter={(v) => pct(Number(v))} labelFormatter={(d) => fmtDate(String(d))} />
+                  <Line type="monotone" dataKey="pctCarton" name="Carton" stroke={INK} strokeWidth={2} dot={{ r: 3, fill: INK, strokeWidth: 0 }} activeDot={{ r: 5 }} />
+                  <Line type="monotone" dataKey="pctBoite" name="Boîte" stroke={FG2} strokeWidth={1.5} strokeDasharray="4 4" dot={false} />
+                </LineChart>
+              </ResponsiveContainer>
+            )}
+          </Panel>
 
           {data.byArticle.length > 0 && (
-            <Card className="overflow-x-auto">
-              <p className="mb-2 font-bold">Par article</p>
-              <table className="w-full min-w-[480px] text-sm">
-                <thead className="text-left text-xs uppercase text-slate-500">
-                  <tr><th className="py-1">Article</th><th className="text-right">Cartons</th><th className="text-right">c/min</th><th className="text-right">% carton</th><th className="text-right">% boîte</th></tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {data.byArticle.map((a) => (
-                    <tr key={a.name}>
-                      <td className="py-2 font-semibold">{a.name}</td>
-                      <td className="text-right">{fmtInt(a.totalCartons)}</td>
-                      <td className="text-right">{fmtNum(a.cadenceCartons)}</td>
-                      <td className="text-right">{fmtPct(a.pctCarton)}</td>
-                      <td className="text-right">{fmtPct(a.pctBoite)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </Card>
-          )}
-
-          {!lineId && data.byLine.length > 1 && (
-            <Card className="overflow-x-auto">
-              <p className="mb-2 font-bold">Par ligne</p>
-              <table className="w-full text-sm">
-                <tbody className="divide-y divide-slate-100">
-                  {data.byLine.map((l) => (
-                    <tr key={l.name}>
-                      <td className="py-2 font-semibold">{l.name}</td>
-                      <td className="text-right">{fmtInt(l.totalCartons)} cartons</td>
-                      <td className="text-right">{fmtNum(l.cadenceCartons)} c/min</td>
-                      <td className="text-right">{fmtPct(l.pctBoite)} boîte</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </Card>
-          )}
-
-          {data.absentees.length > 0 && (
-            <Card>
-              <p className="mb-2 font-bold">Absences et retards par opérant</p>
-              <ul className="divide-y divide-slate-100 text-sm">
-                {data.absentees.map((a) => (
-                  <li key={a.matricule} className="flex justify-between py-2">
-                    <span>{a.fullName} <span className="text-slate-500">({a.matricule})</span></span>
-                    <span><strong className="text-red-600">{a.absences}</strong> abs. · <strong className="text-amber-600">{a.retards}</strong> ret.</span>
+            <Panel title="Par article" aside={<span className="font-mono text-xs text-fg3">cartons · c/min · % boîte</span>}>
+              <ul className="space-y-3">
+                {data.byArticle.map((a) => (
+                  <li key={a.name}>
+                    <div className="flex items-baseline justify-between gap-3 text-sm">
+                      <span className="truncate text-fg">{a.name}</span>
+                      <span className="shrink-0 font-mono text-xs text-fg2">
+                        {fmtInt(a.totalCartons)} · {fmtNum(a.cadenceCartons)} · {fmtNum(a.pctBoite)}
+                      </span>
+                    </div>
+                    <div className="mt-1.5 h-1 rounded-full bg-raised">
+                      <div className="h-1 rounded-full bg-fg2/60" style={{ width: `${(a.totalCartons / maxCartons) * 100}%` }} />
+                    </div>
                   </li>
                 ))}
               </ul>
-            </Card>
+            </Panel>
           )}
+
+          {!lineId && data.byLine.length > 1 && (
+            <Panel title="Par ligne">
+              <ul className="divide-y divide-line text-sm">
+                {data.byLine.map((l) => (
+                  <li key={l.name} className="flex items-baseline justify-between gap-3 py-2.5">
+                    <span className="text-fg">{l.name}</span>
+                    <span className="font-mono text-xs text-fg2">
+                      {fmtInt(l.totalCartons)} cartons · {fmtNum(l.cadenceCartons)} c/min · {pct(l.pctBoite)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          )}
+
+          <Panel title="Présences" aside={<span className="font-mono text-xs text-fg3">absence {pct(data.tauxAbsence)}</span>}>
+            {data.byDate.length > 1 && (
+              <ResponsiveContainer width="100%" height={120}>
+                <BarChart data={data.byDate} margin={{ top: 0, right: 0, bottom: 0, left: -24 }}>
+                  <CartesianGrid stroke={GRID} vertical={false} />
+                  <XAxis dataKey="date" tickFormatter={short} tick={tick} axisLine={false} tickLine={false} />
+                  <YAxis tick={tick} axisLine={false} tickLine={false} allowDecimals={false} width={40} />
+                  <Tooltip contentStyle={tooltipStyle} labelFormatter={(d) => fmtDate(String(d))} cursor={{ fill: "rgba(17,24,39,0.04)" }} />
+                  <Bar dataKey="absents" name="Absents" stackId="a" fill={BAD} />
+                  <Bar dataKey="retards" name="Retards" stackId="a" fill={WARN_SOFT} radius={[3, 3, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            )}
+            {data.absentees.length === 0 ? (
+              <p className="text-sm text-fg3">Aucune absence ni retard sur la période</p>
+            ) : (
+              <ul className={`divide-y divide-line text-sm ${data.byDate.length > 1 ? "mt-4 border-t border-line" : ""}`}>
+                {data.absentees.map((a) => (
+                  <li key={a.matricule} className="flex items-center gap-3 py-2.5">
+                    <span className="w-12 shrink-0 font-mono text-xs text-fg3">{a.matricule}</span>
+                    <span className="min-w-0 flex-1 truncate text-fg">{a.fullName}</span>
+                    <span className="flex shrink-0 items-center gap-3 font-mono text-xs text-fg2">
+                      <span className="flex items-center gap-1.5"><Dot tone="bad" />{a.absences}</span>
+                      <span className="flex items-center gap-1.5"><Dot tone="warn" />{a.retards}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Panel>
         </>
       )}
     </div>
