@@ -46,7 +46,7 @@ export function PresenceCalendar({ op }: { op: Doc<"operators"> }) {
         <button type="button" aria-label="Mois précédent" onClick={() => goMonth(-1)} className="grid h-10 w-10 place-items-center rounded-[10px] text-fg2 hover:bg-raised">
           <ChevronLeft size={18} strokeWidth={1.5} />
         </button>
-        <h3 className="font-serif text-base font-medium capitalize text-fg">{monthLabel}</h3>
+        <h3 className="font-serif text-base font-medium first-letter:uppercase text-fg">{monthLabel}</h3>
         <button type="button" aria-label="Mois suivant" onClick={() => goMonth(1)} className="grid h-10 w-10 place-items-center rounded-[10px] text-fg2 hover:bg-raised">
           <ChevronRight size={18} strokeWidth={1.5} />
         </button>
@@ -100,7 +100,7 @@ export function PresenceCalendar({ op }: { op: Doc<"operators"> }) {
       {selected && (
         <div className="space-y-3 rounded-[14px] border border-line bg-page p-3">
           <div className="flex items-baseline justify-between gap-2">
-            <p className="text-sm font-medium capitalize text-fg">{fmtDate(selected, { weekday: "long", day: "numeric", month: "long" })}</p>
+            <p className="text-sm font-medium first-letter:uppercase text-fg">{fmtDate(selected, { weekday: "long", day: "numeric", month: "long" })}</p>
             <p className="text-xs text-fg3">
               {sel?.locked ? "Journée validée, verrouillée" : sel?.source === "appel" ? "Pointé dans l'appel" : sel ? "Planning" : "Pas de pointage"}
             </p>

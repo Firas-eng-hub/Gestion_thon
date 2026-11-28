@@ -43,7 +43,7 @@ export function DayPage({ dayId: dayIdProp, isAdmin }: { dayId?: Id<"productionD
       )}
       <div className="mb-5 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="font-serif text-2xl font-medium capitalize leading-tight text-fg">
+          <h1 className="font-serif text-2xl font-medium first-letter:uppercase leading-tight text-fg">
             {fmtDate(day.date, { weekday: "long", day: "numeric", month: "long" })}
           </h1>
           <p className="mt-1 text-sm text-fg2">

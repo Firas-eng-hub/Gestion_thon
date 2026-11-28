@@ -23,7 +23,7 @@ function kpis(r: PresenceReport): string {
     ["Opérants", String(t.operators)],
   ];
   const cells = items
-    .map(([k, val]) => `<td style="padding:10px;border:1px solid #e3e0d8;background:#fbfaf7;vertical-align:top"><div style="font:500 18px monospace;color:#1a1f2b">${val}</div><div style="font-size:11px;color:#656873">${k}</div></td>`)
+    .map(([k, val]) => `<td style="padding:10px;border:1px solid #e3e0d8;background:#fbfaf7;vertical-align:top"><div style="font:500 18px monospace;color:#1a1f2b;white-space:nowrap">${val}</div><div style="font-size:11px;color:#656873">${k}</div></td>`)
     .join("");
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr>${cells}</tr></table>`;
 }

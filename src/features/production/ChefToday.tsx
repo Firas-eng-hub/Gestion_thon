@@ -30,7 +30,7 @@ export function ChefToday() {
 
   return (
     <div>
-      <h1 className="font-serif text-2xl font-medium capitalize leading-tight text-fg">{fmtDate(date, { weekday: "long", day: "numeric", month: "long" })}</h1>
+      <h1 className="font-serif text-2xl font-medium first-letter:uppercase leading-tight text-fg">{fmtDate(date, { weekday: "long", day: "numeric", month: "long" })}</h1>
       <p className="mb-5 mt-1 text-sm text-fg2">Journée pas encore ouverte pour votre ligne</p>
       <Card className="space-y-5">
         <Button block disabled={busy} onClick={() => void run(() => open({ date }))}>

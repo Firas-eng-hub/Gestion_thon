@@ -52,7 +52,7 @@ export const sendNow = action({
   args: { kind: vKind },
   handler: async (ctx, { kind }): Promise<SendResult> => {
     const email: string | null = await ctx.runQuery(internal.reports.data.currentAdminEmail, {});
-    if (!email) throw new ConvexError("Ajoutez d'abord votre e-mail : Plus → E-mail de connexion.");
+    if (!email) throw new ConvexError("Ajoutez d'abord votre e-mail : Réglages → E-mail de connexion.");
     try {
       return await buildAndSend(ctx, kind, [email]);
     } catch (e) {

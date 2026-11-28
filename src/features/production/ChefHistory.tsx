@@ -22,7 +22,7 @@ export function ChefHistory() {
             <li key={d._id}>
               <Link to={`/chef/journee/${d._id}`} className="flex min-h-16 items-center gap-3 px-4 py-3 transition-colors duration-150 hover:bg-raised/60">
                 <div className="min-w-0 flex-1">
-                  <p className="text-[15px] font-medium capitalize text-fg">{fmtDate(d.date)}</p>
+                  <p className="text-[15px] font-medium first-letter:uppercase text-fg">{fmtDate(d.date)}</p>
                   <p className="font-mono text-xs text-fg3">
                     <AttendanceSummary counts={d.counts} />
                   </p>

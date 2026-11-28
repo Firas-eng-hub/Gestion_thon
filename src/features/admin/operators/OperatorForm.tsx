@@ -42,9 +42,11 @@ export function OperatorForm({ op, lines, onDone }: { op: Doc<"operators"> | nul
       <Field label="Matricule" hint="Le code de l'opérant : un nombre.">
         <Input inputMode="numeric" pattern="[0-9]*" className="font-mono" value={matricule} onChange={(e) => setMatricule(e.target.value.replace(/\D/g, ""))} />
       </Field>
-      <Field label="Site">
+      {/* Pas de <Field> (label englobant) : il donnerait au premier bouton le nom « Site Site ». */}
+      <div>
+        <p className="mb-1.5 text-sm text-fg2">Site</p>
         <Segmented label="Site" value={site} onChange={setSite} options={[{ value: "1", label: "Site 1" }, { value: "2", label: "Site 2" }]} />
-      </Field>
+      </div>
       <Field label="Ligne" hint="Changer la ligne mute l'opérant : il apparaîtra dans l'appel de la nouvelle ligne.">
         <Select value={lineId} onChange={(e) => setLineId(e.target.value)}>
           <option value="">— Sans ligne —</option>

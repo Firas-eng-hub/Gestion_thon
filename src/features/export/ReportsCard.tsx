@@ -38,7 +38,7 @@ export function ReportsCard() {
           </Button>
         ))}
       </div>
-      <p className="mt-3 text-xs text-fg3">L'envoi manuel part uniquement vers votre e-mail de connexion (Plus → E-mail de connexion).</p>
+      <p className="mt-3 text-xs text-fg3">L'envoi manuel part uniquement vers votre e-mail de connexion (Réglages → E-mail de connexion).</p>
     </Card>
   );
 }
