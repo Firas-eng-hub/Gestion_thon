@@ -24,11 +24,14 @@ export type Counts = Record<AttendanceStatus, number>;
 const statusesOf = (cells: (AttendanceStatus | null)[]) =>
   cells.filter((c): c is AttendanceStatus => c !== null).map((status) => ({ status }));
 
-/** Taux de présence (%) = jours travaillés (P + AUTO) / jours pointés. */
+/**
+ * Taux de présence (%) = jours travaillés (P + AUTO) / jours où l'opérant devait travailler (P + AUTO + A).
+ * Congés, repos et récupérations sont prévus : ils ne font pas baisser le taux.
+ */
 export function presenceRate(c: Counts): number {
-  const pointed = ATTENDANCE_STATUSES.reduce((n, s) => n + c[s], 0);
   const worked = ATTENDANCE_STATUSES.filter(isWorking).reduce((n, s) => n + c[s], 0);
-  return pointed === 0 ? 0 : (worked / pointed) * 100;
+  const due = worked + c.absent;
+  return due === 0 ? 100 : (worked / due) * 100;
 }
 
 export function operatorStats(op: ReportOperator) {
@@ -52,10 +55,10 @@ export function totals(report: PresenceReport) {
 
 /** Couleurs des codes dans l'Excel et l'e-mail (fond clair, texte foncé), alignées sur design.md. */
 export const REPORT_COLORS: Record<AttendanceStatus, { bg: string; fg: string; bar: string }> = {
-  present: { bg: "#dcefe3", fg: "#1f5c39", bar: "#2e7d4f" },
-  absent: { bg: "#f6d9d6", fg: "#8a2620", bar: "#b3362f" },
-  conge: { bg: "#e9e5dc", fg: "#4a4f5c", bar: "#b8b2a4" },
-  repos: { bg: "#e1ddd3", fg: "#4a4f5c", bar: "#948e80" },
-  autorisation: { bg: "#f3e3cf", fg: "#7a4510", bar: "#a65f17" },
-  recuperation: { bg: "#dcd8ce", fg: "#3d4250", bar: "#6f6a5f" },
+  present: { bg: "#dcefe3", fg: "#1f5c39", bar: "#2e7d4f" }, // vert
+  absent: { bg: "#f6d9d6", fg: "#8a2620", bar: "#b3362f" }, // rouge
+  conge: { bg: "#dbe7f4", fg: "#1d4d7d", bar: "#2f6fae" }, // bleu
+  repos: { bg: "#e8e0f3", fg: "#553d7a", bar: "#7b5ea7" }, // violet
+  autorisation: { bg: "#f6e6cc", fg: "#7a4510", bar: "#b06d12" }, // ambre
+  recuperation: { bg: "#d3eeee", fg: "#145f5f", bar: "#1f8a8a" }, // turquoise
 };

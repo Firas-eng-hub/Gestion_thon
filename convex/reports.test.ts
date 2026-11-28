@@ -63,4 +63,25 @@ describe("rapports de présence", () => {
     const b64 = await reportWorkbook(report);
     expect(b64.startsWith("UEsDB")).toBe(true); // archive zip (xlsx)
   });
+
+  test("100 opérants sur un mois : l'e-mail reste sous 100 Ko (Gmail coupe à 102 Ko)", () => {
+    const dates = datesBetween("2026-10-01", "2026-10-31");
+    const codes = ["present", "absent", "conge", "repos", "autorisation", "recuperation"] as const;
+    const report: PresenceReport = {
+      kind: "monthly",
+      from: dates[0],
+      to: dates[dates.length - 1],
+      dates,
+      operators: Array.from({ length: 100 }, (_, i) => ({
+        matricule: String(6000 + i),
+        fullName: `Opérant au nom assez long numéro ${i}`,
+        site: "1",
+        line: "1 / Emb",
+        cells: dates.map((_, j) => codes[(i + j) % codes.length]),
+      })),
+    };
+    const html = reportHtml(report);
+    expect(new TextEncoder().encode(html).length).toBeLessThan(100 * 1024);
+    expect(html).toContain("et 90 autre(s)"); // « À surveiller » limité à 10
+  });
 });

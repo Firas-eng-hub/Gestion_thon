@@ -7,17 +7,16 @@ import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { Dot, PageTitle, Segmented, Select, Spinner } from "../../components/ui";
 import { ATTENDANCE_INFO, ATTENDANCE_STATUSES } from "../../../convex/lib/attendance";
+import { REPORT_COLORS } from "../../../convex/lib/reportStats";
 import { addDaysLocal, fmtDate, fmtInt, fmtNum, todayLocal } from "../../lib/format";
 
 const INK = "#1a2740";
 const FG2 = "#4a4f5c";
 const GRID = "rgba(26,31,43,0.08)";
 const BAD = "#b3362f";
-const WARN_SOFT = "rgba(166,95,23,0.45)";
 const tick = { fill: "#656873", fontSize: 11, fontFamily: "IBM Plex Mono, monospace" };
 const tooltipStyle = { borderRadius: 10, border: "1px solid rgba(17,24,39,0.14)", boxShadow: "0 8px 24px rgba(0,0,0,0.06)", fontSize: 13 };
 const pct = (n: number) => `${fmtNum(n, 2)} %`;
-const OK = "#2e7d4f";
 const WARN = "#a65f17";
 const MUTED = "#c9c5bc";
 
@@ -32,14 +31,8 @@ const CHECKLIST_SHORT: Record<string, string> = {
   suiviEffectifs: "Suivi des effectifs",
 };
 
-const ATT_COLORS = {
-  present: OK,
-  absent: BAD,
-  conge: MUTED,
-  repos: "#a8a397",
-  autorisation: WARN_SOFT,
-  recuperation: "#7f7a70",
-} as const;
+/** Mêmes couleurs que les rapports e-mail et l'Excel (convex/lib/reportStats.ts). */
+const ATT_COLORS = Object.fromEntries(Object.entries(REPORT_COLORS).map(([s, c]) => [s, c.bar])) as Record<keyof typeof REPORT_COLORS, string>;
 
 /** Anneau avec légende : une part par catégorie, total au centre. */
 function Donut({ data, total, unit }: { data: { name: string; value: number; color: string }[]; total: number; unit: string }) {
@@ -359,7 +352,7 @@ export function Dashboard() {
                   <YAxis tick={tick} axisLine={false} tickLine={false} allowDecimals={false} width={40} />
                   <Tooltip contentStyle={tooltipStyle} labelFormatter={(d) => fmtDate(String(d))} cursor={{ fill: "rgba(17,24,39,0.04)" }} />
                   <Bar dataKey="absents" name="Absents" stackId="a" fill={BAD} />
-                  <Bar dataKey="conges" name="Congés, repos" stackId="a" fill={MUTED} radius={[3, 3, 0, 0]} />
+                  <Bar dataKey="conges" name="Congés, repos" stackId="a" fill={REPORT_COLORS.conge.bar} radius={[3, 3, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             )}

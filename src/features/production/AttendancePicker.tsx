@@ -8,7 +8,7 @@ const SELECTED: Record<string, string> = {
   neutral: "bg-card font-medium text-fg shadow-[0_1px_2px_rgba(17,24,39,0.08)]",
 };
 
-/** Couleur de texte d'un statut (calendrier, listes). */
+/** Couleur de texte d'un ton (listes). Le calendrier utilise REPORT_COLORS, une couleur par code. */
 export const STATUS_TEXT: Record<string, string> = { ok: "text-ok", warn: "text-warn", bad: "text-bad", neutral: "text-fg2" };
 
 const ROWS: AttendanceStatus[][] = [

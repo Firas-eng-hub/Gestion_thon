@@ -5,7 +5,8 @@ import { api } from "../../../../convex/_generated/api";
 import type { Doc } from "../../../../convex/_generated/dataModel";
 import { Button, Input, cx, useRunner } from "../../../components/ui";
 import { ATTENDANCE_INFO, ATTENDANCE_STATUSES, countByStatus, weekdayOf, type AttendanceStatus } from "../../../../convex/lib/attendance";
-import { AttendancePicker, STATUS_TEXT, motifPlaceholder } from "../../production/AttendancePicker";
+import { AttendancePicker, motifPlaceholder } from "../../production/AttendancePicker";
+import { REPORT_COLORS } from "../../../../convex/lib/reportStats";
 import { fmtDate, todayLocal } from "../../../lib/format";
 
 /* ---------- Calendrier de présence ---------- */
@@ -76,7 +77,7 @@ export function PresenceCalendar({ op }: { op: Doc<"operators"> }) {
               )}
             >
               <span className={cx("font-mono text-[11px]", date === today ? "font-semibold text-fg" : "text-fg3")}>{i + 1}</span>
-              <span className={cx("h-4 font-mono text-xs font-medium leading-4", info ? STATUS_TEXT[info.tone] : "text-fg3/60")}>
+              <span className={cx("h-4 font-mono text-xs font-medium leading-4", !info && "text-fg3/60")} style={e ? { color: REPORT_COLORS[e.status].fg } : undefined}>
                 {info ? info.code : isOff ? "c" : ""}
               </span>
             </button>
