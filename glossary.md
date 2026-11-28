@@ -24,7 +24,7 @@
 - **Journée** : les fiches d'une ligne pour une date (appel, articles, chariots, datage). Une seule journée par ligne et par date.
 - **Statut d'une journée** :
   - **Brouillon** (`draft`) : le chef remplit et peut modifier.
-  - **Transmise** (`submitted`) : le chef a signé ; il ne peut plus modifier. L'admin valide ou renvoie en brouillon avec un commentaire.
+  - **Transmise** (`submitted`) : le chef a signé. L'admin valide ou renvoie en brouillon avec un commentaire ; tant qu'elle n'est pas validée, le chef peut aussi la **reprendre** (retour en brouillon) pour la corriger, puis la signer à nouveau.
   - **Validée** (`validated`) : l'admin a mis son visa ; la journée est verrouillée pour tout le monde. Affichée avec un tampon.
 - **Matricule** : identifiant de connexion du chef de ligne (et identifiant des opérants).
 - **E-mail de connexion** : identifiant de l'admin, ajouté dans Réglages et confirmé par un lien. Sert aussi à « Mot de passe oublié ».
