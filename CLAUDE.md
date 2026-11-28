@@ -2,13 +2,29 @@
 
 PWA mobile-first **en français** qui remplace les fiches papier de l'atelier emballage de BK Food (conserverie de thon) : FOR-PRD-012, 013, 023, 024 (scans dans `Refrences/`, non versionné). Vocabulaire : `glossary.md`. Design : `design.md`. Avancement : `progress.md`.
 
-**Rôles** — admin : comptes, lignes, articles, opérants, validation, tableau de bord, export, rapports. Chef de ligne : appel et fiches de sa ligne, signature. Opérant : simple fiche sans compte (~100), matricule numérique = son code.
-**Contraintes** — téléphone d'abord, en ligne uniquement, journées purgées 30 jours après leur date **seulement si exportées**.
+**Rôles**
+- **admin** : crée les chefs de ligne, les lignes et les articles ; ajoute, modifie, mute et désactive les opérants ; valide les journées, consulte le tableau de bord, exporte, reçoit les rapports.
+- **chef** (chef de ligne) : fait l'appel du jour, remplit les fiches de sa ligne et signe la journée.
+- **opérant** : simple fiche **sans compte** (~100), matricule numérique = son code.
 
-## Stack et commandes
-Vite 8 + React 19 + TS, Tailwind v4, `vite-plugin-pwa`, `react-router`, `recharts`, `write-excel-file`. Backend **Convex** (BDD, fonctions, crons, `@convex-dev/auth`). Tests Vitest + `convex-test`.
-- `npm run dev` (front) · `npm run dev:backend` (`npx convex dev`, déploiement dev) · `npm test` · `npm run lint` (oxlint) · `npm run build` (tsc + vite)
-- `npx convex codegen` après ajout d'un module Convex · premier admin : `npx convex run users:seedAdmin '{...}'`
+## Contraintes
+- Utilisé **principalement sur téléphone** : mobile d'abord, une colonne, grandes zones tactiles (48 px).
+- Réseau fiable, **en ligne uniquement** (PWA installable, pas de mode hors ligne).
+- Journées supprimées 30 jours après leur date, **seulement si l'admin les a exportées**.
+
+## Architecture modulaire (obligatoire)
+- Un fichier = une responsabilité (un domaine Convex, un écran, un composant, un hook).
+- **Tout nouveau fichier fait moins de 200 lignes.** Au-delà, découper en sous-dossier (modèles : `convex/reports/`, `src/features/admin/operators/`). Un fichier existant de plus de 200 lignes fortement modifié est découpé au passage.
+
+## Stack
+- Vite 8 + React 19 + TypeScript, `vite-plugin-pwa` (autoUpdate), Tailwind v4
+- **Convex** : base de données, fonctions, crons, authentification `@convex-dev/auth` (Password : matricule pour tous, e-mail en plus pour l'admin) ; e-mails par Resend
+- `react-router`, `recharts` (graphiques), `write-excel-file` (Excel), `zod` (validation), Vitest + `convex-test` (tests)
+
+## Scripts
+- `npm run dev` (front) · `npm run dev:backend` (`npx convex dev`, déploiement dev ; sans compte : `CONVEX_AGENT_MODE=anonymous npx convex dev`, backend local port 3210)
+- `npm test` · `npm run lint` (oxlint) · `npm run build` (tsc + vite) · `npm run generate-pwa-assets` (icônes depuis `public/favicon.svg`)
+- `npx convex codegen` après ajout d'un module Convex · premier admin : `npx convex run users:seedAdmin '{"matricule":"admin","fullName":"Administrateur","password":"..."}'`
 - Déploiement : push sur `main` → Vercel lance `convex deploy` (prod) puis le build.
 
 ## Carte du projet — où chercher (ne pas fouiller ailleurs)
@@ -36,8 +52,7 @@ Vite 8 + React 19 + TS, Tailwind v4, `vite-plugin-pwa`, `react-router`, `rechart
 **Tables** : `users`, `lines`, `articles`, `operators` (matricule, site, dayOff, lineId), `productionDays` (statut draft → submitted → validated, `exportedAt`), `attendance`, `plannedAttendance`, `articleRuns`, `runAssignments` (R/S/P), `cartonEntries`, `printControls`.
 
 ## Règles du projet
-- **Interface 100 % en français**, mobile d'abord : grandes zones tactiles, une colonne.
-- **Architecture modulaire** : un fichier = une responsabilité. **Tout nouveau fichier < 200 lignes** ; sinon découper en sous-dossier (modèle : `convex/reports/`, `admin/operators/`). Un gros fichier fortement modifié est découpé au passage.
+- **Interface 100 % en français**, pensée pour le téléphone (voir Contraintes) ; fichiers < 200 lignes (voir Architecture).
 - **Formules** uniquement dans `lib/metrics.ts`, **codes de présence** uniquement dans `lib/attendance.ts` : importer, ne jamais recopier. Cadence = cartons/min.
 - **Chaque fonction Convex publique** appelle `requireAdmin` / `requireChef` / `requireUser` (pas de RLS). Une action passe par une `internalQuery` qui vérifie le rôle.
 - Le chef n'écrit que dans **sa ligne**, au statut `draft`. `validated` = verrouillé pour tous.
