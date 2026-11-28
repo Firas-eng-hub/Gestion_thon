@@ -15,6 +15,24 @@
 - **Appel** : le relevé quotidien des présences (présent, absent, retard). Le chef le signe.
 - **Visa** : la validation d'une fiche. Dans l'app, c'est le bouton « Valider », qui enregistre qui a validé et quand.
 
+## Dans l'application
+- **Journée** : les fiches d'une ligne pour une date (appel, articles, chariots, datage). Une seule journée par ligne et par date.
+- **Statut d'une journée** :
+  - **Brouillon** (`draft`) : le chef remplit et peut modifier.
+  - **Transmise** (`submitted`) : le chef a signé ; il ne peut plus modifier. L'admin valide ou renvoie en brouillon avec un commentaire.
+  - **Validée** (`validated`) : l'admin a mis son visa ; la journée est verrouillée pour tout le monde. Affichée avec un tampon.
+- **Matricule** : identifiant de connexion du chef de ligne (et identifiant des opérants).
+- **E-mail de connexion** : identifiant de l'admin, ajouté dans Réglages et confirmé par un lien. Sert aussi à « Mot de passe oublié ».
+- **Désactiver** : un compte ou un opérant désactivé ne peut plus servir mais n'est jamais supprimé (l'historique reste lisible).
+- **Export** : le fichier Excel d'une période (une feuille par fiche + indicateurs). Une journée exportée est marquée `exportedAt`.
+- **Purge** : suppression automatique, chaque nuit, des journées de plus de 30 jours **déjà exportées**. L'admin est prévenu 5 jours avant.
+
+## Technique
+- **Convex** : le backend (base de données, fonctions, cron, connexion). Deux déploiements : **dev** (`grateful-platypus-172`, pour les tests en local) et **production** (`good-ferret-317`, utilisée par le site).
+- **Vercel** : héberge le site (https://gestionthon.vercel.app). Chaque push sur `main` redéploie Convex production puis le site.
+- **Resend** : service d'envoi des e-mails (liens de confirmation et de mot de passe oublié). Sa clé est une variable du déploiement Convex.
+- **PWA** : l'app s'installe sur le téléphone (« Ajouter à l'écran d'accueil ») mais demande une connexion réseau.
+
 ## Termes de production
 - **Article** : le produit conditionné (ex. Sidi Ach HV, La Goulette HV).
 - **Lot** : le numéro de lot de production.
