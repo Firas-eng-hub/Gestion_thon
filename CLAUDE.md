@@ -46,7 +46,7 @@ PWA mobile-first **en français** qui remplace les fiches papier de l'atelier em
 | Purge 30 jours, crons | `purge.ts`, `crons.ts` | — |
 | Dates (Tunis UTC+1, périodes) | `lib/dates.ts` | `lib/format.ts` (affichage fr, erreurs) |
 | Logo BK Food | — | `components/brand/` : `AnimatedLogo` (SVG interactif, écran de connexion seulement), `BrandMark` (logo fixe, en-tête) ; `assets/bkfood/mark.svg` |
-| Composants UI | — | `components/ui.tsx` (Button, Field, Input, Select, Sheet, Segmented, Badge, useToast, useConfirm, useRunner), `Stamp.tsx`, `layout/Shell.tsx` |
+| Composants UI | — | `components/ui.tsx` (Button, Field, Input, Select, Sheet, Segmented, Badge, useToast, useConfirm, useRunner), `Stamp.tsx`, `Fab.tsx` (bouton + flottant), `layout/Shell.tsx` |
 | Types du front | — | `production/types.ts` (`DayData` = retour de `days.get`) |
 | Tests | `lib/metrics.test.ts`, `dashboard.test.ts`, `presence.test.ts`, `runs.test.ts`, `reports.test.ts` | — |
 
