@@ -1,10 +1,11 @@
-import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { useQuery } from "convex/react";
 import { AlertTriangle, ChevronLeft } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
-import { Spinner, cx } from "../../components/ui";
+import { Spinner } from "../../components/ui";
+import { NextStep, SectionTabs, SubTabs } from "./DayTabs";
+import { useDayTabs } from "./useDayTabs";
 import { fmtDate } from "../../lib/format";
 import { StatusBadge } from "./StatusBadge";
 import { AppelTab } from "./AppelTab";
@@ -13,31 +14,24 @@ import { CartonTab } from "./CartonTab";
 import { DatageTab } from "./DatageTab";
 import { RecapTab } from "./RecapTab";
 
-const TABS = [
-  { id: "appel", label: "Appel" },
-  { id: "articles", label: "Articles" },
-  { id: "carton", label: "Carton" },
-  { id: "datage", label: "Datage" },
-  { id: "recap", label: "Visa" },
-] as const;
-type TabId = (typeof TABS)[number]["id"];
 
 export function DayPage({ dayId: dayIdProp, isAdmin }: { dayId?: Id<"productionDays">; isAdmin?: boolean }) {
   const params = useParams();
   const dayId = (dayIdProp ?? params.dayId) as Id<"productionDays">;
   const data = useQuery(api.days.get, { dayId });
   const me = useQuery(api.users.me);
-  const [tab, setTab] = useState<TabId>("appel");
+  const { section, prodTab, setSection, setProdTab, go } = useDayTabs();
 
   if (data === undefined || me === undefined) return <Spinner />;
   const admin = isAdmin ?? me?.role === "admin";
   const { day, line } = data;
+  const missing = data.operators.length - data.attendance.length;
+  const runs = data.runs.length;
+  const runsWithout = (key: "entries" | "controls") => data.runs.filter((r) => r[key].length === 0).length;
+  const total = (key: "entries" | "controls") => data.runs.reduce((n, r) => n + r[key].length, 0);
+  const progress = (key: "entries" | "controls") => (runs === 0 ? null : runsWithout(key) ? "todo" : "done");
+  const signed = day.status !== "draft";
 
-  const count = (id: TabId) => {
-    if (id === "appel") return `${data.attendance.length}/${data.operators.length}`;
-    if (id === "articles" && data.runs.length) return String(data.runs.length);
-    return null;
-  };
 
   return (
     <div>
@@ -66,36 +60,55 @@ export function DayPage({ dayId: dayIdProp, isAdmin }: { dayId?: Id<"productionD
         </div>
       )}
 
-      <div className="sticky top-0 z-10 -mx-4 mb-5 bg-page/95 px-4 py-2 backdrop-blur-sm">
-        <div role="tablist" className="flex gap-1 rounded-[10px] bg-raised p-1">
-          {TABS.map((t) => {
-            const on = tab === t.id;
-            const c = count(t.id);
-            return (
-              <button
-                key={t.id}
-                role="tab"
-                type="button"
-                aria-selected={on}
-                onClick={() => setTab(t.id)}
-                className={cx(
-                  "flex h-10 min-w-0 flex-1 items-center justify-center gap-1 rounded-md px-1 text-sm transition-colors duration-150",
-                  on ? "bg-card font-medium text-fg shadow-[0_1px_2px_rgba(17,24,39,0.08)]" : "text-fg2 hover:text-fg",
-                )}
-              >
-                {t.label}
-                {c && <span className="font-mono text-xs font-normal text-fg3">{c}</span>}
-              </button>
-            );
-          })}
-        </div>
+      <div className="sticky top-0 z-10 -mx-4 mb-5 space-y-2 bg-page/95 px-4 py-2 backdrop-blur-sm">
+        <SectionTabs
+          value={section}
+          onChange={setSection}
+          tabs={[
+            { id: "appel", label: "Appel", count: `${data.attendance.length}/${data.operators.length}`, state: data.operators.length && !missing ? "done" : missing ? "todo" : null },
+            { id: "prod", label: "Production", count: runs ? String(runs) : null, state: day.status === "validated" ? "done" : null },
+          ]}
+        />
+        {section === "prod" && (
+          <SubTabs
+            label="Fiches de production"
+            value={prodTab}
+            onChange={setProdTab}
+            tabs={[
+              { id: "articles", label: "Articles", count: runs ? String(runs) : null, state: runs ? null : "todo" },
+              { id: "carton", label: "Carton", count: total("entries") ? String(total("entries")) : null, state: progress("entries") === "todo" ? "todo" : null },
+              { id: "datage", label: "Datage", count: total("controls") ? String(total("controls")) : null, state: progress("controls") === "todo" ? "todo" : null },
+              { id: "recap", label: "Visa", state: signed ? "done" : null },
+            ]}
+          />
+        )}
       </div>
 
-      {tab === "appel" && <AppelTab data={data} />}
-      {tab === "articles" && <ArticlesTab data={data} />}
-      {tab === "carton" && <CartonTab data={data} />}
-      {tab === "datage" && <DatageTab data={data} />}
-      {tab === "recap" && <RecapTab data={data} isAdmin={admin} />}
+      {section === "appel" && (
+        <>
+          <AppelTab data={data} />
+          <NextStep label="Passer à la production" hint={missing > 0 ? `Encore ${missing} opérant(s) à pointer avant la signature` : undefined} onClick={() => go("prod", "articles")} />
+        </>
+      )}
+      {section === "prod" && prodTab === "articles" && (
+        <>
+          <ArticlesTab data={data} />
+          {runs > 0 && <NextStep label="Mise en carton" onClick={() => setProdTab("carton")} />}
+        </>
+      )}
+      {section === "prod" && prodTab === "carton" && (
+        <>
+          <CartonTab data={data} />
+          <NextStep label="Datage" hint={runsWithout("entries") ? `${runsWithout("entries")} article(s) sans chariot` : undefined} onClick={() => setProdTab("datage")} />
+        </>
+      )}
+      {section === "prod" && prodTab === "datage" && (
+        <>
+          <DatageTab data={data} />
+          <NextStep label={signed ? "Voir le visa" : "Vérifier et signer"} hint={runsWithout("controls") ? `${runsWithout("controls")} article(s) sans contrôle de datage` : undefined} onClick={() => setProdTab("recap")} />
+        </>
+      )}
+      {section === "prod" && prodTab === "recap" && <RecapTab data={data} isAdmin={admin} />}
     </div>
   );
 }

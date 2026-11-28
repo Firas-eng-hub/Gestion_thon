@@ -1,62 +1,53 @@
 # Gestion Thon — CLAUDE.md
 
-## L'application
-PWA mobile-first, **en français**, qui remplace les formulaires papier de l'atelier emballage de BK Food (conserverie de thon). Les modèles scannés sont dans `Refrences/` : FOR-PRD-012, 013, 023 et 024, plus les formules manuscrites. Le vocabulaire est dans `glossary.md`.
+PWA mobile-first **en français** qui remplace les fiches papier de l'atelier emballage de BK Food (conserverie de thon) : FOR-PRD-012, 013, 023, 024 (scans dans `Refrences/`, non versionné). Vocabulaire : `glossary.md`. Design : `design.md`. Avancement : `progress.md`.
 
-**Rôles :**
-- **admin** : crée les chefs de ligne, les lignes et les articles. Ajoute, modifie, mute et désactive les opérants. Valide les journées, consulte le tableau de bord et exporte les données.
-- **chef** (chef de ligne) : fait l'appel du jour, remplit les formulaires de sa ligne et valide (signe) la journée.
-- **opérant** : simple fiche, **sans compte**. Environ 100 opérants.
+**Rôles** — admin : comptes, lignes, articles, opérants, validation, tableau de bord, export, rapports. Chef de ligne : appel et fiches de sa ligne, signature. Opérant : simple fiche sans compte (~100), matricule numérique = son code.
+**Contraintes** — téléphone d'abord, en ligne uniquement, journées purgées 30 jours après leur date **seulement si exportées**.
 
-**Contraintes :** utilisé surtout sur téléphone, réseau fiable (en ligne uniquement), données supprimées 30 jours après la date de production, seulement après export par l'admin.
+## Stack et commandes
+Vite 8 + React 19 + TS, Tailwind v4, `vite-plugin-pwa`, `react-router`, `recharts`, `write-excel-file`. Backend **Convex** (BDD, fonctions, crons, `@convex-dev/auth`). Tests Vitest + `convex-test`.
+- `npm run dev` (front) · `npm run dev:backend` (`npx convex dev`, déploiement dev) · `npm test` · `npm run lint` (oxlint) · `npm run build` (tsc + vite)
+- `npx convex codegen` après ajout d'un module Convex · premier admin : `npx convex run users:seedAdmin '{...}'`
+- Déploiement : push sur `main` → Vercel lance `convex deploy` (prod) puis le build.
 
-## Stack
-- Vite 8 + React 19 + TypeScript, `vite-plugin-pwa` (autoUpdate), Tailwind v4
-- **Convex** pour le backend : base de données, fonctions, cron et authentification avec `@convex-dev/auth` (Password : matricule pour tous, e-mail en plus pour l'admin)
-- `react-router`, `recharts` pour les graphiques, `zod` pour la validation, Vitest et `convex-test` pour les tests
+## Carte du projet — où chercher (ne pas fouiller ailleurs)
+| Sujet | Backend (`convex/`) | Front (`src/`) |
+|---|---|---|
+| Schéma, validateurs | `schema.ts` | — |
+| Rôles, droits | `lib/auth.ts` (`requireAdmin`, `requireChef`, `requireUser`) | `App.tsx` (routes, gardes) |
+| Connexion, comptes | `auth.ts`, `users.ts` | `features/auth/*`, `admin/Accounts.tsx`, `admin/AdminEmail.tsx` |
+| Journée (appel, articles, chariots, datage, visas) | `days.ts` (`get`, `setAttendance`, `markAllPresent`, `saveRun`, `setAssignment`, `saveEntry`, `saveControl`, `submit`, `validate`, `sendBack`, `list`) | `features/production/DayPage.tsx` + onglets ci-dessous |
+| Onglets de la journée | — | `DayTabs.tsx`, `useDayTabs.ts` (URL `?s=prod&t=…`) ; Appel : `AppelTab` ; Production : `ArticlesTab` (FOR-023/024), `CartonTab` (FOR-012), `DatageTab` (FOR-013), `RecapTab` (visa) |
+| Codes de présence P A C R AUTO RC | `lib/attendance.ts` (seule source : libellés, `isWorking`, `defaultStatus`, `WEEKDAYS`) | `production/AttendancePicker.tsx` |
+| Opérants | `operators.ts` (`list`, `save`, `importMany`) | `admin/Operators.tsx`, `admin/operators/` (`OperatorSheet`, `OperatorForm`, `ImportSheet`) |
+| Calendrier / planning de l'opérant | `presence.ts` (`calendar`, `setDay`, table `plannedAttendance`) | `admin/operators/PresenceCalendar.tsx` |
+| Lignes, articles | `referentiel.ts` | `admin/Referentiel.tsx` |
+| Formules (déchets %, cadence) | `lib/metrics.ts` (seule source) | `production/MetricsCard.tsx` |
+| Tableau de bord | `dashboard.ts` (`overview`) | `features/dashboard/Dashboard.tsx` |
+| Export Excel manuel | `exports.ts` (`data`, `markExported`) | `features/export/ExportPage.tsx` |
+| Rapports e-mail hebdo / mensuel | `reports/` : `data.ts`, `excel.ts`, `charts.ts`, `html.ts`, `mailer.ts` (API Resend), `send.ts` ; stats `lib/reportStats.ts` | `export/ReportsCard.tsx` |
+| Purge 30 jours, crons | `purge.ts`, `crons.ts` | — |
+| Dates (Tunis UTC+1, périodes) | `lib/dates.ts` | `lib/format.ts` (affichage fr, erreurs) |
+| Composants UI | — | `components/ui.tsx` (Button, Field, Input, Select, Sheet, Segmented, Badge, useToast, useConfirm, useRunner), `Stamp.tsx`, `Logo.tsx`, `layout/Shell.tsx` |
+| Types du front | — | `production/types.ts` (`DayData` = retour de `days.get`) |
+| Tests | `lib/metrics.test.ts`, `dashboard.test.ts`, `presence.test.ts`, `reports.test.ts` | — |
 
-## Scripts
-- `npm run dev` : le front avec Vite.
-- `npm run dev:backend` (`npx convex dev`) : le backend. Sans compte Convex, `CONVEX_AGENT_MODE=anonymous npx convex dev` lance un backend local (port 3210, écrit dans `.env.local`).
-- Premier admin : `npx convex run users:seedAdmin '{"matricule":"admin","fullName":"Administrateur","password":"..."}'`.
-- `npm run build` : vérification des types puis build de production
-- `npm run lint` : oxlint
-- `npm test` : Vitest
-- `npm run generate-pwa-assets` : régénère les icônes depuis `public/favicon.svg`
-
-## Organisation des dossiers
-- `convex/` : `schema.ts`, les fonctions par domaine, `crons.ts`, `lib/auth.ts` (helpers de rôle), `lib/metrics.ts` (formules), `lib/attendance.ts` (codes de présence P, A, C, R, AUTO, RC), `presence.ts` (calendrier de l'opérant)
-- `convex/reports/` : rapports de présence par e-mail (`data.ts` données, `excel.ts` classeur, `charts.ts` + `html.ts` e-mail, `mailer.ts` API Resend, `send.ts` cron et envoi manuel) ; statistiques dans `lib/reportStats.ts`
-- `src/features/{auth,production,admin,dashboard,export}` : les écrans (`admin/operators/` : fiche, formulaire, calendrier et import des opérants) (l'appel est un onglet de `production/`) ; `src/features/layout/` : le cadre commun (`Shell`)
-- `src/App.tsx` : routes et gardes par rôle
+**Tables** : `users`, `lines`, `articles`, `operators` (matricule, site, dayOff, lineId), `productionDays` (statut draft → submitted → validated, `exportedAt`), `attendance`, `plannedAttendance`, `articleRuns`, `runAssignments` (R/S/P), `cartonEntries`, `printControls`.
 
 ## Règles du projet
-- **Architecture modulaire** : un fichier = une responsabilité (un domaine Convex, un écran, un composant). Tout **nouveau fichier fait moins de 200 lignes** ; au-delà, découper (sous-dossier par domaine, comme `convex/reports/` ou `src/features/admin/operators/`). Un fichier existant qu'on modifie fortement et qui dépasse 200 lignes est découpé au passage.
-- **Présence** : codes P présent, A absent, C congé, R repos, AUTO autorisation, RC récupération (pas de « retard »), définis uniquement dans `convex/lib/attendance.ts`. Seuls P et AUTO peuvent être affectés à un poste. Le **matricule** est un nombre : c'est le code de l'opérant.
-- **Rapports e-mail** : chaque lundi (semaine précédente) et le 1er du mois (mois précédent), cron `reports.send.scheduled` vers les admins qui ont un e-mail confirmé. Graphiques en HTML pur dans l'e-mail (pas d'images ni de JavaScript), Excel joint, **rien n'est stocké**.
-- **Toute l'interface est en français**, pensée d'abord pour le mobile : grandes zones tactiles, une colonne.
-- Les **formules** des indicateurs vivent uniquement dans `convex/lib/metrics.ts`. Le front et les requêtes les importent ; elles ne sont jamais recopiées ailleurs. Cadence = cartons/min.
-- **Chaque fonction Convex publique** vérifie le rôle avec `requireAdmin` ou `requireChef`. Convex n'a pas de RLS : sans ce contrôle, la fonction est ouverte à tous.
-- Le chef n'écrit que dans les journées de **sa ligne** au statut `draft`. Une journée `validated` est verrouillée pour tout le monde.
-- Les opérants sont **désactivés**, jamais supprimés.
-- Le cron purge les journées de plus de **30 jours uniquement si elles ont été exportées** (`exportedAt`).
-- Les clés des objets renvoyés par Convex doivent être en ASCII (pas d'accents) : l'export renvoie donc des en-têtes + lignes.
-- Connexion : chefs par matricule (`signInWithUsernamePassword`), admin par e-mail (`signInWithEmailPassword`, refusé aux chefs dans `users.checkActiveOnSignIn`) ou matricule. Les e-mails passent par Resend ; `RESEND_API_KEY`, `SITE_URL` et `AUTH_EMAIL_FROM` sont des variables du déploiement Convex (`npx convex env set`, dev et `--prod`), jamais dans le code ni sur Vercel (le front n'envoie aucun e-mail). Copie locale de la clé dans `.env`, ignoré par git : ne jamais le commiter.
-- Les comptes sont créés uniquement par l'admin (`users.createAccount`) : ne jamais exporter `signUpWithUsernamePassword` dans `convex/auth.ts`.
-- **Design** : direction « Atelier », détaillée dans `design.md` (à lire avant toute modification d'interface). Fonds pierre chauds (`page`, `card`, `raised`), trois rôles de texte (`fg`, `fg2`, `fg3`), un seul accent `accent` (bleu marine) réservé à l'action principale et à la sélection, filet `kraft` uniquement sous la marque et les titres de page. Titres en IBM Plex Serif, corps en IBM Plex Sans, IBM Plex Mono pour chiffres et codes, poids 400 à 600, icônes lucide 16 à 20 px trait 1.5, pas d'emoji ni de libellés en majuscules. Le tampon (`Stamp`) sert uniquement aux visas et aux journées validées. Les feuilles modales passent par `Sheet` (portail), les mots de passe par `PasswordInput`.
-- Pas de `window.confirm` / `alert` : utiliser `useConfirm` et `useToast` (`src/components/ui.tsx`).
-- Après chaque étape terminée, **mettre à jour `progress.md`**.
+- **Interface 100 % en français**, mobile d'abord : grandes zones tactiles, une colonne.
+- **Architecture modulaire** : un fichier = une responsabilité. **Tout nouveau fichier < 200 lignes** ; sinon découper en sous-dossier (modèle : `convex/reports/`, `admin/operators/`). Un gros fichier fortement modifié est découpé au passage.
+- **Formules** uniquement dans `lib/metrics.ts`, **codes de présence** uniquement dans `lib/attendance.ts` : importer, ne jamais recopier. Cadence = cartons/min.
+- **Chaque fonction Convex publique** appelle `requireAdmin` / `requireChef` / `requireUser` (pas de RLS). Une action passe par une `internalQuery` qui vérifie le rôle.
+- Le chef n'écrit que dans **sa ligne**, au statut `draft`. `validated` = verrouillé pour tous.
+- Opérants **désactivés, jamais supprimés**. Seuls P et AUTO sont affectables à un poste.
+- Clés des objets renvoyés par Convex en **ASCII** (l'export renvoie en-têtes + lignes).
+- Connexion : chefs par matricule, admin par e-mail ou matricule. Comptes créés par l'admin seulement (`users.createAccount`) : ne jamais exporter `signUpWithUsernamePassword`.
+- **Secrets** : `RESEND_API_KEY`, `SITE_URL`, `AUTH_EMAIL_FROM` = variables du déploiement Convex (`npx convex env set`, `--prod`), jamais dans le code ni sur Vercel. Copie locale dans `.env` (ignoré par git, ne jamais commiter).
+- **Rapports** : cron lundi (semaine précédente) et 1er du mois (mois précédent) vers les admins à e-mail confirmé ; graphiques en HTML pur, Excel joint, rien de stocké.
+- **Design « Atelier »** (`design.md` avant toute UI) : fonds `page`/`card`/`raised`, textes `fg`/`fg2`/`fg3`, un seul accent marine (action principale, sélection), filet `kraft` sous marque et titres, IBM Plex Serif/Sans/Mono, icônes lucide 16–20 px trait 1.5, pas d'emoji ni de majuscules. `Stamp` = visas uniquement. Modales via `Sheet`, mots de passe via `PasswordInput`, jamais `window.confirm`/`alert` (`useConfirm`, `useToast`).
+- Après chaque étape : **mettre à jour `progress.md`** (et `glossary.md` si nouveau terme, cette carte si nouveau fichier).
 
-<!-- convex-ai-start -->
-
-This project uses [Convex](https://convex.dev) as its backend.
-
-When working on Convex code, **always read
-`convex/_generated/ai/guidelines.md` first** for important guidelines on
-how to correctly use Convex APIs and patterns. The file contains rules that
-override what you may have learned about Convex from training data.
-
-Convex agent skills for common tasks can be installed by running
-`npx convex ai-files install`.
-
-<!-- convex-ai-end -->
+## Convex
+Avant de coder dans `convex/`, lire `convex/_generated/ai/guidelines.md` (prime sur les connaissances d'entraînement). Skills : `npx convex ai-files install`.
