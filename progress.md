@@ -66,6 +66,9 @@ Ligne « 2 / Emb », articles « Sidi Ach HV » et « La Goulette HV », 4 opér
 - Onglet « Carton » supprimé : la mise en carton (FOR-PRD-012) est dans la carte de chaque article (synthèse, chariots, « Ajouter un chariot »). Production = Articles, Datage, Visa.
 - Journée transmise : le chef peut la reprendre (`days.recall`, retour en brouillon) tant que l'administrateur ne l'a pas validée, pour ajouter des articles ou des chariots, puis la signer à nouveau. Test dans `runs.test.ts`.
 
+## Un seul bouton pour ajouter un article (28/11/2026)
+- Onglet Articles : seul « Nouvel article » (en haut) reste ; bouton flottant « + » et « Ajouter un autre article » retirés. La mise en carton reste dans chaque article (pas d'onglet Carton).
+
 ## À faire ensuite
 - Production : avant de pousser, vérifier qu'aucun pointage « retard » n'existe (sinon le déploiement du schéma échoue) et que les opérants ont un matricule numérique (les « Test » T001 à T004 ne pourront plus être modifiés).
 - Rapports : l'admin doit confirmer son e-mail (Plus → E-mail de connexion) pour les recevoir ; sans domaine vérifié chez Resend, l'envoi ne marche que vers l'adresse du compte Resend.

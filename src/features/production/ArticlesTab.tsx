@@ -5,7 +5,6 @@ import { Plus, Trash2 } from "lucide-react";
 import { Badge, Button, Card, Empty, useConfirm, useRunner } from "../../components/ui";
 import { nowTime } from "../../lib/format";
 import { CHECKLIST_ITEMS, TASKS, type DayData, type RunData } from "./types";
-import { Fab } from "../../components/Fab";
 import { AssignSheet } from "./articles/AssignSheet";
 import { RunSheet } from "./articles/RunSheet";
 import { RunCartons } from "./articles/RunCartons";
@@ -21,7 +20,7 @@ export function ArticlesTab({ data }: { data: DayData }) {
   const opName = new Map(data.operators.map((o) => [o._id, o.fullName]));
 
   return (
-    <div className="space-y-4 pb-16">
+    <div className="space-y-4">
       {data.canEdit && (
         <Button block onClick={() => setEditing("new")}>
           <Plus size={18} strokeWidth={1.5} aria-hidden />
@@ -111,13 +110,6 @@ export function ArticlesTab({ data }: { data: DayData }) {
         );
       })}
 
-      {data.canEdit && data.runs.length > 0 && (
-        <Button block variant="secondary" onClick={() => setEditing("new")}>
-          <Plus size={18} strokeWidth={1.5} aria-hidden />
-          Ajouter un autre article
-        </Button>
-      )}
-      {data.canEdit && <Fab label="Nouvel article" onClick={() => setEditing("new")} />}
 
       {editing && <RunSheet data={data} run={editing === "new" ? null : editing} onClose={() => setEditing(null)} />}
       {assigning && <AssignSheet data={data} run={data.runs.find((r) => r._id === assigning._id) ?? assigning} onClose={() => setAssigning(null)} />}
