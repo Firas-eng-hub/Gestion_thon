@@ -5,6 +5,8 @@ import { CalendarDays, ClipboardList, History, KeyRound, LayoutDashboard, Slider
 import { api } from "../convex/_generated/api";
 import { ConfirmProvider, Spinner, ToastProvider } from "./components/ui";
 import { Login } from "./features/auth/Login";
+import { ResetPassword } from "./features/auth/ResetPassword";
+import { ConfirmEmail } from "./features/admin/AdminEmail";
 import { Shell, type NavItem } from "./features/layout/Shell";
 import { ChefToday } from "./features/production/ChefToday";
 import { ChefHistory } from "./features/production/ChefHistory";
@@ -59,6 +61,7 @@ function Routed() {
         <Route path="/admin/comptes" element={<Accounts />} />
         <Route path="/admin/plus" element={<Referentiel />} />
         <Route path="/admin/export" element={<ExportPage />} />
+        <Route path="/confirmer-email" element={<ConfirmEmail />} />
         <Route path="*" element={<Navigate to="/admin" replace />} />
       </Routes>
     </Shell>
@@ -73,7 +76,10 @@ export default function App() {
         <Spinner />
       </AuthLoading>
       <Unauthenticated>
-        <Login />
+        <Routes>
+          <Route path="/nouveau-mot-de-passe" element={<ResetPassword />} />
+          <Route path="*" element={<Login />} />
+        </Routes>
       </Unauthenticated>
       <Authenticated>
         <Routed />

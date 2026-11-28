@@ -35,3 +35,17 @@ npx convex run --prod users:seedAdmin '{"matricule":"admin","fullName":"Administ
 ```
 
 La base de production est séparée de celle de développement : elle démarre vide.
+
+### E-mails (Resend)
+
+L'admin se connecte avec son e-mail (ou son matricule). Les chefs se connectent avec leur matricule. « Mot de passe oublié » envoie un lien par Resend. La clé Resend se configure **dans Convex, pas dans Vercel ni dans un fichier** :
+
+```bash
+npx convex env set RESEND_API_KEY re_...                          # dev
+npx convex env set --prod RESEND_API_KEY re_...                   # production
+npx convex env set --prod SITE_URL https://gestionthon.vercel.app # adresse des liens envoyés
+# optionnel, avec un domaine vérifié chez Resend :
+npx convex env set --prod AUTH_EMAIL_FROM "Gestion Thon <no-reply@votre-domaine>"
+```
+
+Sans domaine vérifié, l'expéditeur est `onboarding@resend.dev` et Resend n'envoie qu'à l'adresse du compte Resend. L'admin ajoute son e-mail dans Réglages → E-mail de connexion, puis clique le lien reçu sur le même appareil.

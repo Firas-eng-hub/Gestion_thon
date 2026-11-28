@@ -37,6 +37,7 @@ PWA mobile-first, **en français**, qui remplace les formulaires papier de l'ate
 - Les opérants sont **désactivés**, jamais supprimés.
 - Le cron purge les journées de plus de **30 jours uniquement si elles ont été exportées** (`exportedAt`).
 - Les clés des objets renvoyés par Convex doivent être en ASCII (pas d'accents) : l'export renvoie donc des en-têtes + lignes.
+- Connexion : chefs par matricule (`signInWithUsernamePassword`), admin par e-mail (`signInWithEmailPassword`, refusé aux chefs dans `users.checkActiveOnSignIn`) ou matricule. Les e-mails passent par Resend ; `RESEND_API_KEY`, `SITE_URL` et `AUTH_EMAIL_FROM` sont des variables du déploiement Convex (`npx convex env set`), jamais dans le code ni sur Vercel.
 - Les comptes sont créés uniquement par l'admin (`users.createAccount`) : ne jamais exporter `signUpWithUsernamePassword` dans `convex/auth.ts`.
 - **Design** : fonds neutres (`page`, `card`, `raised`), trois rôles de texte (`fg`, `fg2`, `fg3`), un seul accent `accent` (bleu encre) réservé à l'action principale et à la sélection. IBM Plex Sans, IBM Plex Mono pour chiffres et codes, poids 400 à 600, icônes lucide 16 à 20 px trait 1.5, pas d'emoji ni de libellés en majuscules. Le tampon (`Stamp`) sert uniquement aux visas et aux journées validées. Les feuilles modales passent par `Sheet` (portail).
 - Pas de `window.confirm` / `alert` : utiliser `useConfirm` et `useToast` (`src/components/ui.tsx`).

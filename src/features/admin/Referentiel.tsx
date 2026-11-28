@@ -4,6 +4,7 @@ import { useMutation, useQuery } from "convex/react";
 import { ChevronRight, Download, Plus } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
 import type { Doc } from "../../../convex/_generated/dataModel";
+import { AdminEmail } from "./AdminEmail";
 import { Badge, Button, Field, Input, List, PageTitle, Sheet, Spinner, useRunner } from "../../components/ui";
 
 function Section({ title, onAdd, addLabel, children }: { title: string; onAdd: () => void; addLabel: string; children: React.ReactNode }) {
@@ -44,6 +45,8 @@ export function Referentiel() {
         </span>
         <ChevronRight size={16} strokeWidth={1.5} className="shrink-0 text-fg3" aria-hidden />
       </Link>
+
+      <AdminEmail />
 
       <Section title="Lignes" addLabel="Ligne" onAdd={() => setLine("new")}>
         {lines.length === 0 ? (

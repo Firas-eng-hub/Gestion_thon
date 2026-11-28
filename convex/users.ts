@@ -7,7 +7,10 @@ import { vRole } from "./schema";
 
 export const PASSWORD_MIN_LENGTH = 8;
 
-const vMethod = v.object({ name: v.literal("usernamePassword"), profile: v.object({}) });
+const vMethod = v.union(
+  v.object({ name: v.literal("usernamePassword"), profile: v.object({}) }),
+  v.object({ name: v.literal("emailPassword"), profile: v.object({}) }),
+);
 
 /** Callback de Convex Auth : l'inscription libre est interdite. */
 export const rejectSelfSignUp = internalMutation({
@@ -22,9 +25,12 @@ export const rejectSelfSignUp = internalMutation({
 export const checkActiveOnSignIn = internalMutation({
   args: { method: vMethod, userId: v.id("users") },
   returns: v.null(),
-  handler: async (ctx, { userId }) => {
+  handler: async (ctx, { method, userId }) => {
     const user = await ctx.db.get(userId);
     if (user === null || !user.active) throw new ConvexError("Ce compte est désactivé.");
+    if (method.name === "emailPassword" && user.role !== "admin") {
+      throw new ConvexError("Les chefs de ligne se connectent avec leur matricule.");
+    }
     return null;
   },
 });
@@ -37,6 +43,16 @@ export const me = query({
     if (user === null) return null;
     const line = user.lineId ? await ctx.db.get(user.lineId) : null;
     return { ...user, line };
+  },
+});
+
+/** L'e-mail de connexion de l'admin connecté (null s'il n'en a pas encore). */
+export const myEmail = query({
+  args: {},
+  returns: v.union(v.string(), v.null()),
+  handler: async (ctx) => {
+    const admin = await requireAdmin(ctx);
+    return ctx.runQuery(components.authEmail.verifiedEmails.getPrimaryEmail, { userId: admin._id });
   },
 });
 

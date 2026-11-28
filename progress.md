@@ -14,6 +14,8 @@ Dernière mise à jour : 2026-11-28
 - [x] 6. Refonte de l'interface (unslop) : fonds neutres, accent bleu encre, IBM Plex, icônes lucide, tampon pour les visas, datage en police jet d'encre, logo couvercle
 - [x] 7. Prêt pour Vercel : `vercel.json` (build = `convex deploy` + build Vite, réécriture SPA), dépôt GitHub Firas-eng-hub/Gestion_thon (28/11/2026)
 
+- [x] 8. Connexion admin par e-mail + « Mot de passe oublié » via Resend (composants authEmail et resend) ; chefs par matricule. Variables Convex posées sur dev et prod (28/11/2026)
+
 ## Vérifié
 - `npm test` : 14 tests des formules (convex/lib/metrics.test.ts)
 - Parcours complet sur téléphone simulé (playwright-cli) : admin → chef → admin → export Excel. Les indicateurs exportés correspondent au calcul à la main.
