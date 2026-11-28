@@ -11,6 +11,8 @@
     "jsx": "react-jsx",
     "skipLibCheck": true,
     "allowSyntheticDefaultImports": true,
+    /* import.meta.glob des tests convex-test */
+    "types": ["vite/client"],
 
     /* These compiler options are required by Convex */
     "target": "ESNext",

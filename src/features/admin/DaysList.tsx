@@ -6,6 +6,7 @@ import { api } from "../../../convex/_generated/api";
 import { Empty, List, PageTitle, Segmented, Spinner } from "../../components/ui";
 import { addDaysLocal, fmtDate, fmtDateTime, todayLocal } from "../../lib/format";
 import { StatusBadge } from "../production/StatusBadge";
+import { AttendanceSummary } from "../production/AttendancePicker";
 
 type F = "all" | "submitted" | "draft" | "validated";
 
@@ -45,7 +46,7 @@ export function DaysList() {
                   <p className="text-[15px] font-medium capitalize text-fg">{fmtDate(d.date)}</p>
                   <p className="truncate text-sm text-fg2">Ligne {d.lineName} · {d.chefName}</p>
                   <p className="font-mono text-xs text-fg3">
-                    {d.presents} P · {d.retards} R · <span className={d.absents ? "text-bad" : ""}>{d.absents} A</span>
+                    <AttendanceSummary counts={d.counts} />
                     {d.chefSignedAt ? ` · signée ${fmtDateTime(d.chefSignedAt)}` : ""}
                     {d.exportedAt ? " · exportée" : ""}
                   </p>

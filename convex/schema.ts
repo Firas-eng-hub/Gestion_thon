@@ -3,7 +3,15 @@ import { v } from "convex/values";
 
 export const vRole = v.union(v.literal("admin"), v.literal("chef"));
 export const vDayStatus = v.union(v.literal("draft"), v.literal("submitted"), v.literal("validated"));
-export const vAttendance = v.union(v.literal("present"), v.literal("absent"), v.literal("retard"));
+/** Les codes de présence : voir convex/lib/attendance.ts (libellés et codes courts). */
+export const vAttendance = v.union(
+  v.literal("present"),
+  v.literal("absent"),
+  v.literal("conge"),
+  v.literal("repos"),
+  v.literal("autorisation"),
+  v.literal("recuperation"),
+);
 export const vTask = v.union(v.literal("R"), v.literal("S"), v.literal("P"));
 export const vSupport = v.union(v.literal("boite"), v.literal("carton"));
 
@@ -44,11 +52,25 @@ export default defineSchema({
   operators: defineTable({
     matricule: v.string(),
     fullName: v.string(),
+    /** Site 1 ou 2. */
+    site: v.optional(v.string()),
+    /** Congé hebdomadaire : 0 = dimanche … 6 = samedi. Pointé « C » par « Reste présent ». */
+    dayOff: v.optional(v.number()),
     lineId: v.optional(v.id("lines")),
     active: v.boolean(),
   })
     .index("by_matricule", ["matricule"])
     .index("by_line", ["lineId"]),
+
+  /** Planning saisi par l'admin dans le calendrier de l'opérant (congé prévu, repos…), repris par l'appel. */
+  plannedAttendance: defineTable({
+    operatorId: v.id("operators"),
+    date: v.string(),
+    status: vAttendance,
+    motif: v.optional(v.string()),
+  })
+    .index("by_operator_date", ["operatorId", "date"])
+    .index("by_date", ["date"]),
 
   /** Une journée de production par ligne et par date (YYYY-MM-DD). */
   productionDays: defineTable({
@@ -75,7 +97,8 @@ export default defineSchema({
     motif: v.optional(v.string()),
   })
     .index("by_day", ["dayId"])
-    .index("by_day_operator", ["dayId", "operatorId"]),
+    .index("by_day_operator", ["dayId", "operatorId"])
+    .index("by_operator", ["operatorId"]),
 
   /** Un article passé sur la ligne dans la journée (FOR-PRD-023). */
   articleRuns: defineTable({

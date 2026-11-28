@@ -156,7 +156,7 @@ export function Badge({ children, tone = "neutral" }: { children: ReactNode; ton
   return <span className={cx("inline-flex h-6 shrink-0 items-center rounded-md px-2 text-xs font-medium", tones[tone])}>{children}</span>;
 }
 
-/** Point de statut (présent, retard, absent…). */
+/** Point de statut (présent, absent, congé…). */
 export function Dot({ tone }: { tone: Tone }) {
   const c = { neutral: "bg-fg3", ok: "bg-ok", warn: "bg-warn", bad: "bg-bad", accent: "bg-accent" }[tone];
   return <span aria-hidden className={cx("inline-block h-2 w-2 shrink-0 rounded-full", c)} />;

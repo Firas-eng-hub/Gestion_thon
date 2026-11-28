@@ -5,6 +5,7 @@ import { api } from "../../../convex/_generated/api";
 import { Check, Download } from "lucide-react";
 import { Button, Card, Field, Input, PageTitle, useRunner } from "../../components/ui";
 import { addDaysLocal, fmtDate, todayLocal } from "../../lib/format";
+import { ReportsCard } from "./ReportsCard";
 
 export function ExportPage() {
   const convex = useConvex();
@@ -67,6 +68,7 @@ export function ExportPage() {
           </p>
         )}
       </Card>
+      <ReportsCard />
     </div>
   );
 }

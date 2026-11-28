@@ -3,9 +3,9 @@ import { mutation, query } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { requireAdmin } from "./lib/auth";
 import { computeMetrics, durationMinutes } from "./lib/metrics";
+import { ATTENDANCE_INFO, WEEKDAYS } from "./lib/attendance";
 
 const STATUS_FR = { draft: "Brouillon", submitted: "Transmise", validated: "Validée" } as const;
-const ATT_FR = { present: "Présent", absent: "Absent", retard: "Retard" } as const;
 const TASK_FR = { R: "Remplissage", S: "Scotcheuse", P: "Palettisation" } as const;
 const round = (n: number, d = 2) => Math.round(n * 10 ** d) / 10 ** d;
 const fmtTs = (ms?: number) => (ms ? new Date(ms + 3600_000).toISOString().slice(0, 16).replace("T", " ") : "");
@@ -61,7 +61,16 @@ export const data = query({
 
       for (const a of att) {
         const op = await get(a.operatorId);
-        appel.push({ ...base, Matricule: op?.matricule ?? "", "Nom prénom": op?.fullName ?? "", Statut: ATT_FR[a.status], Motif: a.motif ?? "" });
+        appel.push({
+          ...base,
+          Matricule: op?.matricule ?? "",
+          "Nom prénom": op?.fullName ?? "",
+          Site: op?.site ?? "",
+          "Jour de congé": op?.dayOff !== undefined ? WEEKDAYS[op.dayOff] : "",
+          Statut: ATTENDANCE_INFO[a.status].code,
+          "Statut (libellé)": ATTENDANCE_INFO[a.status].label,
+          Motif: a.motif ?? "",
+        });
       }
 
       const runName = new Map<Id<"articleRuns">, { article: string; lot: string }>();

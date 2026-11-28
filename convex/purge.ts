@@ -29,6 +29,25 @@ export const run = internalMutation({
       }
       await ctx.db.delete(dayId);
     }
+    // Planning des opérants : purgé avec les journées. Il reste tant qu'une journée de la même date attend l'export.
+    if (old.length < BATCH) {
+      const oldPlans = await ctx.db
+        .query("plannedAttendance")
+        .withIndex("by_date", (q) => q.lt("date", cutoff))
+        .take(200);
+      const waiting = new Map<string, boolean>();
+      for (const p of oldPlans) {
+        if (!waiting.has(p.date)) {
+          const unexported = await ctx.db
+            .query("productionDays")
+            .withIndex("by_date", (q) => q.eq("date", p.date))
+            .filter((q) => q.eq(q.field("exportedAt"), undefined))
+            .first();
+          waiting.set(p.date, unexported !== null);
+        }
+        if (!waiting.get(p.date)) await ctx.db.delete(p._id);
+      }
+    }
     if (old.length === BATCH) await ctx.scheduler.runAfter(0, internal.purge.run, {});
     return old.length;
   },

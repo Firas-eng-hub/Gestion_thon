@@ -5,6 +5,7 @@ import { api } from "../../../convex/_generated/api";
 import { Empty, List, PageTitle, Spinner } from "../../components/ui";
 import { addDaysLocal, fmtDate, todayLocal } from "../../lib/format";
 import { StatusBadge } from "./StatusBadge";
+import { AttendanceSummary } from "./AttendancePicker";
 
 export function ChefHistory() {
   const today = todayLocal();
@@ -23,7 +24,7 @@ export function ChefHistory() {
                 <div className="min-w-0 flex-1">
                   <p className="text-[15px] font-medium capitalize text-fg">{fmtDate(d.date)}</p>
                   <p className="font-mono text-xs text-fg3">
-                    {d.presents} P · {d.retards} R · {d.absents} A
+                    <AttendanceSummary counts={d.counts} />
                   </p>
                 </div>
                 <StatusBadge status={d.status} />

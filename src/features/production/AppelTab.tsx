@@ -3,15 +3,11 @@ import { useMutation } from "convex/react";
 import { Search } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
-import { Button, Dot, Empty, Input, Segmented, cx, useRunner } from "../../components/ui";
+import { Button, Dot, Empty, Input, cx, useRunner } from "../../components/ui";
 import type { DayData } from "./types";
 
-type Status = "present" | "absent" | "retard";
-const OPTIONS: { value: Status; label: string; selected: string }[] = [
-  { value: "present", label: "Présent", selected: "bg-card font-medium text-ok shadow-[inset_0_0_0_1px_rgb(21_128_61/0.35)]" },
-  { value: "retard", label: "Retard", selected: "bg-card font-medium text-warn shadow-[inset_0_0_0_1px_rgb(180_83_9/0.35)]" },
-  { value: "absent", label: "Absent", selected: "bg-card font-medium text-bad shadow-[inset_0_0_0_1px_rgb(198_40_40/0.35)]" },
-];
+import { ATTENDANCE_INFO, WEEKDAYS, countByStatus, defaultStatus, isWorking, weekdayOf, type AttendanceStatus } from "../../../convex/lib/attendance";
+import { AttendancePicker, motifPlaceholder } from "./AttendancePicker";
 
 export function AppelTab({ data }: { data: DayData }) {
   const setAttendance = useMutation(api.days.setAttendance);
@@ -22,8 +18,11 @@ export function AppelTab({ data }: { data: DayData }) {
   const { canEdit } = data;
   const dayId = data.day._id;
 
-  const counts = { present: 0, retard: 0, absent: 0 };
-  for (const a of data.attendance) counts[a.status]++;
+  const counts = countByStatus(data.attendance);
+  const working = data.attendance.filter((a) => isWorking(a.status)).length;
+  const off = counts.conge + counts.repos + counts.recuperation;
+  const planned = new Map(data.planned.map((p) => [p.operatorId, p]));
+  const weekday = weekdayOf(data.day.date);
   const missing = data.operators.length - data.attendance.length;
 
   const ops = data.operators.filter((o) => {
@@ -31,7 +30,7 @@ export function AppelTab({ data }: { data: DayData }) {
     return !f || o.fullName.toLowerCase().includes(f) || o.matricule.includes(f);
   });
 
-  const set = (operatorId: Id<"operators">, status: Status, motif?: string) => run(() => setAttendance({ dayId, operatorId, status, motif }));
+  const set = (operatorId: Id<"operators">, status: AttendanceStatus, motif?: string) => run(() => setAttendance({ dayId, operatorId, status, motif }));
 
   if (data.operators.length === 0) return <Empty>Aucun opérant sur cette ligne. L'administrateur doit les ajouter</Empty>;
 
@@ -45,9 +44,9 @@ export function AppelTab({ data }: { data: DayData }) {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-4 divide-x divide-line rounded-[14px] border border-line bg-card">
-        {stat("Présents", counts.present, "ok")}
-        {stat("Retards", counts.retard, "warn")}
+        {stat("Présents", working, "ok")}
         {stat("Absents", counts.absent, "bad")}
+        {stat("Congés, repos", off, "neutral")}
         {stat("À pointer", missing, "neutral")}
       </div>
 
@@ -57,7 +56,7 @@ export function AppelTab({ data }: { data: DayData }) {
           <Input aria-label="Rechercher" placeholder="Nom ou matricule" value={filter} onChange={(e) => setFilter(e.target.value)} className="pl-9" />
         </div>
         {canEdit && missing > 0 && (
-          <Button variant="secondary" disabled={busy} onClick={() => run(() => markAll({ dayId }), "Les autres sont marqués présents")} className="shrink-0">
+          <Button variant="secondary" disabled={busy} onClick={() => run(() => markAll({ dayId }), "Les autres sont pointés (présents, congés prévus)")} className="shrink-0">
             Reste présent
           </Button>
         )}
@@ -66,17 +65,26 @@ export function AppelTab({ data }: { data: DayData }) {
       <ul className="space-y-2">
         {ops.map((o) => {
           const a = byOp.get(o._id);
+          const plan = planned.get(o._id);
+          const proposed = defaultStatus(data.day.date, o.dayOff, plan?.status);
+          const hint = !a && proposed !== "present"
+            ? plan
+              ? `Prévu par l'administrateur : ${ATTENDANCE_INFO[plan.status].label}${plan.motif ? ` (${plan.motif})` : ""}`
+              : `Jour de congé (${WEEKDAYS[weekday].toLowerCase()})`
+            : null;
           return (
             <li key={o._id} className={cx("rounded-[14px] border bg-card p-3", a ? "border-line" : "border-warn/40")}>
               <div className="mb-2 flex items-baseline justify-between gap-2 px-1">
                 <p className="truncate text-[15px] font-medium text-fg">{o.fullName}</p>
                 <p className="shrink-0 font-mono text-xs text-fg3">{o.matricule}</p>
               </div>
-              <Segmented label={`Présence de ${o.fullName}`} value={a?.status} options={OPTIONS} disabled={!canEdit} onChange={(s) => void set(o._id, s, a?.motif)} />
+              {hint && <p className="mb-2 px-1 text-xs text-fg2">{hint}</p>}
+              <AttendancePicker label={`Présence de ${o.fullName}`} value={a?.status} disabled={!canEdit} onChange={(s) => void set(o._id, s, a?.motif)} />
               {a && a.status !== "present" && (
                 <Input
+                  key={a.status}
                   className="mt-2"
-                  placeholder={a.status === "absent" ? "Motif de l'absence" : "Heure d'arrivée ou motif"}
+                  placeholder={motifPlaceholder(a.status)}
                   defaultValue={a.motif ?? ""}
                   disabled={!canEdit}
                   onBlur={(e) => {

@@ -4,6 +4,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { requireAdmin, requireChef, requireUser } from "./lib/auth";
 import { computeMetrics, isValidTime } from "./lib/metrics";
 import { vAttendance, vChecklist, vSupport, vTask } from "./schema";
+import { countByStatus, defaultStatus, isWorking, type AttendanceStatus } from "./lib/attendance";
 
 type Ctx = QueryCtx | MutationCtx;
 
@@ -37,6 +38,12 @@ async function loadEditableRun(ctx: MutationCtx, runId: Id<"articleRuns">) {
   if (!run) throw new ConvexError("Article introuvable.");
   const { day } = await loadEditableDay(ctx, run.dayId);
   return { run, day };
+}
+
+/** Un opérant qui ne travaille pas (absent, congé…) ne peut pas rester affecté à un poste. */
+export async function dropAssignments(ctx: MutationCtx, dayId: Id<"productionDays">, operatorId: Id<"operators">) {
+  const assigned = await ctx.db.query("runAssignments").withIndex("by_day", (q) => q.eq("dayId", dayId)).collect();
+  for (const a of assigned) if (a.operatorId === operatorId) await ctx.db.delete(a._id);
 }
 
 function checkTime(label: string, t: string) {
@@ -134,6 +141,12 @@ export const get = query({
 
     const canEdit = day.status === "draft" || (user.role === "admin" && day.status !== "validated");
 
+    // Planning de l'admin pour cette date (congé prévu, repos…), proposé dans l'appel.
+    const opIds = new Set(operators.map((o) => o._id));
+    const planned = (await ctx.db.query("plannedAttendance").withIndex("by_date", (q) => q.eq("date", day.date)).take(500))
+      .filter((p) => opIds.has(p.operatorId))
+      .map((p) => ({ operatorId: p.operatorId, status: p.status, motif: p.motif }));
+
     return {
       day,
       line,
@@ -141,6 +154,7 @@ export const get = query({
       adminSignerName: adminSigner?.fullName ?? null,
       operators,
       attendance,
+      planned,
       runs: runsOut,
       dayMetrics: computeMetrics(entries),
       canEdit,
@@ -177,15 +191,14 @@ export const setAttendance = mutation({
     if (existing) await ctx.db.patch(existing._id, doc);
     else await ctx.db.insert("attendance", { dayId, operatorId, ...doc });
 
-    // Un absent ne peut pas rester affecté à un poste.
-    if (status === "absent") {
-      const assigned = await ctx.db.query("runAssignments").withIndex("by_day", (q) => q.eq("dayId", dayId)).collect();
-      for (const a of assigned) if (a.operatorId === operatorId) await ctx.db.delete(a._id);
-    }
+    if (!isWorking(status)) await dropAssignments(ctx, dayId, operatorId);
   },
 });
 
-/** Marque présents tous les opérants pas encore pointés. */
+/**
+ * Pointe tous les opérants pas encore pointés : présent, sauf planning de l'admin
+ * (congé prévu, repos…) ou congé hebdomadaire de l'opérant (« C »).
+ */
 export const markAllPresent = mutation({
   args: { dayId: v.id("productionDays") },
   handler: async (ctx, { dayId }) => {
@@ -196,7 +209,16 @@ export const markAllPresent = mutation({
     const done = new Set(
       (await ctx.db.query("attendance").withIndex("by_day", (q) => q.eq("dayId", dayId)).collect()).map((a) => a.operatorId),
     );
-    for (const o of ops) if (!done.has(o._id)) await ctx.db.insert("attendance", { dayId, operatorId: o._id, status: "present" });
+    const planned = new Map<Id<"operators">, { status: AttendanceStatus; motif?: string }>();
+    for (const p of await ctx.db.query("plannedAttendance").withIndex("by_date", (q) => q.eq("date", day.date)).take(500)) {
+      planned.set(p.operatorId, p);
+    }
+    for (const o of ops) {
+      if (done.has(o._id)) continue;
+      const plan = planned.get(o._id);
+      const status = defaultStatus(day.date, o.dayOff, plan?.status);
+      await ctx.db.insert("attendance", { dayId, operatorId: o._id, status, motif: plan?.status === status ? plan.motif : undefined });
+    }
   },
 });
 
@@ -255,7 +277,7 @@ export const setAssignment = mutation({
       .query("attendance")
       .withIndex("by_day_operator", (q) => q.eq("dayId", run.dayId).eq("operatorId", operatorId))
       .first();
-    if (!att || att.status === "absent") throw new ConvexError("Seuls les opérants présents peuvent être affectés.");
+    if (!att || !isWorking(att.status)) throw new ConvexError("Seuls les opérants présents peuvent être affectés.");
     if (existing) await ctx.db.patch(existing._id, { task });
     else await ctx.db.insert("runAssignments", { dayId: run.dayId, runId, operatorId, task });
   },
@@ -433,9 +455,7 @@ export const list = query({
           ...d,
           lineName: line ? `${line.site} / ${line.name}` : "?",
           chefName: chef?.fullName ?? "?",
-          absents: att.filter((a) => a.status === "absent").length,
-          retards: att.filter((a) => a.status === "retard").length,
-          presents: att.filter((a) => a.status === "present").length,
+          counts: countByStatus(att),
         };
       }),
     );

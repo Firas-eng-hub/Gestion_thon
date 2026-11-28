@@ -6,6 +6,7 @@ import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, Res
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { Dot, PageTitle, Segmented, Select, Spinner } from "../../components/ui";
+import { ATTENDANCE_INFO, ATTENDANCE_STATUSES } from "../../../convex/lib/attendance";
 import { addDaysLocal, fmtDate, fmtInt, fmtNum, todayLocal } from "../../lib/format";
 
 const INK = "#1a2740";
@@ -30,6 +31,15 @@ const CHECKLIST_SHORT: Record<string, string> = {
   controle5Premiers: "Contrôle 5 premiers",
   suiviEffectifs: "Suivi des effectifs",
 };
+
+const ATT_COLORS = {
+  present: OK,
+  absent: BAD,
+  conge: MUTED,
+  repos: "#a8a397",
+  autorisation: WARN_SOFT,
+  recuperation: "#7f7a70",
+} as const;
 
 /** Anneau avec légende : une part par catégorie, total au centre. */
 function Donut({ data, total, unit }: { data: { name: string; value: number; color: string }[]; total: number; unit: string }) {
@@ -289,13 +299,13 @@ export function Dashboard() {
             </Panel>
             <Panel title="Appel">
               <Donut
-                total={data.attendanceTotals.presents + data.attendanceTotals.retards + data.attendanceTotals.absents}
+                total={ATTENDANCE_STATUSES.reduce((n, s) => n + data.attendanceTotals[s], 0)}
                 unit="pointages"
-                data={[
-                  { name: "Présents", value: data.attendanceTotals.presents, color: OK },
-                  { name: "Retards", value: data.attendanceTotals.retards, color: WARN },
-                  { name: "Absents", value: data.attendanceTotals.absents, color: BAD },
-                ]}
+                data={ATTENDANCE_STATUSES.filter((s) => s === "present" || s === "absent" || data.attendanceTotals[s] > 0).map((s) => ({
+                  name: ATTENDANCE_INFO[s].label,
+                  value: data.attendanceTotals[s],
+                  color: ATT_COLORS[s],
+                }))}
               />
             </Panel>
           </div>
@@ -349,12 +359,12 @@ export function Dashboard() {
                   <YAxis tick={tick} axisLine={false} tickLine={false} allowDecimals={false} width={40} />
                   <Tooltip contentStyle={tooltipStyle} labelFormatter={(d) => fmtDate(String(d))} cursor={{ fill: "rgba(17,24,39,0.04)" }} />
                   <Bar dataKey="absents" name="Absents" stackId="a" fill={BAD} />
-                  <Bar dataKey="retards" name="Retards" stackId="a" fill={WARN_SOFT} radius={[3, 3, 0, 0]} />
+                  <Bar dataKey="conges" name="Congés, repos" stackId="a" fill={MUTED} radius={[3, 3, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             )}
             {data.absentees.length === 0 ? (
-              <p className="text-sm text-fg3">Aucune absence ni retard sur la période</p>
+              <p className="text-sm text-fg3">Aucune absence ni autorisation sur la période</p>
             ) : (
               <ul className={`divide-y divide-line text-sm ${data.byDate.length > 1 ? "mt-4 border-t border-line" : ""}`}>
                 {data.absentees.map((a) => (
@@ -363,7 +373,7 @@ export function Dashboard() {
                     <span className="min-w-0 flex-1 truncate text-fg">{a.fullName}</span>
                     <span className="flex shrink-0 items-center gap-3 font-mono text-xs text-fg2">
                       <span className="flex items-center gap-1.5"><Dot tone="bad" />{a.absences}</span>
-                      <span className="flex items-center gap-1.5"><Dot tone="warn" />{a.retards}</span>
+                      <span className="flex items-center gap-1.5" title="Autorisations"><Dot tone="warn" />{a.autorisations}</span>
                     </span>
                   </li>
                 ))}

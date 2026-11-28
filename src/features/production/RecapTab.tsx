@@ -7,6 +7,7 @@ import { Stamp } from "../../components/Stamp";
 import { fmtDateTime } from "../../lib/format";
 import { MetricsCard } from "./MetricsCard";
 import type { DayData } from "./types";
+import { ATTENDANCE_INFO } from "../../../convex/lib/attendance";
 
 export function RecapTab({ data, isAdmin }: { data: DayData; isAdmin: boolean }) {
   const { day } = data;
@@ -21,7 +22,7 @@ export function RecapTab({ data, isAdmin }: { data: DayData; isAdmin: boolean })
 
   const opName = new Map(data.operators.map((o) => [o._id, o]));
   const absents = data.attendance.filter((a) => a.status === "absent");
-  const retards = data.attendance.filter((a) => a.status === "retard");
+  const notPresent = data.attendance.filter((a) => a.status !== "present");
   const missing = data.operators.length - data.attendance.length;
   const incompleteChecklists = data.runs.filter((r) => Object.values(r.checklist).some((v) => !v));
 
@@ -44,20 +45,20 @@ export function RecapTab({ data, isAdmin }: { data: DayData; isAdmin: boolean })
       {data.runs.length > 1 && data.runs.map((r) => <MetricsCard key={r._id} m={r.metrics} title={r.articleName} subtitle={`Lot ${r.lot}`} />)}
 
       <Card>
-        <SectionTitle>Absences et retards</SectionTitle>
-        {absents.length === 0 && retards.length === 0 ? (
-          <p className="text-sm text-fg3">Aucune absence ni retard</p>
+        <SectionTitle>Absences et congés</SectionTitle>
+        {notPresent.length === 0 ? (
+          <p className="text-sm text-fg3">Tout le monde est présent</p>
         ) : (
           <ul className="divide-y divide-line">
-            {[...absents, ...retards].map((a) => {
+            {notPresent.map((a) => {
               const op = opName.get(a.operatorId);
               return (
                 <li key={a._id} className="flex items-center gap-3 py-2.5 text-sm">
-                  <Dot tone={a.status === "absent" ? "bad" : "warn"} />
+                  <Dot tone={ATTENDANCE_INFO[a.status].tone} />
                   <span className="min-w-0 flex-1 truncate text-fg">
                     {op?.fullName ?? "?"} <span className="font-mono text-xs text-fg3">{op?.matricule}</span>
                   </span>
-                  <span className="shrink-0 text-fg2">{a.motif || (a.status === "absent" ? "Absent" : "Retard")}</span>
+                  <span className="shrink-0 text-fg2">{ATTENDANCE_INFO[a.status].label}{a.motif ? ` · ${a.motif}` : ""}</span>
                 </li>
               );
             })}
@@ -104,7 +105,7 @@ export function RecapTab({ data, isAdmin }: { data: DayData; isAdmin: boolean })
             </div>
           )}
           <p className="text-sm text-fg2">
-            En signant, vous confirmez l'appel ({absents.length} absent(s), {retards.length} retard(s)) et les fiches de la journée. Elles ne seront plus modifiables.
+            En signant, vous confirmez l'appel ({absents.length} absent(s)) et les fiches de la journée. Elles ne seront plus modifiables.
           </p>
           <Button
             block

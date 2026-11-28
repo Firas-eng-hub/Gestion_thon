@@ -4,6 +4,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { requireAdmin } from "./lib/auth";
 import { computeMetrics, parseTime } from "./lib/metrics";
 import { vChecklist } from "./schema";
+import { countByStatus } from "./lib/attendance";
 
 const CHECKLIST_KEYS = Object.keys(vChecklist.fields) as (keyof typeof vChecklist.type)[];
 
@@ -67,8 +68,8 @@ export const overview = query({
         date,
         ...computeMetrics(entriesByDate.get(date) ?? []),
         presents: att.filter((a) => a.status === "present").length,
-        retards: att.filter((a) => a.status === "retard").length,
         absents: att.filter((a) => a.status === "absent").length,
+        conges: att.filter((a) => a.status === "conge" || a.status === "repos" || a.status === "recuperation").length,
       };
     });
 
@@ -81,17 +82,17 @@ export const overview = query({
       return { name: l ? `${l.site} / ${l.name}` : "?", ...computeMetrics(es) };
     });
 
-    const absMap = new Map<Id<"operators">, { absences: number; retards: number }>();
+    const absMap = new Map<Id<"operators">, { absences: number; autorisations: number }>();
     for (const a of allAttendance) {
-      if (a.status === "present") continue;
-      const cur = absMap.get(a.operatorId) ?? { absences: 0, retards: 0 };
+      if (a.status !== "absent" && a.status !== "autorisation") continue;
+      const cur = absMap.get(a.operatorId) ?? { absences: 0, autorisations: 0 };
       if (a.status === "absent") cur.absences++;
-      else cur.retards++;
+      else cur.autorisations++;
       absMap.set(a.operatorId, cur);
     }
     const absentees = [...absMap.entries()]
       .map(([id, c]) => ({ matricule: operators.get(id)?.matricule ?? "?", fullName: operators.get(id)?.fullName ?? "?", ...c }))
-      .sort((a, b) => b.absences - a.absences || b.retards - a.retards)
+      .sort((a, b) => b.absences - a.absences || b.autorisations - a.autorisations)
       .slice(0, 15);
 
     // Cartons par heure de début de chariot (trous comblés entre la première et la dernière heure).
@@ -128,11 +129,7 @@ export const overview = query({
         submitted: days.filter((d) => d.status === "submitted").length,
         validated: days.filter((d) => d.status === "validated").length,
       },
-      attendanceTotals: {
-        presents: allAttendance.filter((a) => a.status === "present").length,
-        retards: allAttendance.filter((a) => a.status === "retard").length,
-        absents,
-      },
+      attendanceTotals: countByStatus(allAttendance),
       tasks: {
         R: allAssignments.filter((a) => a.task === "R").length,
         S: allAssignments.filter((a) => a.task === "S").length,

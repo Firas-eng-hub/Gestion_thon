@@ -15,19 +15,24 @@ Dernière mise à jour : 2026-11-28
 - [x] 8. Connexion admin par e-mail + « Mot de passe oublié » via Resend ; chefs par matricule (e-mail refusé aux chefs côté serveur). Variables Convex `RESEND_API_KEY` et `SITE_URL` posées sur dev et prod
 - [x] 9. En ligne : https://gestionthon.vercel.app, relié à Convex production `good-ferret-317`
 - [x] 10. Direction de design « Atelier » (`design.md`) : fond pierre, accent marine, titres IBM Plex Serif, filet kraft ; icônes PWA régénérées. Bouton œil (`PasswordInput`) sur la connexion, le nouveau mot de passe et l'e-mail admin
+- [x] 12. Codes de présence P, A, C (congé), R (repos), AUTO (autorisation), RC (récupération), définis dans `convex/lib/attendance.ts`. Fiche opérant : site (1 ou 2), jour de congé hebdomadaire ; le matricule (nombre) sert de code. « Reste présent » pointe C le jour de congé et reprend le planning de l'admin. Calendrier de présence dans la fiche opérant (admin) : l'admin fixe le code d'un jour (planning, table `plannedAttendance`) et corrige l'appel déjà fait, sauf journée validée. Test `convex/presence.test.ts`. Correction : `convex/tsconfig.json` charge `vite/client` (sinon `import.meta.glob` des tests bloquait `convex deploy`)
+- [x] 13. « Retard » supprimé ; matricule des opérants numérique (champ « Code » retiré). Rapports de présence par e-mail (`convex/reports/`) : chaque lundi la semaine précédente, le 1er du mois le mois précédent, aux admins à e-mail confirmé ; graphiques HTML dans l'e-mail + Excel joint (Synthèse, Calendrier coloré, Par jour), rien de stocké. Bouton « Recevoir » dans Export. `Operators.tsx` découpé dans `admin/operators/`. Règle des 200 lignes ajoutée à CLAUDE.md. Clé Resend copiée dans `.env` (ignoré par git)
 - [x] 11. Tableau de bord admin : nouveaux graphiques (production par jour, cartons par heure, déchets par type, statut des journées, appel, affectations R/S/P, checklist FOR-PRD-023). Test `convex/dashboard.test.ts`
 
 ## Données de test en production
 Ligne « 2 / Emb », articles « Sidi Ach HV » et « La Goulette HV », 4 opérants « Test » (T001 à T004), comptes `admin` et `chef1`. Les mots de passe ne sont pas dans le dépôt (public). **À désactiver ou remplacer avant l'usage réel.**
 
 ## Vérifié
-- `npm test` : 14 tests des formules (convex/lib/metrics.test.ts) ; typage, lint et build OK
+- `npm test` : 20 tests (formules, tableau de bord, codes de présence, calendrier, rapports : périodes, données, HTML, Excel) ; typage, lint et build OK
+- Écran du calendrier, nouvel appel et e-mail réel des rapports : pas encore vérifiés (pas de compte admin de test)
 - Parcours complet sur téléphone simulé (playwright-cli) : admin → chef → admin → export Excel. Les indicateurs exportés correspondent au calcul à la main.
 - Droits : un chef ne peut pas créer d'opérant ni de compte, ne voit pas le tableau de bord et ne modifie pas une journée validée ; l'inscription libre et l'accès anonyme sont refusés.
 - E-mail : envoi du lien de confirmation par Resend vérifié (statut « delivered ») sur le dev.
 - Production : connexion `admin` et `chef1` testée sur le site Vercel.
 
 ## À faire ensuite
+- Production : avant de pousser, vérifier qu'aucun pointage « retard » n'existe (sinon le déploiement du schéma échoue) et que les opérants ont un matricule numérique (les « Test » T001 à T004 ne pourront plus être modifiés).
+- Rapports : l'admin doit confirmer son e-mail (Plus → E-mail de connexion) pour les recevoir ; sans domaine vérifié chez Resend, l'envoi ne marche que vers l'adresse du compte Resend.
 - Admin : ajouter son e-mail (Réglages → E-mail de connexion, adresse du compte Resend) et tester « Mot de passe oublié » de bout en bout.
 - Avant l'usage réel : changer le mot de passe admin, désactiver `chef1` et les opérants « Test », créer les vrais chefs et importer la vraie liste des opérants.
 - Resend : vérifier un domaine (ex. celui de BK Food) pour envoyer à n'importe quelle adresse, puis `npx convex env set --prod AUTH_EMAIL_FROM "Gestion Thon <no-reply@domaine>"`.
@@ -46,5 +51,6 @@ Ligne « 2 / Emb », articles « Sidi Ach HV » et « La Goulette HV », 4 opér
 - Temps de l'article = somme des durées des chariots (les pauses entre chariots ne comptent pas)
 
 ## Points à confirmer
+- Le jour de congé hebdomadaire est pointé « C » (congé), comme demandé, et non « R » (repos) : à confirmer.
 - Le temps de l'article (somme des durées des chariots) correspond-il à ce que vous calculez sur papier ?
 - Les e-mails de Resend sont en anglais (« Validate your email address ») : la bibliothèque ne permet pas encore de les traduire.

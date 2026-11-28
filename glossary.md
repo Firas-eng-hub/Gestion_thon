@@ -12,7 +12,12 @@
 - **Admin** : correspond au responsable emballage et au directeur de production. Gère les comptes et valide les journées.
 - **Chef de ligne / chef d'équipe** : remplit les fiches de sa ligne et fait l'appel.
 - **Opérant** : personne qui travaille sur la ligne, identifiée par son matricule (MAT). N'a pas de compte.
-- **Appel** : le relevé quotidien des présences (présent, absent, retard). Le chef le signe.
+- **Appel** : le relevé quotidien des présences. Le chef le signe. Codes : **P** présent, **A** absent, **C** congé, **R** repos, **AUTO** autorisation (sortie de quelques heures, l'opérant reste affectable), **RC** récupération. Seuls P et AUTO peuvent être affectés à un poste.
+- **Jour de congé** : le jour de repos hebdomadaire de l'opérant (fiche opérant). Ce jour-là, « Reste présent » le pointe C.
+- **Planning** : les codes que l'admin saisit à l'avance dans le calendrier de l'opérant (congé prévu…). L'appel les propose et « Reste présent » les applique.
+- **Site** : site 1 ou 2 de l'opérant.
+- **Matricule de l'opérant** : un nombre, c'est aussi son code.
+- **Rapport de présence** : e-mail envoyé aux admins chaque lundi (semaine précédente) et le 1er du mois (mois précédent), avec graphiques et un Excel joint (Synthèse, Calendrier en couleurs, Par jour). Généré à l'envoi, jamais stocké.
 - **Visa** : la validation d'une fiche. Dans l'app, c'est le bouton « Valider », qui enregistre qui a validé et quand.
 
 ## Dans l'application

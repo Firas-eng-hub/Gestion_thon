@@ -13,12 +13,21 @@ import type * as crons from "../crons.js";
 import type * as dashboard from "../dashboard.js";
 import type * as days from "../days.js";
 import type * as exports from "../exports.js";
+import type * as lib_attendance from "../lib/attendance.js";
 import type * as lib_auth from "../lib/auth.js";
 import type * as lib_dates from "../lib/dates.js";
 import type * as lib_metrics from "../lib/metrics.js";
+import type * as lib_reportStats from "../lib/reportStats.js";
 import type * as operators from "../operators.js";
+import type * as presence from "../presence.js";
 import type * as purge from "../purge.js";
 import type * as referentiel from "../referentiel.js";
+import type * as reports_charts from "../reports/charts.js";
+import type * as reports_data from "../reports/data.js";
+import type * as reports_excel from "../reports/excel.js";
+import type * as reports_html from "../reports/html.js";
+import type * as reports_mailer from "../reports/mailer.js";
+import type * as reports_send from "../reports/send.js";
 import type * as users from "../users.js";
 
 import type {
@@ -33,12 +42,21 @@ declare const fullApi: ApiFromModules<{
   dashboard: typeof dashboard;
   days: typeof days;
   exports: typeof exports;
+  "lib/attendance": typeof lib_attendance;
   "lib/auth": typeof lib_auth;
   "lib/dates": typeof lib_dates;
   "lib/metrics": typeof lib_metrics;
+  "lib/reportStats": typeof lib_reportStats;
   operators: typeof operators;
+  presence: typeof presence;
   purge: typeof purge;
   referentiel: typeof referentiel;
+  "reports/charts": typeof reports_charts;
+  "reports/data": typeof reports_data;
+  "reports/excel": typeof reports_excel;
+  "reports/html": typeof reports_html;
+  "reports/mailer": typeof reports_mailer;
+  "reports/send": typeof reports_send;
   users: typeof users;
 }>;
 

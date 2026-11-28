@@ -35,3 +35,7 @@ skills-lock.json
 
 # Vercel
 .vercel
+
+# Secrets locaux (clé Resend…) : jamais versionnés
+.env
+.env.*

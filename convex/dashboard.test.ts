@@ -41,7 +41,7 @@ describe("dashboard.overview", () => {
 
     const res = await t.query(api.dashboard.overview, { from: "2026-11-20", to: "2026-11-28" });
     expect(res.statuses).toEqual({ draft: 1, submitted: 0, validated: 1 });
-    expect(res.attendanceTotals).toEqual({ presents: 1, retards: 0, absents: 1 });
+    expect(res.attendanceTotals).toMatchObject({ present: 1, absent: 1, conge: 0, autorisation: 0 });
     expect(res.tasks).toEqual({ R: 1, S: 0, P: 1 });
     expect(res.byHour).toEqual([
       { hour: 7, cartons: 10 },

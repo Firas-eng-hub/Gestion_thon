@@ -21,6 +21,9 @@ export const list = query({
   },
 });
 
+/** Le matricule (le « code » de l'opérant) est un nombre. */
+const isMatricule = (m: string) => /^\d{1,10}$/.test(m);
+
 async function assertUniqueMatricule(ctx: MutationCtx, matricule: string, selfId?: Id<"operators">) {
   const dup = await ctx.db.query("operators").withIndex("by_matricule", (q) => q.eq("matricule", matricule)).first();
   if (dup && dup._id !== selfId) throw new ConvexError(`Le matricule ${matricule} existe déjà (${dup.fullName}).`);
@@ -31,6 +34,8 @@ export const save = mutation({
     operatorId: v.optional(v.id("operators")),
     matricule: v.string(),
     fullName: v.string(),
+    site: v.optional(v.string()),
+    dayOff: v.optional(v.number()),
     lineId: v.optional(v.id("lines")),
     active: v.boolean(),
   },
@@ -39,8 +44,20 @@ export const save = mutation({
     const matricule = rest.matricule.trim();
     const fullName = rest.fullName.trim();
     if (!matricule || !fullName) throw new ConvexError("Matricule et nom sont obligatoires.");
+    if (!isMatricule(matricule)) throw new ConvexError("Le matricule est un nombre.");
+    if (rest.site !== undefined && rest.site !== "1" && rest.site !== "2") throw new ConvexError("Site : 1 ou 2.");
+    if (rest.dayOff !== undefined && !(Number.isInteger(rest.dayOff) && rest.dayOff >= 0 && rest.dayOff <= 6)) {
+      throw new ConvexError("Jour de congé invalide.");
+    }
     await assertUniqueMatricule(ctx, matricule, operatorId);
-    const doc = { matricule, fullName, lineId: rest.lineId, active: rest.active };
+    const doc = {
+      matricule,
+      fullName,
+      site: rest.site,
+      dayOff: rest.dayOff,
+      lineId: rest.lineId,
+      active: rest.active,
+    };
     if (operatorId) await ctx.db.patch(operatorId, doc);
     else return ctx.db.insert("operators", doc);
   },
@@ -56,10 +73,14 @@ export const importMany = mutation({
     await requireAdmin(ctx);
     let created = 0;
     let updated = 0;
+    let ignored = 0;
     for (const r of rows) {
       const matricule = r.matricule.trim();
       const fullName = r.fullName.trim();
-      if (!matricule || !fullName) continue;
+      if (!isMatricule(matricule) || !fullName) {
+        ignored++;
+        continue;
+      }
       const existing = await ctx.db.query("operators").withIndex("by_matricule", (q) => q.eq("matricule", matricule)).first();
       if (existing) {
         await ctx.db.patch(existing._id, { fullName, lineId: lineId ?? existing.lineId, active: true });
@@ -69,6 +90,6 @@ export const importMany = mutation({
         created++;
       }
     }
-    return { created, updated };
+    return { created, updated, ignored };
   },
 });

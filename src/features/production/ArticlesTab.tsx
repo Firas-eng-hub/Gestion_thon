@@ -6,6 +6,7 @@ import { Check, Plus, Trash2 } from "lucide-react";
 import { Badge, Button, Card, Empty, Field, Input, Segmented, Select, Sheet, cx, useConfirm, useRunner } from "../../components/ui";
 import { nowTime } from "../../lib/format";
 import { CHECKLIST_ITEMS, EMPTY_CHECKLIST, TASKS, type Checklist, type DayData, type RunData } from "./types";
+import { isWorking } from "../../../convex/lib/attendance";
 
 export function ArticlesTab({ data }: { data: DayData }) {
   const [editing, setEditing] = useState<RunData | "new" | null>(null);
@@ -139,7 +140,7 @@ function RunSheet({ dayId, run: existing, onClose }: { dayId: Id<"productionDays
 function AssignSheet({ data, run: r, onClose }: { data: DayData; run: RunData; onClose: () => void }) {
   const setAssignment = useMutation(api.days.setAssignment);
   const { run } = useRunner();
-  const presentIds = new Set(data.attendance.filter((a) => a.status !== "absent").map((a) => a.operatorId));
+  const presentIds = new Set(data.attendance.filter((a) => isWorking(a.status)).map((a) => a.operatorId));
   const ops = data.operators.filter((o) => presentIds.has(o._id));
   const current = new Map(r.assignments.map((a) => [a.operatorId, a.task]));
   type T = "R" | "S" | "P" | "none";
