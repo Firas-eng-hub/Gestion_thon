@@ -62,6 +62,10 @@ Ligne « 2 / Emb », articles « Sidi Ach HV » et « La Goulette HV », 4 opér
 ## Correction : bouton « + » invisible (28/11/2026)
 - Cause : `animate-rise` (sur le `<main>` de l'app) gardait un `transform` après l'animation (`both`) ; un parent avec transform devient le repère des éléments `fixed`, donc le bouton « + » se plaçait en bas de la page (hors écran) au lieu de l'écran. Correction : `backwards` dans `index.css`, et bouton rendu dans `<body>` (`components/Fab.tsx`).
 
+## Mise en carton dans chaque article, reprise de la journée (28/11/2026)
+- Onglet « Carton » supprimé : la mise en carton (FOR-PRD-012) est dans la carte de chaque article (synthèse, chariots, « Ajouter un chariot »). Production = Articles, Datage, Visa.
+- Journée transmise : le chef peut la reprendre (`days.recall`, retour en brouillon) tant que l'administrateur ne l'a pas validée, pour ajouter des articles ou des chariots, puis la signer à nouveau. Test dans `runs.test.ts`.
+
 ## À faire ensuite
 - Production : avant de pousser, vérifier qu'aucun pointage « retard » n'existe (sinon le déploiement du schéma échoue) et que les opérants ont un matricule numérique (les « Test » T001 à T004 ne pourront plus être modifiés).
 - Rapports : l'admin doit confirmer son e-mail (Plus → E-mail de connexion) pour les recevoir ; sans domaine vérifié chez Resend, l'envoi ne marche que vers l'adresse du compte Resend.

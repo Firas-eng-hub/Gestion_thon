@@ -11,7 +11,6 @@ import { fmtDate } from "../../lib/format";
 import { StatusBadge } from "./StatusBadge";
 import { AppelTab } from "./AppelTab";
 import { ArticlesTab } from "./ArticlesTab";
-import { CartonTab } from "./CartonTab";
 import { DatageTab } from "./DatageTab";
 import { RecapTab } from "./RecapTab";
 
@@ -81,7 +80,6 @@ export function DayPage({ dayId: dayIdProp, isAdmin }: { dayId?: Id<"productionD
             onChange={setProdTab}
             tabs={[
               { id: "articles", label: "Articles", count: runs ? String(runs) : null, state: runs ? null : "todo" },
-              { id: "carton", label: "Carton", count: total("entries") ? String(total("entries")) : null, state: progress("entries") === "todo" ? "todo" : null },
               { id: "datage", label: "Datage", count: total("controls") ? String(total("controls")) : null, state: progress("controls") === "todo" ? "todo" : null },
               { id: "recap", label: "Visa", state: signed ? "done" : null },
             ]}
@@ -99,13 +97,7 @@ export function DayPage({ dayId: dayIdProp, isAdmin }: { dayId?: Id<"productionD
       {section === "prod" && prodTab === "articles" && (
         <>
           <ArticlesTab data={data} />
-          {runs > 0 && <NextStep label="Mise en carton" onClick={() => setProdTab("carton")} />}
-        </>
-      )}
-      {section === "prod" && prodTab === "carton" && (
-        <>
-          <CartonTab data={data} />
-          <NextStep label="Datage" hint={runsWithout("entries") ? `${runsWithout("entries")} article(s) sans chariot` : undefined} onClick={() => setProdTab("datage")} />
+          {runs > 0 && <NextStep label="Datage" hint={runsWithout("entries") ? `${runsWithout("entries")} article(s) sans chariot` : undefined} onClick={() => setProdTab("datage")} />}
         </>
       )}
       {section === "prod" && prodTab === "datage" && (

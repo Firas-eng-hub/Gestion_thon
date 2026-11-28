@@ -297,6 +297,19 @@ export const submit = mutation({
   },
 });
 
+/** Chef : reprend sa journée transmise (pas encore validée) pour la corriger ; il devra la signer à nouveau. */
+export const recall = mutation({
+  args: { dayId: v.id("productionDays") },
+  handler: async (ctx, { dayId }) => {
+    const user = await requireChef(ctx);
+    const day = await ctx.db.get(dayId);
+    if (!day) throw new ConvexError("Journée introuvable.");
+    if (user.role === "chef" && day.lineId !== user.lineId) throw new ConvexError("Cette journée n'est pas sur votre ligne.");
+    if (day.status !== "submitted") throw new ConvexError("Seule une journée transmise, pas encore validée, peut être reprise.");
+    await ctx.db.patch(dayId, { status: "draft", chefSignedAt: undefined });
+  },
+});
+
 /** Admin : visa final. La journée est ensuite verrouillée. */
 export const validate = mutation({
   args: { dayId: v.id("productionDays") },

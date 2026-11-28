@@ -55,5 +55,13 @@ describe("articles et affectations", () => {
     await t.mutation(api.runs.endRun, { runId: run1, endTime: "10:00" });
     await t.mutation(api.runs.setAssignment, { runId: runB, operatorId: ids.op, task: "S" });
     expect((await t.query(api.days.get, { dayId: ids.dayB })).runs[0].assignments).toHaveLength(1);
+
+    // Journée transmise : le chef la reprend (brouillon) pour ajouter un article, puis la signe à nouveau.
+    await t.run((ctx) => ctx.db.patch(ids.dayA, { status: "submitted", chefSignedAt: 1 }));
+    await t.mutation(api.days.recall, { dayId: ids.dayA });
+    const reopened = (await t.query(api.days.get, { dayId: ids.dayA })).day;
+    expect(reopened.status).toBe("draft");
+    expect(reopened.chefSignedAt).toBeUndefined();
+    await expect(t.mutation(api.days.recall, { dayId: ids.dayA })).rejects.toThrow(/transmise/);
   });
 });

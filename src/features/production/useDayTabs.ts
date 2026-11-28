@@ -2,12 +2,12 @@ import { useSearchParams } from "react-router";
 
 /** home : écran d'accueil de la journée (choix Appel / Production). */
 export type Section = "home" | "appel" | "prod";
-/** Production : articles (FOR-023/024), mise en carton (FOR-012), datage (FOR-013) et visa. */
-export type ProdTab = "articles" | "carton" | "datage" | "recap";
-export const PROD_ORDER: ProdTab[] = ["articles", "carton", "datage", "recap"];
+/** Production : articles (FOR-023/024, avec la mise en carton FOR-012 de chacun), datage (FOR-013) et visa. */
+export type ProdTab = "articles" | "datage" | "recap";
+export const PROD_ORDER: ProdTab[] = ["articles", "datage", "recap"];
 
 /**
- * Écran courant gardé dans l'URL (?s=prod&t=carton) : un rechargement ou un lien partagé
+ * Écran courant gardé dans l'URL (?s=prod&t=datage) : un rechargement ou un lien partagé
  * rouvrent la même fiche. Quitter l'accueil ajoute une entrée d'historique, si bien que
  * le bouton retour du téléphone ramène au choix Appel / Production.
  */

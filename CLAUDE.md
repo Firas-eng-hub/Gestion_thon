@@ -33,8 +33,8 @@ PWA mobile-first **en français** qui remplace les fiches papier de l'atelier em
 | Schéma, validateurs | `schema.ts` | — |
 | Rôles, droits | `lib/auth.ts` (`requireAdmin`, `requireChef`, `requireUser`) | `App.tsx` (routes, gardes) |
 | Connexion, comptes | `auth.ts`, `users.ts` | `features/auth/*`, `admin/Accounts.tsx`, `admin/AdminEmail.tsx` |
-| Journée (appel, articles, chariots, datage, visas) | `days.ts` (`get`, `setAttendance`, `markAllPresent`, `saveEntry`, `saveControl`, `submit`, `validate`, `sendBack`, `list`) ; articles et affectations : `runs.ts` (`saveRun`, `endRun`, `removeRun`, `setAssignment`) ; droits de la journée `lib/dayAccess.ts` ; règle « un opérant sur un seul article en cours » `lib/assignments.ts`, `lib/busy.ts` | `features/production/DayPage.tsx` + onglets ci-dessous |
-| Onglets de la journée | — | `DayHome.tsx` (accueil : tuiles Appel / Production, retour), `DayTabs.tsx`, `useDayTabs.ts` (URL `?s=appel` ou `?s=prod&t=…`, sans `s` = accueil) ; Appel : `AppelTab` ; Production : `ArticlesTab` (FOR-023/024, fiches dans `production/articles/` : `RunSheet`, `AssignSheet`, `TaskAssigner`), `CartonTab` (FOR-012, fiche chariot `production/carton/EntrySheet`), `DatageTab` (FOR-013), `RecapTab` (visa) |
+| Journée (appel, articles, chariots, datage, visas) | `days.ts` (`get`, `setAttendance`, `markAllPresent`, `saveEntry`, `saveControl`, `submit`, `recall` (le chef reprend sa journée transmise), `validate`, `sendBack`, `list`) ; articles et affectations : `runs.ts` (`saveRun`, `endRun`, `removeRun`, `setAssignment`) ; droits de la journée `lib/dayAccess.ts` ; règle « un opérant sur un seul article en cours » `lib/assignments.ts`, `lib/busy.ts` | `features/production/DayPage.tsx` + onglets ci-dessous |
+| Onglets de la journée | — | `DayHome.tsx` (accueil : tuiles Appel / Production, retour), `DayTabs.tsx`, `useDayTabs.ts` (URL `?s=appel` ou `?s=prod&t=…`, sans `s` = accueil) ; Appel : `AppelTab` ; Production : `ArticlesTab` (FOR-023/024 + mise en carton FOR-012 dans chaque article ; `production/articles/` : `RunSheet`, `AssignSheet`, `TaskAssigner`, `RunCartons` ; fiche chariot `production/carton/EntrySheet`), `DatageTab` (FOR-013), `RecapTab` (visa) |
 | Codes de présence P A C R AUTO RC | `lib/attendance.ts` (seule source : libellés, `isWorking`, `defaultStatus`, `WEEKDAYS`) | `production/AttendancePicker.tsx` |
 | Opérants | `operators.ts` (`list`, `save`, `importMany`) | `admin/Operators.tsx`, `admin/operators/` (`OperatorSheet`, `OperatorForm`, `ImportSheet`) |
 | Calendrier / planning de l'opérant | `presence.ts` (`calendar`, `setDay`, table `plannedAttendance`) | `admin/operators/PresenceCalendar.tsx` |
@@ -56,7 +56,7 @@ PWA mobile-first **en français** qui remplace les fiches papier de l'atelier em
 - **Interface 100 % en français**, pensée pour le téléphone (voir Contraintes) ; fichiers < 200 lignes (voir Architecture).
 - **Formules** uniquement dans `lib/metrics.ts`, **codes de présence** uniquement dans `lib/attendance.ts` : importer, ne jamais recopier. Cadence = cartons/min.
 - **Chaque fonction Convex publique** appelle `requireAdmin` / `requireChef` / `requireUser` (pas de RLS). Une action passe par une `internalQuery` qui vérifie le rôle.
-- Le chef n'écrit que dans **sa ligne**, au statut `draft`. `validated` = verrouillé pour tous.
+- Le chef n'écrit que dans **sa ligne**, au statut `draft` (il peut reprendre une journée transmise non validée : `recall`). `validated` = verrouillé pour tous.
 - Opérants **désactivés, jamais supprimés**. Seuls P et AUTO sont affectables à un poste.
 - Clés des objets renvoyés par Convex en **ASCII** (l'export renvoie en-têtes + lignes).
 - Connexion : chefs par matricule, admin par e-mail ou matricule. Comptes créés par l'admin seulement (`users.createAccount`) : ne jamais exporter `signUpWithUsernamePassword`.

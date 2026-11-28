@@ -8,12 +8,14 @@ import { CHECKLIST_ITEMS, TASKS, type DayData, type RunData } from "./types";
 import { Fab } from "../../components/Fab";
 import { AssignSheet } from "./articles/AssignSheet";
 import { RunSheet } from "./articles/RunSheet";
+import { RunCartons } from "./articles/RunCartons";
 
 export function ArticlesTab({ data }: { data: DayData }) {
   const [editing, setEditing] = useState<RunData | "new" | null>(null);
   const [assigning, setAssigning] = useState<RunData | null>(null);
   const removeRun = useMutation(api.runs.removeRun);
   const endRun = useMutation(api.runs.endRun);
+  const recall = useMutation(api.days.recall);
   const confirm = useConfirm();
   const { run } = useRunner();
   const opName = new Map(data.operators.map((o) => [o._id, o.fullName]));
@@ -27,11 +29,24 @@ export function ArticlesTab({ data }: { data: DayData }) {
         </Button>
       )}
       {!data.canEdit && (
-        <p className="rounded-[10px] bg-raised px-3 py-2.5 text-sm text-fg2">
-          {data.day.status === "validated"
-            ? "Journée validée : plus aucun article ne peut être ajouté."
-            : "Journée transmise à l'administrateur : seul lui peut encore ajouter ou modifier des articles."}
-        </p>
+        <div className="space-y-3 rounded-[10px] bg-raised px-3 py-3 text-sm text-fg2">
+          <p>
+            {data.day.status === "validated"
+              ? "Journée validée : plus aucun article ne peut être ajouté."
+              : "Journée transmise à l'administrateur : reprenez-la pour ajouter ou modifier des articles, puis signez-la à nouveau."}
+          </p>
+          {data.day.status === "submitted" && (
+            <Button
+              block
+              onClick={async () => {
+                if (await confirm("Reprendre la journée ? Elle repasse en brouillon : vous pourrez la modifier, puis il faudra la signer à nouveau.", { okLabel: "Reprendre" }))
+                  void run(() => recall({ dayId: data.day._id }), "Journée reprise : vous pouvez la modifier");
+              }}
+            >
+              Reprendre la journée pour la modifier
+            </Button>
+          )}
+        </div>
       )}
       {data.runs.length === 0 && <Empty>Aucun article pour cette journée. À chaque changement d'article, remplissez la checklist puis affectez les opérants</Empty>}
 
@@ -60,6 +75,7 @@ export function ArticlesTab({ data }: { data: DayData }) {
                 </div>
               ))}
             </dl>
+            <RunCartons data={data} run={r} />
             {data.canEdit && (
               <div className="flex flex-wrap gap-2 border-t border-line p-3">
                 {!r.endTime && (
