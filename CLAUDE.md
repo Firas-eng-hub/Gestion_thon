@@ -12,7 +12,7 @@ PWA mobile-first, **en français**, qui remplace les formulaires papier de l'ate
 
 ## Stack
 - Vite 8 + React 19 + TypeScript, `vite-plugin-pwa` (autoUpdate), Tailwind v4
-- **Convex** pour le backend : base de données, fonctions, cron et authentification avec `@convex-dev/auth` (Password, identifiant = matricule)
+- **Convex** pour le backend : base de données, fonctions, cron et authentification avec `@convex-dev/auth` (Password : matricule pour tous, e-mail en plus pour l'admin)
 - `react-router`, `recharts` pour les graphiques, `zod` pour la validation, Vitest et `convex-test` pour les tests
 
 ## Scripts
@@ -26,8 +26,8 @@ PWA mobile-first, **en français**, qui remplace les formulaires papier de l'ate
 
 ## Organisation des dossiers
 - `convex/` : `schema.ts`, les fonctions par domaine, `crons.ts`, `lib/auth.ts` (helpers de rôle), `lib/metrics.ts` (formules)
-- `src/features/{auth,appel,production,admin,dashboard,export}` : les écrans
-- `src/routes.tsx` : routes et gardes par rôle
+- `src/features/{auth,production,admin,dashboard,export}` : les écrans (l'appel est un onglet de `production/`) ; `src/features/layout/` : le cadre commun (`Shell`)
+- `src/App.tsx` : routes et gardes par rôle
 
 ## Règles du projet
 - **Toute l'interface est en français**, pensée d'abord pour le mobile : grandes zones tactiles, une colonne.
