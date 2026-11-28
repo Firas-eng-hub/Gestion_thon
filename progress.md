@@ -16,6 +16,8 @@ Dernière mise à jour : 2026-11-28
 
 - [x] 8. Connexion admin par e-mail + « Mot de passe oublié » via Resend (composants authEmail et resend) ; chefs par matricule. Variables Convex posées sur dev et prod (28/11/2026)
 
+- [x] 9. En ligne sur https://gestionthon.vercel.app (Convex production good-ferret-317). Données de test en production : ligne « 2 / Emb », 2 articles, 4 opérants « Test », comptes `admin` et `chef1` (mots de passe hors dépôt). À désactiver ou remplacer avant l'usage réel (28/11/2026)
+
 ## Vérifié
 - `npm test` : 14 tests des formules (convex/lib/metrics.test.ts)
 - Parcours complet sur téléphone simulé (playwright-cli) : admin → chef → admin → export Excel. Les indicateurs exportés correspondent au calcul à la main.
