@@ -44,7 +44,7 @@ export function AppelTab({ data }: { data: DayData }) {
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-4 divide-x divide-line rounded-2xl border border-line bg-card">
+      <div className="grid grid-cols-4 divide-x divide-line rounded-[14px] border border-line bg-card">
         {stat("Présents", counts.present, "ok")}
         {stat("Retards", counts.retard, "warn")}
         {stat("Absents", counts.absent, "bad")}
@@ -67,7 +67,7 @@ export function AppelTab({ data }: { data: DayData }) {
         {ops.map((o) => {
           const a = byOp.get(o._id);
           return (
-            <li key={o._id} className={cx("rounded-2xl border bg-card p-3", a ? "border-line" : "border-warn/40")}>
+            <li key={o._id} className={cx("rounded-[14px] border bg-card p-3", a ? "border-line" : "border-warn/40")}>
               <div className="mb-2 flex items-baseline justify-between gap-2 px-1">
                 <p className="truncate text-[15px] font-medium text-fg">{o.fullName}</p>
                 <p className="shrink-0 font-mono text-xs text-fg3">{o.matricule}</p>

@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router";
 import { useCompletePasswordRecovery } from "@convex-dev/auth/methods/email-password/react";
 import { api } from "../../../convex/_generated/api";
-import { Button, Field, Input, Spinner } from "../../components/ui";
+import { Button, Field, PasswordInput, Spinner } from "../../components/ui";
 import { AuthCard, AuthError } from "./AuthCard";
 import { authMessage } from "./messages";
 
@@ -18,7 +18,7 @@ export function ResetPassword() {
   if (state.status === "error") {
     return (
       <AuthCard footer={back}>
-        <h1 className="text-xl font-medium text-fg">Lien inutilisable</h1>
+        <h1 className="font-serif text-xl font-medium text-fg">Lien inutilisable</h1>
         <AuthError>{authMessage(state.userError)}</AuthError>
       </AuthCard>
     );
@@ -35,9 +35,9 @@ export function ResetPassword() {
   return (
     <AuthCard footer={back}>
       <form onSubmit={onSubmit} className="space-y-4">
-        <h1 className="text-xl font-medium text-fg">Nouveau mot de passe</h1>
+        <h1 className="font-serif text-xl font-medium text-fg">Nouveau mot de passe</h1>
         <Field label="Nouveau mot de passe" hint="8 caractères minimum">
-          <Input type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} disabled={state.pending} />
+          <PasswordInput autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} disabled={state.pending} />
         </Field>
         {error && <AuthError>{error}</AuthError>}
         <Button type="submit" block disabled={state.pending}>

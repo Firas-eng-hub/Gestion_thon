@@ -9,11 +9,12 @@ export function AuthCard({ children, footer }: { children: ReactNode; footer?: R
         <div className="mb-8 flex items-center gap-3">
           <LogoMark size={40} />
           <div>
-            <p className="text-lg font-medium leading-6 text-fg">Gestion Thon</p>
+            <p className="font-serif text-lg font-medium leading-6 text-fg">Gestion Thon</p>
+            <span aria-hidden className="my-1 block h-px w-8 bg-kraft" />
             <p className="text-sm text-fg3">Atelier emballage · BK Food</p>
           </div>
         </div>
-        <div className="space-y-4 rounded-2xl border border-line bg-card p-6">{children}</div>
+        <div className="space-y-4 rounded-[14px] border border-line bg-card p-6">{children}</div>
         {footer && <div className="mt-4 text-center text-sm text-fg3">{footer}</div>}
       </div>
     </div>

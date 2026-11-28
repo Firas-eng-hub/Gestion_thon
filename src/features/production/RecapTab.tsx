@@ -79,7 +79,7 @@ export function RecapTab({ data, isAdmin }: { data: DayData; isAdmin: boolean })
         </label>
       </Card>
 
-      <section className="overflow-hidden rounded-2xl border border-line bg-card">
+      <section className="overflow-hidden rounded-[14px] border border-line bg-card">
         <h2 className="px-4 pt-4 text-base font-medium text-fg">Visas</h2>
         <div className="mt-2 grid grid-cols-2 divide-x divide-line border-t border-line">
           {signatureSlot("Chef de ligne", !!day.chefSignedAt, data.chefName, day.chefSignedAt)}

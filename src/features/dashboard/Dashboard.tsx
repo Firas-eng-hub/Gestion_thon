@@ -8,18 +8,18 @@ import type { Id } from "../../../convex/_generated/dataModel";
 import { Dot, PageTitle, Segmented, Select, Spinner } from "../../components/ui";
 import { addDaysLocal, fmtDate, fmtInt, fmtNum, todayLocal } from "../../lib/format";
 
-const INK = "#2747b8";
-const FG2 = "#4b5565";
-const GRID = "rgba(17,24,39,0.08)";
-const BAD = "#c62828";
-const WARN_SOFT = "rgba(180,83,9,0.45)";
-const tick = { fill: "#6b7487", fontSize: 11, fontFamily: "IBM Plex Mono, monospace" };
+const INK = "#1a2740";
+const FG2 = "#4a4f5c";
+const GRID = "rgba(26,31,43,0.08)";
+const BAD = "#b3362f";
+const WARN_SOFT = "rgba(166,95,23,0.45)";
+const tick = { fill: "#656873", fontSize: 11, fontFamily: "IBM Plex Mono, monospace" };
 const tooltipStyle = { borderRadius: 10, border: "1px solid rgba(17,24,39,0.14)", boxShadow: "0 8px 24px rgba(0,0,0,0.06)", fontSize: 13 };
 const pct = (n: number) => `${fmtNum(n, 2)} %`;
 
 function Stat({ label, value, sub }: { label: string; value: string; sub: string }) {
   return (
-    <div className="rounded-2xl border border-line bg-card p-4">
+    <div className="rounded-[14px] border border-line bg-card p-4">
       <p className="text-xs text-fg3">{label}</p>
       <p className="mt-1 text-[28px] font-medium leading-8 text-fg">{value}</p>
       <p className="mt-1 font-mono text-xs leading-4 text-fg3">{sub}</p>
@@ -29,7 +29,7 @@ function Stat({ label, value, sub }: { label: string; value: string; sub: string
 
 function Panel({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) {
   return (
-    <section className="rounded-2xl border border-line bg-card p-4">
+    <section className="rounded-[14px] border border-line bg-card p-4">
       <div className="mb-4 flex items-baseline justify-between gap-3">
         <h2 className="text-base font-medium text-fg">{title}</h2>
         {aside}
@@ -44,7 +44,7 @@ function Notice({ to, icon, children, tone = "neutral" }: { to: string; icon: Re
     <Link
       to={to}
       role={tone === "bad" ? "alert" : undefined}
-      className={`flex items-center gap-3 rounded-2xl border p-4 text-sm transition-colors duration-150 ${tone === "bad" ? "border-bad/20 bg-bad/5 text-fg hover:bg-bad/10" : "border-line bg-card text-fg hover:bg-raised/60"}`}
+      className={`flex items-center gap-3 rounded-[14px] border p-4 text-sm transition-colors duration-150 ${tone === "bad" ? "border-bad/20 bg-bad/5 text-fg hover:bg-bad/10" : "border-line bg-card text-fg hover:bg-raised/60"}`}
     >
       <span className={tone === "bad" ? "text-bad" : "text-accent"}>{icon}</span>
       <span className="flex-1">{children}</span>

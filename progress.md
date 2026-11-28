@@ -14,6 +14,7 @@ Dernière mise à jour : 2026-11-28
 - [x] 7. Déploiement : dépôt GitHub Firas-eng-hub/Gestion_thon, `vercel.json` (build = `convex deploy` + build Vite, réécriture SPA, cache du service worker)
 - [x] 8. Connexion admin par e-mail + « Mot de passe oublié » via Resend ; chefs par matricule (e-mail refusé aux chefs côté serveur). Variables Convex `RESEND_API_KEY` et `SITE_URL` posées sur dev et prod
 - [x] 9. En ligne : https://gestionthon.vercel.app, relié à Convex production `good-ferret-317`
+- [x] 10. Direction de design « Atelier » (`design.md`) : fond pierre, accent marine, titres IBM Plex Serif, filet kraft ; icônes PWA régénérées. Bouton œil (`PasswordInput`) sur la connexion, le nouveau mot de passe et l'e-mail admin
 
 ## Données de test en production
 Ligne « 2 / Emb », articles « Sidi Ach HV » et « La Goulette HV », 4 opérants « Test » (T001 à T004), comptes `admin` et `chef1`. Les mots de passe ne sont pas dans le dépôt (public). **À désactiver ou remplacer avant l'usage réel.**

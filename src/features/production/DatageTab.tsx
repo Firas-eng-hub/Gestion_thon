@@ -74,7 +74,7 @@ export function DatageTab({ data }: { data: DayData }) {
               disabled={!data.canEdit}
               onClick={() => setEditing(c)}
               aria-label={`${c.support === "boite" ? "Boîte" : "Carton"} à ${c.time} : agrément ${c.agrement}, prod ${printDate(c.dateProd)}, EXP ${printDate(c.dateExp)}, lot ${c.lot}`}
-              className="flex w-full items-center gap-4 rounded-2xl border border-line bg-card p-4 text-left transition-colors duration-150 hover:bg-raised/40 disabled:hover:bg-card"
+              className="flex w-full items-center gap-4 rounded-[14px] border border-line bg-card p-4 text-left transition-colors duration-150 hover:bg-raised/40 disabled:hover:bg-card"
             >
               <PrintedCode c={c} />
               <div className="min-w-0 flex-1">
@@ -136,7 +136,7 @@ function ControlSheet({ run: r, data, control, onClose }: { run: RunData; data: 
           <Field label="Date prod"><Input type="date" value={f.dateProd} onChange={(e) => set("dateProd")(e.target.value)} /></Field>
           <Field label="Date EXP"><Input type="date" value={f.dateExp} onChange={(e) => set("dateExp")(e.target.value)} /></Field>
         </div>
-        <div className="flex justify-center rounded-2xl bg-raised py-4">
+        <div className="flex justify-center rounded-[14px] bg-raised py-4">
           <PrintedCode c={f} />
         </div>
         <Button block disabled={busy || !f.agrement.trim() || !f.lot.trim()} onClick={() => void submit()}>Enregistrer</Button>

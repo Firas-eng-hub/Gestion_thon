@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode, type ButtonHTMLAttributes, type InputHTMLAttributes, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 import { createPortal } from "react-dom";
-import { ChevronDown, X } from "lucide-react";
+import { ChevronDown, Eye, EyeOff, X } from "lucide-react";
 import { errorMessage } from "../lib/format";
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
@@ -38,13 +38,18 @@ export function Button({
 }
 
 /* ---------- Champs ---------- */
+/** Libellé du champ courant : sert de nom accessible quand le champ contient aussi un bouton. */
+const FieldLabelCtx = createContext<string | undefined>(undefined);
+
 export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
+    <FieldLabelCtx.Provider value={label}>
     <label className="block">
       <span className="mb-1.5 block text-sm text-fg2">{label}</span>
       {children}
       {hint && <span className="mt-1.5 block text-xs text-fg3">{hint}</span>}
     </label>
+    </FieldLabelCtx.Provider>
   );
 }
 
@@ -53,6 +58,29 @@ const inputCls =
 
 export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={cx(inputCls, props.className)} />;
+}
+
+/** Champ mot de passe avec bouton pour afficher ou masquer la saisie. */
+export function PasswordInput({ className, ...props }: Omit<InputHTMLAttributes<HTMLInputElement>, "type">) {
+  const [visible, setVisible] = useState(false);
+  const label = useContext(FieldLabelCtx);
+  const Icon = visible ? EyeOff : Eye;
+  return (
+    <div className="relative">
+      <input aria-label={label} {...props} type={visible ? "text" : "password"} className={cx(inputCls, "pr-12", className)} />
+      <button
+        type="button"
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={() => setVisible((v) => !v)}
+        disabled={props.disabled}
+        aria-label={visible ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+        aria-pressed={visible}
+        className="absolute right-1 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-lg text-fg3 transition-colors duration-150 hover:text-fg disabled:opacity-50"
+      >
+        <Icon size={18} strokeWidth={1.5} aria-hidden />
+      </button>
+    </div>
+  );
 }
 
 /** Champ numérique : clavier numérique sur mobile, valeur vide = undefined. */
@@ -89,15 +117,16 @@ export function Textarea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
 
 /* ---------- Mise en page ---------- */
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cx("rounded-2xl border border-line bg-card p-4", className)}>{children}</div>;
+  return <div className={cx("rounded-[14px] border border-line bg-card p-4", className)}>{children}</div>;
 }
 
 export function PageTitle({ children, action, meta }: { children: ReactNode; action?: ReactNode; meta?: ReactNode }) {
   return (
     <div className="mb-5 flex items-end justify-between gap-3">
       <div className="min-w-0">
-        <h1 className="text-2xl font-medium leading-tight text-fg">{children}</h1>
+        <h1 className="font-serif text-2xl font-medium leading-tight text-fg">{children}</h1>
         {meta && <p className="mt-1 text-sm text-fg2">{meta}</p>}
+        <span aria-hidden className="mt-2.5 block h-px w-8 bg-kraft" />
       </div>
       {action}
     </div>
@@ -143,12 +172,12 @@ export function Spinner({ label = "Chargement" }: { label?: string }) {
 }
 
 export function Empty({ children }: { children: ReactNode }) {
-  return <p className="rounded-2xl border border-dashed border-line-strong px-4 py-8 text-center text-sm text-fg3">{children}</p>;
+  return <p className="rounded-[14px] border border-dashed border-line-strong px-4 py-8 text-center text-sm text-fg3">{children}</p>;
 }
 
 /** Liste dans une carte, lignes séparées par des filets. */
 export function List({ children }: { children: ReactNode }) {
-  return <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-card">{children}</ul>;
+  return <ul className="divide-y divide-line overflow-hidden rounded-[14px] border border-line bg-card">{children}</ul>;
 }
 
 /* ---------- Feuille modale (bas d'écran sur mobile) ---------- */
@@ -171,7 +200,7 @@ export function Sheet({ open, title, onClose, children }: { open: boolean; title
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-5 flex items-center justify-between gap-3">
-          <h2 className="text-lg font-medium text-fg">{title}</h2>
+          <h2 className="font-serif text-lg font-medium text-fg">{title}</h2>
           <button
             type="button"
             onClick={onClose}

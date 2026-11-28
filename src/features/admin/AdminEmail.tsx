@@ -4,7 +4,7 @@ import { useQuery } from "convex/react";
 import { useCompleteChangeEmail, useStartChangeEmail } from "@convex-dev/auth/methods/email-password/react";
 import { Mail } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
-import { Button, Field, Input, Sheet, Spinner } from "../../components/ui";
+import { Button, Field, Input, PasswordInput, Sheet, Spinner } from "../../components/ui";
 import { authMessage } from "../auth/messages";
 
 /** Réglages : l'e-mail de connexion de l'admin, confirmé par un lien (Resend). */
@@ -37,7 +37,7 @@ export function AdminEmail() {
   return (
     <section>
       <h2 className="mb-3 text-base font-medium text-fg">E-mail de connexion</h2>
-      <div className="flex items-center gap-4 rounded-2xl border border-line bg-card p-4">
+      <div className="flex items-center gap-4 rounded-[14px] border border-line bg-card p-4">
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] bg-raised text-fg2">
           <Mail size={18} strokeWidth={1.5} aria-hidden />
         </span>
@@ -71,7 +71,7 @@ export function AdminEmail() {
             <Input type="email" autoComplete="email" autoCapitalize="none" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} required disabled={pending} />
           </Field>
           <Field label="Mot de passe actuel" hint="Pour confirmer que c'est bien vous">
-            <Input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required disabled={pending} />
+            <PasswordInput autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required disabled={pending} />
           </Field>
           {error && <p role="alert" className="rounded-[10px] bg-bad/10 px-3 py-2.5 text-sm text-bad">{error}</p>}
           <Button type="submit" block disabled={pending}>

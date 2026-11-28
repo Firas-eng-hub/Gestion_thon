@@ -44,7 +44,7 @@ export function ExportPage() {
     <div className="space-y-4">
       <PageTitle meta="Une feuille par fiche, plus une feuille d'indicateurs">Export Excel</PageTitle>
       {purge && purge.count > 0 && (
-        <p role="alert" className="rounded-2xl border border-bad/20 bg-bad/5 p-4 text-sm text-fg">
+        <p role="alert" className="rounded-[14px] border border-bad/20 bg-bad/5 p-4 text-sm text-fg">
           {purge.count} journée(s) en attente d'export (la plus ancienne du {purge.oldestDate && fmtDate(purge.oldestDate)}).
         </p>
       )}

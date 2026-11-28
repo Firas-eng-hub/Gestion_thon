@@ -151,7 +151,7 @@ function AssignSheet({ data, run: r, onClose }: { data: DayData; run: RunData; o
       {ops.length === 0 && <Empty>Faites d'abord l'appel</Empty>}
       <ul className="space-y-2">
         {ops.map((o) => (
-          <li key={o._id} className="rounded-2xl border border-line p-3">
+          <li key={o._id} className="rounded-[14px] border border-line p-3">
             <p className="mb-2 flex items-baseline justify-between px-1 text-sm font-medium text-fg">{o.fullName} <span className="font-mono text-xs font-normal text-fg3">{o.matricule}</span></p>
             <Segmented<T>
               value={current.get(o._id) ?? "none"}

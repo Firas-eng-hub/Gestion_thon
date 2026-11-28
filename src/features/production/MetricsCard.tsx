@@ -26,7 +26,7 @@ export function MetricsCard({ m, title, subtitle }: { m: Metrics; title: string;
   const td = "h-10 border-l border-line px-2 text-right font-mono text-[13px] text-fg";
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-line bg-card">
+    <section className="overflow-hidden rounded-[14px] border border-line bg-card">
       <header className="flex items-baseline justify-between gap-3 px-4 pt-4">
         <div className="min-w-0">
           <h3 className="truncate text-base font-medium text-fg">{title}</h3>

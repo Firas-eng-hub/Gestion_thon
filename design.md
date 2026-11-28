@@ -1,0 +1,48 @@
+# Design — Gestion Thon : direction « Atelier »
+
+Référence visuelle de toute l'application. Les valeurs vivent dans `src/index.css` (`@theme`) ; ce document explique quand s'en servir.
+
+## Intention
+Un registre d'atelier soigné. Calme, lisible toute une journée sur un téléphone, rien qui crie. Le papier des fiches (fond pierre chaud), l'encre du tampon (bleu marine), un fil kraft rappelant les cartons.
+
+## Couleurs
+| Jeton | Valeur | Usage |
+|---|---|---|
+| `page` | `#f3f1ec` | fond de l'app (pierre) |
+| `card` | `#fbfaf7` | cartes, champs, en-tête, barre d'onglets |
+| `raised` | `#ece9e2` | survol, choix segmenté, zones en retrait |
+| `fg` | `#1a1f2b` | texte principal |
+| `fg2` | `#4a4f5c` | libellés, texte secondaire |
+| `fg3` | `#656873` | aides, métadonnées (contraste AA sur `page` et `card`) |
+| `line` / `line-strong` | `fg` à 8 % / 15 % | filets, bordures de champs |
+| `accent` | `#1a2740` (marine) | action principale, sélection, onglet actif, tampon, logo |
+| `accent-hover` / `accent-soft` | `#111b2e` / `#e8ebf1` | survol / fond de badge accent |
+| `ok` · `warn` · `bad` | `#2e7d4f` · `#a65f17` · `#b3362f` | statuts, un peu désaturés pour le fond chaud |
+| `kraft` | `#b8945f` | filet de marque uniquement |
+
+Un seul accent. Pas de dégradé, pas de lueur, pas de couleur de fond vive.
+
+## Typographie
+- **Titres** (titre de page, écrans de connexion, titre de feuille modale, date de la journée) : IBM Plex Serif 500 (`font-serif`).
+- **Corps** : IBM Plex Sans, poids 400 à 600.
+- **Chiffres et codes** (quantités, matricules, codes FOR-PRD) : IBM Plex Mono (`font-mono`). Les chiffres ne passent jamais en serif.
+- Pas de libellés en majuscules, pas d'emoji.
+
+## Formes
+- Rayon 10 px : champs, boutons. 14 px : cartes, listes. 20 px : feuilles modales.
+- Bordures fines (`line`) plutôt qu'ombres. Ombre seulement sur l'option choisie d'un `Segmented`.
+
+## Le kraft
+Un filet de 1 px × 32 px, sous « Gestion Thon » sur l'écran de connexion et sous chaque titre de page (`PageTitle`). Jamais en fond, jamais sur un bouton ou un texte.
+
+## Le tampon
+`Stamp`, en marine, uniquement pour les visas et les journées validées.
+
+## Composants
+- Zones tactiles d'au moins 40 px (48 px pour boutons et champs), une colonne sur mobile.
+- Mots de passe : `PasswordInput` (bouton œil pour afficher ou masquer).
+- Feuilles modales : `Sheet` (portail). Confirmations et messages : `useConfirm`, `useToast` (jamais `window.confirm` / `alert`).
+- Icônes lucide 16 à 20 px, trait 1.5.
+
+## Mouvement
+Entrées courtes (`rise`, `fade`, `sheet`, 200 à 400 ms, ease-out), désactivées par `prefers-reduced-motion`. Rien qui clignote ou pulse.

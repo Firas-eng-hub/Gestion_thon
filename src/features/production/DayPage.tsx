@@ -49,7 +49,7 @@ export function DayPage({ dayId: dayIdProp, isAdmin }: { dayId?: Id<"productionD
       )}
       <div className="mb-5 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-2xl font-medium capitalize leading-tight text-fg">
+          <h1 className="font-serif text-2xl font-medium capitalize leading-tight text-fg">
             {fmtDate(day.date, { weekday: "long", day: "numeric", month: "long" })}
           </h1>
           <p className="mt-1 text-sm text-fg2">
@@ -60,7 +60,7 @@ export function DayPage({ dayId: dayIdProp, isAdmin }: { dayId?: Id<"productionD
       </div>
 
       {day.status === "draft" && day.adminComment && (
-        <div role="alert" className="mb-4 flex gap-3 rounded-2xl border border-warn/20 bg-[#fdf6ec] p-4 text-sm text-fg">
+        <div role="alert" className="mb-4 flex gap-3 rounded-[14px] border border-warn/20 bg-[#fdf6ec] p-4 text-sm text-fg">
           <AlertTriangle size={18} strokeWidth={1.5} className="mt-0.5 shrink-0 text-warn" aria-hidden />
           <p><span className="font-medium">Renvoyée par l'administrateur</span> · {day.adminComment}</p>
         </div>

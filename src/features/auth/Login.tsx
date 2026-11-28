@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { useSignInWithUsernamePassword } from "@convex-dev/auth/methods/username-password/react";
 import { useSignInWithEmailPassword, useStartPasswordRecovery } from "@convex-dev/auth/methods/email-password/react";
 import { api } from "../../../convex/_generated/api";
-import { Button, Field, Input } from "../../components/ui";
+import { Button, Field, Input, PasswordInput } from "../../components/ui";
 import { AuthCard, AuthError } from "./AuthCard";
 import { authMessage } from "./messages";
 
@@ -37,12 +37,12 @@ function SignIn({ onForgot }: { onForgot: () => void }) {
   return (
     <AuthCard footer="Pas de compte ? Demandez-le à l'administrateur">
       <form onSubmit={onSubmit} className="space-y-4">
-        <h1 className="text-xl font-medium text-fg">Connexion</h1>
+        <h1 className="font-serif text-xl font-medium text-fg">Connexion</h1>
         <Field label="Matricule ou e-mail" hint="Chef de ligne : matricule. Administrateur : e-mail">
           <Input id="username" name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} value={identifier} onChange={(e) => setIdentifier(e.target.value)} required disabled={pending} />
         </Field>
         <Field label="Mot de passe">
-          <Input id="password" name="password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required disabled={pending} />
+          <PasswordInput id="password" name="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required disabled={pending} />
         </Field>
         {error && <AuthError>{error}</AuthError>}
         <Button type="submit" block disabled={pending}>
@@ -79,7 +79,7 @@ function Forgot({ onBack }: { onBack: () => void }) {
   if (sentTo) {
     return (
       <AuthCard footer={back}>
-        <h1 className="text-xl font-medium text-fg">Vérifiez vos e-mails</h1>
+        <h1 className="font-serif text-xl font-medium text-fg">Vérifiez vos e-mails</h1>
         <p className="text-sm text-fg2">
           Un lien a été envoyé à <span className="font-medium text-fg">{sentTo}</span>. Il est valable 10 minutes. Ouvrez-le sur cet appareil, dans ce navigateur.
         </p>
@@ -90,7 +90,7 @@ function Forgot({ onBack }: { onBack: () => void }) {
   return (
     <AuthCard footer={back}>
       <form onSubmit={onSubmit} className="space-y-4">
-        <h1 className="text-xl font-medium text-fg">Mot de passe oublié</h1>
+        <h1 className="font-serif text-xl font-medium text-fg">Mot de passe oublié</h1>
         <p className="text-sm text-fg2">Réservé à l'administrateur. Les chefs de ligne demandent un nouveau mot de passe à l'administrateur.</p>
         <Field label="E-mail">
           <Input type="email" autoComplete="email" autoCapitalize="none" value={email} onChange={(e) => setEmail(e.target.value)} required disabled={pending} />

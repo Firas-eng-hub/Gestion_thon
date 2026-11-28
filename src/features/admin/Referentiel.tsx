@@ -35,7 +35,7 @@ export function Referentiel() {
     <div className="space-y-8">
       <PageTitle>Réglages</PageTitle>
 
-      <Link to="/admin/export" className="flex items-center gap-4 rounded-2xl border border-line bg-card p-4 transition-colors duration-150 hover:bg-raised/60">
+      <Link to="/admin/export" className="flex items-center gap-4 rounded-[14px] border border-line bg-card p-4 transition-colors duration-150 hover:bg-raised/60">
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] bg-accent-soft text-accent">
           <Download size={18} strokeWidth={1.5} aria-hidden />
         </span>
@@ -50,7 +50,7 @@ export function Referentiel() {
 
       <Section title="Lignes" addLabel="Ligne" onAdd={() => setLine("new")}>
         {lines.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-line-strong px-4 py-6 text-center text-sm text-fg3">Aucune ligne. Créez-en une avant d'ajouter des chefs</p>
+          <p className="rounded-[14px] border border-dashed border-line-strong px-4 py-6 text-center text-sm text-fg3">Aucune ligne. Créez-en une avant d'ajouter des chefs</p>
         ) : (
           <List>
             {lines.map((l) => (
@@ -69,7 +69,7 @@ export function Referentiel() {
 
       <Section title="Articles" addLabel="Article" onAdd={() => setArticle("new")}>
         {articles.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-line-strong px-4 py-6 text-center text-sm text-fg3">Aucun article</p>
+          <p className="rounded-[14px] border border-dashed border-line-strong px-4 py-6 text-center text-sm text-fg3">Aucun article</p>
         ) : (
           <List>
             {articles.map((a) => (

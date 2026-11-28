@@ -7,24 +7,25 @@
  * (synthèse, marquage jet d'encre, graphique principal).
  */
 @theme {
-  --color-page: #f5f6f8;
-  --color-card: #ffffff;
-  --color-raised: #eef0f3;
-  --color-fg: #111827;
-  --color-fg2: #4b5565;
-  --color-fg3: #6b7487;
-  --color-line: rgb(17 24 39 / 0.08);
-  --color-line-strong: rgb(17 24 39 / 0.14);
-  --color-accent: #2747b8;
-  --color-accent-hover: #1f3a96;
-  --color-accent-soft: #edf1fb;
-  --color-ok: #15803d;
-  --color-warn: #b45309;
-  --color-bad: #c62828;
-  --color-kraft: #c8a578;
-  --color-kraft-dark: #b38f62;
+  --color-page: #f3f1ec;
+  --color-card: #fbfaf7;
+  --color-raised: #ece9e2;
+  --color-fg: #1a1f2b;
+  --color-fg2: #4a4f5c;
+  --color-fg3: #656873;
+  --color-line: rgb(26 31 43 / 0.08);
+  --color-line-strong: rgb(26 31 43 / 0.15);
+  --color-accent: #1a2740;
+  --color-accent-hover: #111b2e;
+  --color-accent-soft: #e8ebf1;
+  --color-ok: #2e7d4f;
+  --color-warn: #a65f17;
+  --color-bad: #b3362f;
+  --color-kraft: #b8945f;
+  --color-kraft-dark: #a07f4e;
 
   --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "IBM Plex Serif", Georgia, "Times New Roman", serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
   --font-dot: "Doto", "IBM Plex Mono", monospace;
 
