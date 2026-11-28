@@ -1,0 +1,135 @@
+import { defineSchema, defineTable } from "convex/server";
+import { v } from "convex/values";
+
+export const vRole = v.union(v.literal("admin"), v.literal("chef"));
+export const vDayStatus = v.union(v.literal("draft"), v.literal("submitted"), v.literal("validated"));
+export const vAttendance = v.union(v.literal("present"), v.literal("absent"), v.literal("retard"));
+export const vTask = v.union(v.literal("R"), v.literal("S"), v.literal("P"));
+export const vSupport = v.union(v.literal("boite"), v.literal("carton"));
+
+/** Les 7 points de la checklist FOR-PRD-023. */
+export const vChecklist = v.object({
+  eliminationAncienArticle: v.boolean(),
+  cartonSemiComplet: v.boolean(),
+  nettoyageLigne: v.boolean(),
+  preparationNouvelArticle: v.boolean(),
+  verificationDatage: v.boolean(),
+  controle5Premiers: v.boolean(),
+  suiviEffectifs: v.boolean(),
+});
+
+export default defineSchema({
+  /** Comptes (admin, chef). Les opérants n'ont PAS de compte. */
+  users: defineTable({
+    role: vRole,
+    matricule: v.string(),
+    fullName: v.string(),
+    lineId: v.optional(v.id("lines")),
+    active: v.boolean(),
+  })
+    .index("by_matricule", ["matricule"])
+    .index("by_role", ["role"]),
+
+  lines: defineTable({
+    site: v.string(),
+    name: v.string(),
+    active: v.boolean(),
+  }),
+
+  articles: defineTable({
+    name: v.string(),
+    active: v.boolean(),
+  }).index("by_name", ["name"]),
+
+  operators: defineTable({
+    matricule: v.string(),
+    fullName: v.string(),
+    lineId: v.optional(v.id("lines")),
+    active: v.boolean(),
+  })
+    .index("by_matricule", ["matricule"])
+    .index("by_line", ["lineId"]),
+
+  /** Une journée de production par ligne et par date (YYYY-MM-DD). */
+  productionDays: defineTable({
+    date: v.string(),
+    lineId: v.id("lines"),
+    chefId: v.id("users"),
+    observations: v.optional(v.string()),
+    status: vDayStatus,
+    chefSignedAt: v.optional(v.number()),
+    adminSignedBy: v.optional(v.id("users")),
+    adminSignedAt: v.optional(v.number()),
+    adminComment: v.optional(v.string()),
+    exportedAt: v.optional(v.number()),
+  })
+    .index("by_line_date", ["lineId", "date"])
+    .index("by_date", ["date"])
+    .index("by_status", ["status"]),
+
+  /** L'appel. */
+  attendance: defineTable({
+    dayId: v.id("productionDays"),
+    operatorId: v.id("operators"),
+    status: vAttendance,
+    motif: v.optional(v.string()),
+  })
+    .index("by_day", ["dayId"])
+    .index("by_day_operator", ["dayId", "operatorId"]),
+
+  /** Un article passé sur la ligne dans la journée (FOR-PRD-023). */
+  articleRuns: defineTable({
+    dayId: v.id("productionDays"),
+    articleId: v.id("articles"),
+    lot: v.string(),
+    startTime: v.string(),
+    checklist: vChecklist,
+  }).index("by_day", ["dayId"]),
+
+  /** Affectation R/S/P (FOR-PRD-024). */
+  runAssignments: defineTable({
+    dayId: v.id("productionDays"),
+    runId: v.id("articleRuns"),
+    operatorId: v.id("operators"),
+    task: vTask,
+  })
+    .index("by_run", ["runId"])
+    .index("by_day", ["dayId"]),
+
+  /** Une ligne par chariot (FOR-PRD-012). Heures au format HH:MM. */
+  cartonEntries: defineTable({
+    dayId: v.id("productionDays"),
+    runId: v.id("articleRuns"),
+    nChariot: v.string(),
+    qteVisuel: v.optional(v.number()),
+    hDebut: v.string(),
+    hFin: v.string(),
+    dateProduction: v.optional(v.string()),
+    nLot: v.optional(v.string()),
+    numPalette: v.optional(v.string()),
+    qCartons: v.number(),
+    nbBoites: v.number(),
+    dechetCF: v.number(),
+    dechetMC: v.number(),
+    dechetDS: v.number(),
+    dechetBE: v.number(),
+    dechetBQ: v.number(),
+    dechetConserve: v.optional(v.number()),
+  })
+    .index("by_run", ["runId"])
+    .index("by_day", ["dayId"]),
+
+  /** Contrôle impression et datage (FOR-PRD-013). */
+  printControls: defineTable({
+    dayId: v.id("productionDays"),
+    runId: v.id("articleRuns"),
+    time: v.string(),
+    support: vSupport,
+    agrement: v.string(),
+    dateProd: v.string(),
+    dateExp: v.string(),
+    lot: v.string(),
+  })
+    .index("by_run", ["runId"])
+    .index("by_day", ["dayId"]),
+});

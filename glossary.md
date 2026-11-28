@@ -1,0 +1,53 @@
+# Glossaire
+
+## Formulaires
+| Code | Nom | Contenu |
+|---|---|---|
+| FOR-PRD-012 | Suivi mise en carton – atelier emballage | Une ligne par chariot : quantités, heures, lot, palette, déchets. Synthèse par article. |
+| FOR-PRD-013 | Fiche de contrôle impression et datage | Le marquage imprimé sur la boîte et sur le carton, par article et par heure T. |
+| FOR-PRD-023 | Checklist nouvel article en atelier d'emballage | Les 7 points à vérifier à chaque changement d'article (cycle de 5 minutes). |
+| FOR-PRD-024 | Fiche suivi effectif mise en carton | L'affectation des opérants (R / S / P) par article. |
+
+## Rôles et personnes
+- **Admin** : correspond au responsable emballage et au directeur de production. Gère les comptes et valide les journées.
+- **Chef de ligne / chef d'équipe** : remplit les fiches de sa ligne et fait l'appel.
+- **Opérant** : personne qui travaille sur la ligne, identifiée par son matricule (MAT). N'a pas de compte.
+- **Appel** : le relevé quotidien des présences (présent, absent, retard). Le chef le signe.
+- **Visa** : la validation d'une fiche. Dans l'app, c'est le bouton « Valider », qui enregistre qui a validé et quand.
+
+## Termes de production
+- **Article** : le produit conditionné (ex. Sidi Ach HV, La Goulette HV).
+- **Lot** : le numéro de lot de production.
+- **Chariot** : le chariot de boîtes amené à la mise en carton (n° chariot).
+- **Qté visuel** : la quantité de boîtes du chariot contrôlée visuellement.
+- **Palette** : le numéro de la palette de cartons.
+- **Agrément sanitaire** : le numéro d'agrément imprimé sur l'emballage.
+- **Date prod / EXP** : la date de production et la date d'expiration imprimées.
+- **Ligne / site** : la ligne de production (ex. « Emb ») et le site (ex. 2).
+
+## Postes (FOR-PRD-024)
+- **R** : remplissage
+- **S** : scotcheuse
+- **P** : palettisation
+- **T** : l'heure de démarrage de l'article
+
+## Déchets
+- **CF** : déchet cartons fournisseurs
+- **MC** : déchet mise en carton
+- **DS** : déchet défaut de sertissage (boîte)
+- **BE** : déchet boîte emballage
+- **BQ** : déchet boîte pour qualité
+- **DC** : total des déchets cartons (CF + MC)
+- **DB** : total des déchets boîtes (DS + BE + BQ)
+- **Déchet conservé** : la colonne de la même fiche pour les déchets gardés
+
+## Formules
+- **% déchet CF** = qté CF / (qté CF + total cartons emballés) × 100
+- **% déchet MC** = qté MC / (qté MC + total cartons emballés) × 100
+- **% déchet total carton** (par article) = % CF + % MC
+- **% déchet DS** = qté DS / (qté DS + total boîtes emballées) × 100
+- **% déchet BQ** = qté BQ / (qté BQ + total boîtes emballées) × 100
+- **% déchet BE** = qté BE / (qté BE + total boîtes emballées) × 100
+- **% déchet total boîte** = % DS + % BQ + % BE
+- **Temps de l'article** (min) = H. fin − H. début, avec 1 h = 60 min. Dans l'app : la somme des durées des lignes de l'article.
+- **Cadence de ligne** = nbre total de cartons ÷ temps de l'article → cartons/min. Même calcul pour les boîtes → boîtes/min.

@@ -1,0 +1,42 @@
+# Gestion Thon — CLAUDE.md
+
+## L'application
+PWA mobile-first, **en français**, qui remplace les formulaires papier de l'atelier emballage de BK Food (conserverie de thon). Les modèles scannés sont dans `Refrences/` : FOR-PRD-012, 013, 023 et 024, plus les formules manuscrites. Le vocabulaire est dans `glossary.md`.
+
+**Rôles :**
+- **admin** : crée les chefs de ligne, les lignes et les articles. Ajoute, modifie, mute et désactive les opérants. Valide les journées, consulte le tableau de bord et exporte les données.
+- **chef** (chef de ligne) : fait l'appel du jour, remplit les formulaires de sa ligne et valide (signe) la journée.
+- **opérant** : simple fiche, **sans compte**. Environ 100 opérants.
+
+**Contraintes :** utilisé surtout sur téléphone, réseau fiable (en ligne uniquement), données supprimées 30 jours après la date de production, seulement après export par l'admin.
+
+## Stack
+- Vite 8 + React 19 + TypeScript, `vite-plugin-pwa` (autoUpdate), Tailwind v4
+- **Convex** pour le backend : base de données, fonctions, cron et authentification avec `@convex-dev/auth` (Password, identifiant = matricule)
+- `react-router`, `recharts` pour les graphiques, `zod` pour la validation, Vitest et `convex-test` pour les tests
+
+## Scripts
+- `npm run dev` : le front avec Vite.
+- `npm run dev:backend` (`npx convex dev`) : le backend. Sans compte Convex, `CONVEX_AGENT_MODE=anonymous npx convex dev` lance un backend local (port 3210, écrit dans `.env.local`).
+- Premier admin : `npx convex run users:seedAdmin '{"matricule":"admin","fullName":"Administrateur","password":"..."}'`.
+- `npm run build` : vérification des types puis build de production
+- `npm run lint` : oxlint
+- `npm test` : Vitest
+- `npm run generate-pwa-assets` : régénère les icônes depuis `public/favicon.svg`
+
+## Organisation des dossiers
+- `convex/` : `schema.ts`, les fonctions par domaine, `crons.ts`, `lib/auth.ts` (helpers de rôle), `lib/metrics.ts` (formules)
+- `src/features/{auth,appel,production,admin,dashboard,export}` : les écrans
+- `src/routes.tsx` : routes et gardes par rôle
+
+## Règles du projet
+- **Toute l'interface est en français**, pensée d'abord pour le mobile : grandes zones tactiles, une colonne.
+- Les **formules** des indicateurs vivent uniquement dans `convex/lib/metrics.ts`. Le front et les requêtes les importent ; elles ne sont jamais recopiées ailleurs. Cadence = cartons/min.
+- **Chaque fonction Convex publique** vérifie le rôle avec `requireAdmin` ou `requireChef`. Convex n'a pas de RLS : sans ce contrôle, la fonction est ouverte à tous.
+- Le chef n'écrit que dans les journées de **sa ligne** au statut `draft`. Une journée `validated` est verrouillée pour tout le monde.
+- Les opérants sont **désactivés**, jamais supprimés.
+- Le cron purge les journées de plus de **30 jours uniquement si elles ont été exportées** (`exportedAt`).
+- Les clés des objets renvoyés par Convex doivent être en ASCII (pas d'accents) : l'export renvoie donc des en-têtes + lignes.
+- Les comptes sont créés uniquement par l'admin (`users.createAccount`) : ne jamais exporter `signUpWithUsernamePassword` dans `convex/auth.ts`.
+- Pas de `window.confirm` / `alert` : utiliser `useConfirm` et `useToast` (`src/components/ui.tsx`).
+- Après chaque étape terminée, **mettre à jour `progress.md`**.
