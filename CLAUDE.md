@@ -1,9 +1,9 @@
-# Gestion Thon — CLAUDE.md
+# Gestion de stock — CLAUDE.md
 
-PWA mobile-first **en français** qui remplace les fiches papier de l'atelier emballage de BK Food (conserverie de thon) : FOR-PRD-012, 013, 023, 024 (scans dans `Refrences/`, non versionné). Vocabulaire : `glossary.md`. Design : `design.md`. Avancement : `progress.md`.
+PWA mobile-first **en français** qui remplace les fiches papier de l'atelier emballage de BK Food (conserverie de thon) : FOR-PRD-012, 013, 023, 024 (scans dans `Refrences/`, non versionné). Vocabulaire : `glossary.md`. Design : `design.md`. Architecture complète : `architecture.md`. Avancement : `progress.md`.
 
 **Rôles**
-- **admin** : crée les chefs de ligne, les lignes et les articles ; ajoute, modifie, mute et désactive les opérants ; valide les journées, consulte le tableau de bord, exporte, reçoit les rapports.
+- **admin** : crée les chefs de ligne, les lignes et les articles ; ajoute, modifie, mute et désactive les opérants ; valide les journées (et peut les corriger après validation, correction tracée), consulte le tableau de bord, exporte, reçoit les rapports.
 - **chef** (chef de ligne) : fait l'appel du jour, remplit les fiches de sa ligne et signe la journée.
 - **opérant** : simple fiche **sans compte** (~100), matricule numérique = son code.
 
@@ -33,8 +33,8 @@ PWA mobile-first **en français** qui remplace les fiches papier de l'atelier em
 | Schéma, validateurs | `schema.ts` | — |
 | Rôles, droits | `lib/auth.ts` (`requireAdmin`, `requireChef`, `requireUser`) | `App.tsx` (routes, gardes) |
 | Connexion, comptes | `auth.ts`, `users.ts` | `features/auth/*`, `admin/Accounts.tsx`, `admin/AdminEmail.tsx` |
-| Journée (appel, articles, chariots, datage, visas) | `days.ts` (`get`, `setAttendance`, `markAllPresent`, `saveEntry`, `saveControl`, `submit`, `recall` (le chef reprend sa journée transmise), `validate`, `sendBack`, `list`) ; articles et affectations : `runs.ts` (`saveRun`, `endRun`, `removeRun`, `setAssignment`) ; droits de la journée `lib/dayAccess.ts` ; règle « un opérant sur un seul article en cours » `lib/assignments.ts`, `lib/busy.ts` | `features/production/DayPage.tsx` + onglets ci-dessous |
-| Onglets de la journée | — | `DayHome.tsx` (accueil : tuiles Appel / Production, retour), `DayTabs.tsx`, `useDayTabs.ts` (URL `?s=appel` ou `?s=prod&t=…`, sans `s` = accueil) ; Appel : `AppelTab` ; Production : `ArticlesTab` (FOR-023/024 + mise en carton FOR-012 dans chaque article ; `production/articles/` : `RunSheet`, `AssignSheet`, `TaskAssigner`, `RunCartons` ; fiche chariot `production/carton/EntrySheet`), `DatageTab` (FOR-013), `RecapTab` (visa) |
+| Journée (appel, articles, chariots, datage, visas) | `days.ts` (`get`, `setAttendance`, `markAllPresent`, `finishAppel`, `saveEntry`, `saveControl`, `submit`, `recall` (le chef reprend sa journée transmise), `validate`, `sendBack`, `list`) ; articles et affectations : `runs.ts` (`saveRun`, `endRun`, `removeRun`, `setAssignment`) ; droits de la journée et trace des corrections après validation `lib/dayAccess.ts` (`markValidatedEdit`) ; opérants de l'appel (ligne + sans ligne) `lib/dayOperators.ts` ; règle « un opérant sur un seul article en cours » `lib/assignments.ts`, `lib/busy.ts` | `features/production/DayPage.tsx` + onglets ci-dessous |
+| Onglets de la journée | — | `DayHome.tsx` (accueil : tuiles Appel / Production, retour), `DayTabs.tsx`, `useDayTabs.ts` (URL `?s=appel` ou `?s=prod&t=…`, sans `s` = accueil) ; Appel : `AppelTab` (`production/appel/` : `AppelEntry` saisie, `AppelList` liste après « Terminer l'appel », `AttendanceSheet` fenêtre de correction avec confirmation) ; Production : `ArticlesTab` (FOR-023/024 + mise en carton FOR-012 dans chaque article ; `production/articles/` : `RunSheet`, `AssignSheet`, `TaskAssigner`, `RunCartons` ; fiche chariot `production/carton/EntrySheet`), `DatageTab` (FOR-013), `RecapTab` (visa), `ValidatedNotice` (journée validée corrigée) |
 | Codes de présence P A C R AUTO RC | `lib/attendance.ts` (seule source : libellés, `isWorking`, `defaultStatus`, `WEEKDAYS`) | `production/AttendancePicker.tsx` |
 | Opérants | `operators.ts` (`list`, `save`, `importMany`) | `admin/Operators.tsx`, `admin/operators/` (`OperatorSheet`, `OperatorForm`, `ImportSheet`) |
 | Calendrier / planning de l'opérant | `presence.ts` (`calendar`, `setDay`, table `plannedAttendance`) | `admin/operators/PresenceCalendar.tsx` |
@@ -48,15 +48,15 @@ PWA mobile-first **en français** qui remplace les fiches papier de l'atelier em
 | Logo BK Food | — | `components/brand/` : `AnimatedLogo` (SVG interactif, écran de connexion seulement), `BrandMark` (logo fixe, en-tête) ; `assets/bkfood/mark.svg` |
 | Composants UI | — | `components/ui.tsx` (Button, Field, Input, Select, Sheet, Segmented, Badge, useToast, useConfirm, useRunner), `Stamp.tsx`, `layout/Shell.tsx` |
 | Types du front | — | `production/types.ts` (`DayData` = retour de `days.get`) |
-| Tests | `lib/metrics.test.ts`, `dashboard.test.ts`, `presence.test.ts`, `runs.test.ts`, `reports.test.ts` | — |
+| Tests | `lib/metrics.test.ts`, `dashboard.test.ts`, `presence.test.ts`, `runs.test.ts`, `adminEdit.test.ts`, `appel.test.ts`, `reports.test.ts` | — |
 
-**Tables** : `users`, `lines`, `articles`, `operators` (matricule, site, dayOff, lineId), `productionDays` (statut draft → submitted → validated, `exportedAt`), `attendance`, `plannedAttendance`, `articleRuns` (`endTime` absent = en cours), `runAssignments` (R/S/P), `cartonEntries`, `printControls`.
+**Tables** : `users`, `lines`, `articles`, `operators` (matricule, site, dayOff, lineId), `productionDays` (statut draft → submitted → validated, `appelDoneAt`, `exportedAt`, `editedAfterValidationAt/By`), `attendance`, `plannedAttendance`, `articleRuns` (`endTime` absent = en cours), `runAssignments` (R/S/P), `cartonEntries`, `printControls`.
 
 ## Règles du projet
 - **Interface 100 % en français**, pensée pour le téléphone (voir Contraintes) ; fichiers < 200 lignes (voir Architecture).
 - **Formules** uniquement dans `lib/metrics.ts`, **codes de présence** uniquement dans `lib/attendance.ts` : importer, ne jamais recopier. Cadence = cartons/min.
 - **Chaque fonction Convex publique** appelle `requireAdmin` / `requireChef` / `requireUser` (pas de RLS). Une action passe par une `internalQuery` qui vérifie le rôle.
-- Le chef n'écrit que dans **sa ligne**, au statut `draft` (il peut reprendre une journée transmise non validée : `recall`). `validated` = verrouillé pour tous.
+- Le chef n'écrit que dans **sa ligne**, au statut `draft` (il peut reprendre une journée transmise non validée : `recall`). `validated` = verrouillé pour le chef ; l'admin peut encore corriger (trace qui/quand, `exportedAt` remis à vide pour réexporter).
 - Opérants **désactivés, jamais supprimés**. Seuls P et AUTO sont affectables à un poste.
 - Clés des objets renvoyés par Convex en **ASCII** (l'export renvoie en-têtes + lignes).
 - Connexion : chefs par matricule, admin par e-mail ou matricule. Comptes créés par l'admin seulement (`users.createAccount`) : ne jamais exporter `signUpWithUsernamePassword`.

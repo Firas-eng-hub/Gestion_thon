@@ -1,4 +1,4 @@
-# Gestion Thon
+# Gestion de stock
 
 Application mobile (PWA) de l'atelier emballage BK Food. Elle remplace les fiches papier FOR-PRD-012, 013, 023 et 024 et l'appel du jour. L'admin dispose d'un tableau de bord et d'un export Excel.
 
@@ -45,7 +45,7 @@ npx convex env set RESEND_API_KEY re_...                          # dev
 npx convex env set --prod RESEND_API_KEY re_...                   # production
 npx convex env set --prod SITE_URL https://gestionthon.vercel.app # adresse des liens envoyés
 # optionnel, avec un domaine vérifié chez Resend :
-npx convex env set --prod AUTH_EMAIL_FROM "Gestion Thon <no-reply@votre-domaine>"
+npx convex env set --prod AUTH_EMAIL_FROM "Gestion de stock <no-reply@votre-domaine>"
 ```
 
 Sans domaine vérifié, l'expéditeur est `onboarding@resend.dev` et Resend n'envoie qu'à l'adresse du compte Resend. L'admin ajoute son e-mail dans Réglages → E-mail de connexion, puis clique le lien reçu sur le même appareil.

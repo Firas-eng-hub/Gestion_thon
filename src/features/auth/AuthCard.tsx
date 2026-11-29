@@ -9,7 +9,7 @@ export function AuthCard({ children, footer }: { children: ReactNode; footer?: R
         <div className="mb-8">
           <AnimatedLogo className="w-full max-w-[280px]" />
           <div className="mt-6 animate-rise">
-            <p className="font-serif text-xl font-medium leading-7 text-fg">Gestion Thon</p>
+            <p className="font-serif text-xl font-medium leading-7 text-fg">Gestion de stock</p>
             <span aria-hidden className="my-2 block h-px w-8 bg-gold" />
             <p className="text-sm text-fg3">Atelier emballage · fiches de production</p>
           </div>

@@ -14,7 +14,7 @@ export async function sendWithResend(msg: { to: string[]; subject: string; html:
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       // Sans domaine vérifié chez Resend, seul onboarding@resend.dev est accepté, vers l'adresse du compte Resend.
-      from: env.AUTH_EMAIL_FROM ?? "Gestion Thon <onboarding@resend.dev>",
+      from: env.AUTH_EMAIL_FROM ?? "Gestion de stock <onboarding@resend.dev>",
       to: msg.to,
       subject: msg.subject,
       html: msg.html,

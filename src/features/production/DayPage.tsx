@@ -13,6 +13,7 @@ import { AppelTab } from "./AppelTab";
 import { ArticlesTab } from "./ArticlesTab";
 import { DatageTab } from "./DatageTab";
 import { RecapTab } from "./RecapTab";
+import { ValidatedNotice } from "./ValidatedNotice";
 
 
 export function DayPage({ dayId: dayIdProp, isAdmin }: { dayId?: Id<"productionDays">; isAdmin?: boolean }) {
@@ -59,6 +60,8 @@ export function DayPage({ dayId: dayIdProp, isAdmin }: { dayId?: Id<"productionD
           <p><span className="font-medium">Renvoyée par l'administrateur</span> · {day.adminComment}</p>
         </div>
       )}
+
+      <ValidatedNotice data={data} isAdmin={admin} />
 
       {section === "home" && (
         <DayHome

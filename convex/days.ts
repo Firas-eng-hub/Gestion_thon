@@ -4,6 +4,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { requireAdmin, requireChef, requireUser } from "./lib/auth";
 import { checkNonNegative, checkTime, dropAssignments, loadEditableDay, loadEditableRun, loadReadableDay } from "./lib/dayAccess";
 import { busyOperators } from "./lib/busy";
+import { dayOperators } from "./lib/dayOperators";
 import { computeMetrics } from "./lib/metrics";
 import { vAttendance, vSupport } from "./schema";
 import { countByStatus, defaultStatus, isWorking, type AttendanceStatus } from "./lib/attendance";
@@ -56,11 +57,10 @@ export const get = query({
       ctx.db.query("printControls").withIndex("by_day", (q) => q.eq("dayId", dayId)).collect(),
     ]);
     const adminSigner = day.adminSignedBy ? await ctx.db.get(day.adminSignedBy) : null;
+    const editor = day.editedAfterValidationBy ? await ctx.db.get(day.editedAfterValidationBy) : null;
 
-    // Opérants de la ligne + ceux déjà pointés (même s'ils ont changé de ligne depuis).
-    const lineOps = (await ctx.db.query("operators").withIndex("by_line", (q) => q.eq("lineId", day.lineId)).collect()).filter(
-      (o) => o.active,
-    );
+    // Opérants de la ligne (et sans ligne) + ceux déjà pointés (même s'ils ont changé de ligne depuis).
+    const lineOps = await dayOperators(ctx, day);
     const known = new Map(lineOps.map((o) => [o._id, o]));
     for (const a of [...attendance, ...assignments]) {
       if (!known.has(a.operatorId)) {
@@ -91,7 +91,8 @@ export const get = query({
         };
       });
 
-    const canEdit = day.status === "draft" || (user.role === "admin" && day.status !== "validated");
+    // L'admin peut corriger à tout moment, même une journée validée (correction tracée).
+    const canEdit = day.status === "draft" || user.role === "admin";
 
     // Planning de l'admin pour cette date (congé prévu, repos…), proposé dans l'appel.
     const opIds = new Set(operators.map((o) => o._id));
@@ -104,6 +105,7 @@ export const get = query({
       line,
       chefName: chef?.fullName ?? "?",
       adminSignerName: adminSigner?.fullName ?? null,
+      editorName: editor?.fullName ?? null,
       operators,
       attendance,
       planned,
@@ -149,6 +151,20 @@ export const setAttendance = mutation({
   },
 });
 
+/** Termine l'appel (tout le monde doit être pointé). Les corrections se font ensuite opérant par opérant. */
+export const finishAppel = mutation({
+  args: { dayId: v.id("productionDays") },
+  handler: async (ctx, { dayId }) => {
+    const { day } = await loadEditableDay(ctx, dayId);
+    const done = new Set(
+      (await ctx.db.query("attendance").withIndex("by_day", (q) => q.eq("dayId", dayId)).collect()).map((a) => a.operatorId),
+    );
+    const missing = (await dayOperators(ctx, day)).filter((o) => !done.has(o._id)).length;
+    if (missing > 0) throw new ConvexError(`Appel incomplet : ${missing} opérant(s) non pointé(s).`);
+    await ctx.db.patch(dayId, { appelDoneAt: Date.now() });
+  },
+});
+
 /**
  * Pointe tous les opérants pas encore pointés : présent, sauf planning de l'admin
  * (congé prévu, repos…) ou congé hebdomadaire de l'opérant (« C »).
@@ -157,9 +173,7 @@ export const markAllPresent = mutation({
   args: { dayId: v.id("productionDays") },
   handler: async (ctx, { dayId }) => {
     const { day } = await loadEditableDay(ctx, dayId);
-    const ops = (await ctx.db.query("operators").withIndex("by_line", (q) => q.eq("lineId", day.lineId)).collect()).filter(
-      (o) => o.active,
-    );
+    const ops = await dayOperators(ctx, day);
     const done = new Set(
       (await ctx.db.query("attendance").withIndex("by_day", (q) => q.eq("dayId", dayId)).collect()).map((a) => a.operatorId),
     );
@@ -283,9 +297,7 @@ export const submit = mutation({
   handler: async (ctx, { dayId }) => {
     const user = await requireChef(ctx);
     const { day } = await loadEditableDay(ctx, dayId);
-    const ops = (await ctx.db.query("operators").withIndex("by_line", (q) => q.eq("lineId", day.lineId)).collect()).filter(
-      (o) => o.active,
-    );
+    const ops = await dayOperators(ctx, day);
     const done = new Set(
       (await ctx.db.query("attendance").withIndex("by_day", (q) => q.eq("dayId", dayId)).collect()).map((a) => a.operatorId),
     );

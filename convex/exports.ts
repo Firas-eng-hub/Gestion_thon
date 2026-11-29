@@ -48,6 +48,7 @@ export const data = query({
         "Visa chef": fmtTs(d.chefSignedAt),
         "Visa admin": admin?.fullName ?? "",
         "Date visa admin": fmtTs(d.adminSignedAt),
+        "Corrigée après visa": fmtTs(d.editedAfterValidationAt),
         Observations: d.observations ?? "",
       });
 

@@ -13,8 +13,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'favicon.ico', 'apple-touch-icon-180x180.png'],
       manifest: {
-        name: 'Gestion Thon',
-        short_name: 'GestionThon',
+        name: 'Gestion de stock',
+        short_name: 'Gestion stock',
         description: "Suivi de production de l'atelier emballage",
         lang: 'fr',
         theme_color: '#f3f1ec',

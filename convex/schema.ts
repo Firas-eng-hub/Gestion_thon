@@ -84,6 +84,11 @@ export default defineSchema({
     adminSignedAt: v.optional(v.number()),
     adminComment: v.optional(v.string()),
     exportedAt: v.optional(v.number()),
+    /** Le chef a terminé l'appel : ensuite, une présence se corrige opérant par opérant (fenêtre + confirmation). */
+    appelDoneAt: v.optional(v.number()),
+    /** Dernière correction de l'admin après la validation (trace). */
+    editedAfterValidationAt: v.optional(v.number()),
+    editedAfterValidationBy: v.optional(v.id("users")),
   })
     .index("by_line_date", ["lineId", "date"])
     .index("by_date", ["date"])

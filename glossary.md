@@ -13,9 +13,11 @@
 - **Chef de ligne / chef d'équipe** : remplit les fiches de sa ligne et fait l'appel.
 - **Opérant** : personne qui travaille sur la ligne, identifiée par son matricule (MAT). N'a pas de compte.
 - **Appel** : le relevé quotidien des présences. Le chef le signe. Codes : **P** présent, **A** absent, **C** congé, **R** repos, **AUTO** autorisation (sortie de quelques heures, l'opérant reste affectable), **RC** récupération. Seuls P et AUTO peuvent être affectés à un poste.
+- **Terminer l'appel** : bouton du chef une fois tout le monde pointé. Ensuite la liste devient compacte : on touche le nom d'un opérant (ou on le cherche), une fenêtre s'ouvre, on change le code et on confirme. L'admin corrige de la même façon, à tout moment.
 - **Jour de congé** : le jour de repos hebdomadaire de l'opérant (fiche opérant). Ce jour-là, « Reste présent » le pointe C.
 - **Planning** : les codes que l'admin saisit à l'avance dans le calendrier de l'opérant (congé prévu…). L'appel les propose et « Reste présent » les applique.
 - **Site** : site 1 ou 2 de l'opérant.
+- **Sans ligne** : opérant pas encore rattaché à une ligne. Il apparaît dans l'appel de toutes les lignes ; dès qu'un chef le pointe, il disparaît de l'appel des autres lignes ce jour-là.
 - **Matricule de l'opérant** : un nombre, c'est aussi son code.
 - **Rapport de présence** : e-mail envoyé aux admins chaque lundi (semaine précédente) et le 1er du mois (mois précédent), avec graphiques et un Excel joint (Synthèse, Calendrier en couleurs, Par jour). Généré à l'envoi, jamais stocké.
 - **Visa** : la validation d'une fiche. Dans l'app, c'est le bouton « Valider », qui enregistre qui a validé et quand.
@@ -25,7 +27,8 @@
 - **Statut d'une journée** :
   - **Brouillon** (`draft`) : le chef remplit et peut modifier.
   - **Transmise** (`submitted`) : le chef a signé. L'admin valide ou renvoie en brouillon avec un commentaire ; tant qu'elle n'est pas validée, le chef peut aussi la **reprendre** (retour en brouillon) pour la corriger, puis la signer à nouveau.
-  - **Validée** (`validated`) : l'admin a mis son visa ; la journée est verrouillée pour tout le monde. Affichée avec un tampon.
+  - **Validée** (`validated`) : l'admin a mis son visa ; la journée est verrouillée pour le chef. Affichée avec un tampon.
+- **Correction après validation** : l'admin peut encore modifier une journée validée. L'app note qui et quand (« Corrigée après validation par … »), la journée reste validée et redevient « à exporter ».
 - **Matricule** : identifiant de connexion du chef de ligne (et identifiant des opérants).
 - **E-mail de connexion** : identifiant de l'admin, ajouté dans Réglages et confirmé par un lien. Sert aussi à « Mot de passe oublié ».
 - **Désactiver** : un compte ou un opérant désactivé ne peut plus servir mais n'est jamais supprimé (l'historique reste lisible).

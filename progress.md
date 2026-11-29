@@ -69,12 +69,27 @@ Ligne « 2 / Emb », articles « Sidi Ach HV » et « La Goulette HV », 4 opér
 ## Un seul bouton pour ajouter un article (28/11/2026)
 - Onglet Articles : seul « Nouvel article » (en haut) reste ; bouton flottant « + » et « Ajouter un autre article » retirés. La mise en carton reste dans chaque article (pas d'onglet Carton).
 
+## Gestion de stock, architecture, correction après validation (29/11/2026)
+- Nom de l'application : « Gestion de stock » (écran de connexion, titre, PWA, e-mails, nom du fichier Excel). Adresse du site et dépôt inchangés.
+- `architecture.md` : référence complète du projet (rôles, cycle de la journée, tables, modules, écrans, flux, où modifier).
+- L'admin peut corriger une journée validée (appel, articles, chariots, datage, observations, calendrier de l'opérant). Chaque correction note qui et quand ; la journée reste validée et redevient « à exporter » (la purge attend le nouvel export). Encadré sur la journée, colonne « Corrigée après visa » dans l'export. Tests `adminEdit.test.ts`, `presence.test.ts`.
+
+## Correction : tous les opérants dans l'appel (29/11/2026)
+- Cause : l'appel ne montrait que les opérants rattachés à la ligne de la journée ; les profils créés « Sans ligne » (choix par défaut) n'apparaissaient nulle part.
+- Désormais l'appel montre les opérants de la ligne **et** ceux sans ligne ; un opérant sans ligne pointé sur une ligne n'est plus proposé aux autres lignes le même jour (`convex/lib/dayOperators.ts`, test `appel.test.ts`).
+- S'il n'y a qu'une ligne active, elle est choisie d'office dans la fiche opérant et dans l'import.
+
+## Appel : terminer, puis corriger par opérant (29/11/2026)
+- Bouton « Terminer l'appel » (tout le monde pointé, `days.finishAppel`, champ `appelDoneAt`).
+- Une fois l'appel terminé (et toujours pour l'admin) : plus de choix P / A / C / R / AUTO / RC dans la liste ni de grille de chiffres ; une ligne de résumé, une recherche et la liste des noms avec leur code. Toucher un nom ouvre une fenêtre : choisir le code (et le motif), « Enregistrer », puis confirmer le changement.
+- Le chef corrige jusqu'à la signature ; l'admin à tout moment (même après validation).
+
 ## À faire ensuite
 - Production : avant de pousser, vérifier qu'aucun pointage « retard » n'existe (sinon le déploiement du schéma échoue) et que les opérants ont un matricule numérique (les « Test » T001 à T004 ne pourront plus être modifiés).
 - Rapports : l'admin doit confirmer son e-mail (Plus → E-mail de connexion) pour les recevoir ; sans domaine vérifié chez Resend, l'envoi ne marche que vers l'adresse du compte Resend.
 - Admin : ajouter son e-mail (Réglages → E-mail de connexion, adresse du compte Resend) et tester « Mot de passe oublié » de bout en bout.
 - Avant l'usage réel : changer le mot de passe admin, désactiver `chef1` et les opérants « Test », créer les vrais chefs et importer la vraie liste des opérants.
-- Resend : vérifier un domaine (ex. celui de BK Food) pour envoyer à n'importe quelle adresse, puis `npx convex env set --prod AUTH_EMAIL_FROM "Gestion Thon <no-reply@domaine>"`.
+- Resend : vérifier un domaine (ex. celui de BK Food) pour envoyer à n'importe quelle adresse, puis `npx convex env set --prod AUTH_EMAIL_FROM "Gestion de stock <no-reply@domaine>"`.
 - Si la clé Resend est régénérée : `npx convex env set [--prod] RESEND_API_KEY …` (dev et prod).
 - Hébergement : l'offre gratuite Hobby de Vercel est réservée à l'usage non commercial ; prévoir Vercel Pro ou Cloudflare Pages / Netlify.
 - Remplacer le logo (`public/favicon.svg`) par celui de BK Food si souhaité, puis `npm run generate-pwa-assets`.

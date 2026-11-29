@@ -1,54 +1,51 @@
 import { useState } from "react";
-import { useMutation } from "convex/react";
-import { Search } from "lucide-react";
+import { useMutation, useQuery } from "convex/react";
+import { CheckCircle2, Search } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
-import type { Id } from "../../../convex/_generated/dataModel";
-import { Button, Dot, Empty, Input, cx, useRunner } from "../../components/ui";
+import type { Doc, Id } from "../../../convex/_generated/dataModel";
+import { Button, Empty, Input, useConfirm, useRunner } from "../../components/ui";
 import type { DayData } from "./types";
+import { countByStatus, isWorking, type AttendanceStatus } from "../../../convex/lib/attendance";
+import { AttendanceSummary } from "./AttendancePicker";
+import { AppelEntry } from "./appel/AppelEntry";
+import { AppelList } from "./appel/AppelList";
+import { AttendanceSheet } from "./appel/AttendanceSheet";
 
-import { ATTENDANCE_INFO, WEEKDAYS, countByStatus, defaultStatus, isWorking, weekdayOf, type AttendanceStatus } from "../../../convex/lib/attendance";
-import { AttendancePicker, motifPlaceholder } from "./AttendancePicker";
-
+/**
+ * Appel. Chef : saisie directe dans la liste, puis « Terminer l'appel ».
+ * Ensuite (et toujours pour l'admin) : liste compacte, on touche un nom (ou on le cherche)
+ * pour ouvrir une fenêtre, changer le code et confirmer.
+ */
 export function AppelTab({ data }: { data: DayData }) {
   const setAttendance = useMutation(api.days.setAttendance);
   const markAll = useMutation(api.days.markAllPresent);
+  const finish = useMutation(api.days.finishAppel);
+  const me = useQuery(api.users.me);
+  const confirm = useConfirm();
   const { run, busy } = useRunner();
   const [filter, setFilter] = useState("");
-  const byOp = new Map(data.attendance.map((a) => [a.operatorId, a]));
+  const [picked, setPicked] = useState<Doc<"operators"> | null>(null);
   const { canEdit } = data;
   const dayId = data.day._id;
+  const isAdmin = me?.role === "admin";
+  const compact = isAdmin || !!data.day.appelDoneAt || !canEdit;
 
   const counts = countByStatus(data.attendance);
   const working = data.attendance.filter((a) => isWorking(a.status)).length;
-  const off = counts.conge + counts.repos + counts.recuperation;
-  const planned = new Map(data.planned.map((p) => [p.operatorId, p]));
-  const weekday = weekdayOf(data.day.date);
   const missing = data.operators.length - data.attendance.length;
 
-  const ops = data.operators.filter((o) => {
-    const f = filter.trim().toLowerCase();
-    return !f || o.fullName.toLowerCase().includes(f) || o.matricule.includes(f);
-  });
+  const f = filter.trim().toLowerCase();
+  const ops = data.operators.filter((o) => !f || o.fullName.toLowerCase().includes(f) || o.matricule.includes(f));
+  const set = (operatorId: Id<"operators">, status: AttendanceStatus, motif?: string) => void run(() => setAttendance({ dayId, operatorId, status, motif }));
 
-  const set = (operatorId: Id<"operators">, status: AttendanceStatus, motif?: string) => run(() => setAttendance({ dayId, operatorId, status, motif }));
-
-  if (data.operators.length === 0) return <Empty>Aucun opérant sur cette ligne. L'administrateur doit les ajouter</Empty>;
-
-  const stat = (label: string, n: number, tone: "ok" | "warn" | "bad" | "neutral") => (
-    <div className="px-3 py-3">
-      <p className="text-2xl font-medium leading-8 text-fg">{n}</p>
-      <p className="flex items-center gap-1.5 text-xs text-fg3"><Dot tone={tone} />{label}</p>
-    </div>
-  );
+  if (data.operators.length === 0) return <Empty>Aucun opérant pour cette ligne. L'administrateur doit les ajouter</Empty>;
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-4 divide-x divide-line rounded-[14px] border border-line bg-card">
-        {stat("Présents", working, "ok")}
-        {stat("Absents", counts.absent, "bad")}
-        {stat("Congés, repos", off, "neutral")}
-        {stat("À pointer", missing, "neutral")}
-      </div>
+      <p className="rounded-[14px] border border-line bg-card px-4 py-3 font-mono text-sm text-fg2">
+        {working}/{data.operators.length} au travail · <AttendanceSummary counts={counts} />
+        {missing > 0 && <span className="text-warn"> · {missing} à pointer</span>}
+      </p>
 
       <div className="flex gap-2">
         <div className="relative flex-1">
@@ -62,40 +59,29 @@ export function AppelTab({ data }: { data: DayData }) {
         )}
       </div>
 
-      <ul className="space-y-2">
-        {ops.map((o) => {
-          const a = byOp.get(o._id);
-          const plan = planned.get(o._id);
-          const proposed = defaultStatus(data.day.date, o.dayOff, plan?.status);
-          const hint = !a && proposed !== "present"
-            ? plan
-              ? `Prévu par l'administrateur : ${ATTENDANCE_INFO[plan.status].label}${plan.motif ? ` (${plan.motif})` : ""}`
-              : `Jour de congé (${WEEKDAYS[weekday].toLowerCase()})`
-            : null;
-          return (
-            <li key={o._id} className={cx("rounded-[14px] border bg-card p-3", a ? "border-line" : "border-warn/40")}>
-              <div className="mb-2 flex items-baseline justify-between gap-2 px-1">
-                <p className="truncate text-[15px] font-medium text-fg">{o.fullName}</p>
-                <p className="shrink-0 font-mono text-xs text-fg3">{o.matricule}</p>
-              </div>
-              {hint && <p className="mb-2 px-1 text-xs text-fg2">{hint}</p>}
-              <AttendancePicker label={`Présence de ${o.fullName}`} value={a?.status} disabled={!canEdit} onChange={(s) => void set(o._id, s, a?.motif)} />
-              {a && a.status !== "present" && (
-                <Input
-                  key={a.status}
-                  className="mt-2"
-                  placeholder={motifPlaceholder(a.status)}
-                  defaultValue={a.motif ?? ""}
-                  disabled={!canEdit}
-                  onBlur={(e) => {
-                    if (e.target.value !== (a.motif ?? "")) void set(o._id, a.status, e.target.value);
-                  }}
-                />
-              )}
-            </li>
-          );
-        })}
-      </ul>
+      {compact ? (
+        <>
+          {canEdit && <p className="text-xs text-fg3">Touchez un nom pour modifier sa présence.</p>}
+          <AppelList ops={ops} data={data} onPick={setPicked} />
+        </>
+      ) : (
+        <>
+          <AppelEntry ops={ops} data={data} set={set} />
+          <Button
+            block
+            disabled={busy || missing > 0}
+            onClick={async () => {
+              if (await confirm("Terminer l'appel ? Ensuite, une présence se modifie en touchant le nom de l'opérant.", { okLabel: "Terminer" }))
+                void run(() => finish({ dayId }), "Appel terminé");
+            }}
+          >
+            <CheckCircle2 size={18} strokeWidth={1.5} aria-hidden />
+            {missing > 0 ? `Terminer l'appel (${missing} à pointer)` : "Terminer l'appel"}
+          </Button>
+        </>
+      )}
+
+      {picked && <AttendanceSheet dayId={dayId} op={picked} current={data.attendance.find((a) => a.operatorId === picked._id)} onClose={() => setPicked(null)} />}
     </div>
   );
 }

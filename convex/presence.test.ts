@@ -69,7 +69,7 @@ describe("codes de présence", () => {
     await t.mutation(api.presence.setDay, { operatorId: ids.op2, date: "2026-11-30", status: "conge" });
     const cal = await t.query(api.presence.calendar, { operatorId: ids.op2, month: "2026-11" });
     expect(cal).toEqual([
-      expect.objectContaining({ date: "2026-11-27", status: "absent", source: "appel", locked: false }),
+      expect.objectContaining({ date: "2026-11-27", status: "absent", source: "appel", validated: false }),
       expect.objectContaining({ date: "2026-11-30", status: "conge", source: "planning" }),
     ]);
 
@@ -77,8 +77,12 @@ describe("codes de présence", () => {
     await t.mutation(api.presence.setDay, { operatorId: ids.op2, date: "2026-11-30", status: null });
     expect(await t.query(api.presence.calendar, { operatorId: ids.op2, month: "2026-11" })).toHaveLength(1);
 
-    // Journée validée : verrouillée, même pour l'admin.
-    await t.run((ctx) => ctx.db.patch(ids.dayId, { status: "validated" }));
-    await expect(t.mutation(api.presence.setDay, { operatorId: ids.op2, date: "2026-11-27", status: "present" })).rejects.toThrow(/validée/);
+    // Journée validée : l'admin corrige encore, la correction est tracée et la journée redevient à exporter.
+    await t.run((ctx) => ctx.db.patch(ids.dayId, { status: "validated", exportedAt: 1 }));
+    await t.mutation(api.presence.setDay, { operatorId: ids.op2, date: "2026-11-27", status: "present" });
+    const fixed = await t.query(api.days.get, { dayId: ids.dayId });
+    expect(fixed.attendance.find((a) => a.operatorId === ids.op2)).toMatchObject({ status: "present" });
+    expect(fixed.day.editedAfterValidationAt).toBeTypeOf("number");
+    expect(fixed.day.exportedAt).toBeUndefined();
   });
 });

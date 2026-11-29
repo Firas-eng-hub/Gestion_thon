@@ -1,4 +1,4 @@
-# Design — Gestion Thon : direction « Atelier »
+# Design — Gestion de stock : direction « Atelier »
 
 Référence visuelle de toute l'application. Les valeurs vivent dans `src/index.css` (`@theme`) ; ce document explique quand s'en servir.
 
@@ -34,7 +34,7 @@ Un seul accent. Pas de dégradé, pas de lueur, pas de couleur de fond vive.
 - Bordures fines (`line`) plutôt qu'ombres. Ombre seulement sur l'option choisie d'un `Segmented`.
 
 ## Le filet or
-Un filet `gold` de 1 px × 32 px, sous « Gestion Thon » sur l'écran de connexion, sous chaque titre de page (`PageTitle`).
+Un filet `gold` de 1 px × 32 px, sous « Gestion de stock » sur l'écran de connexion, sous chaque titre de page (`PageTitle`).
 
 ## Logo BK Food
 - Fichiers d'origine (bkfood.com.tn) : `src/assets/bkfood/mark.svg` (poisson dans son disque) ; tracés complets dans `components/brand/logoPaths.ts`.

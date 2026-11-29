@@ -19,6 +19,7 @@ import type * as lib_auth from "../lib/auth.js";
 import type * as lib_busy from "../lib/busy.js";
 import type * as lib_dates from "../lib/dates.js";
 import type * as lib_dayAccess from "../lib/dayAccess.js";
+import type * as lib_dayOperators from "../lib/dayOperators.js";
 import type * as lib_metrics from "../lib/metrics.js";
 import type * as lib_reportStats from "../lib/reportStats.js";
 import type * as operators from "../operators.js";
@@ -52,6 +53,7 @@ declare const fullApi: ApiFromModules<{
   "lib/busy": typeof lib_busy;
   "lib/dates": typeof lib_dates;
   "lib/dayAccess": typeof lib_dayAccess;
+  "lib/dayOperators": typeof lib_dayOperators;
   "lib/metrics": typeof lib_metrics;
   "lib/reportStats": typeof lib_reportStats;
   operators: typeof operators;

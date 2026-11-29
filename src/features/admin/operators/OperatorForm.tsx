@@ -9,6 +9,12 @@ const DAY_OFF_NONE = "";
 /** Lundi en premier, comme sur le planning de l'atelier. */
 const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
 
+/** Une seule ligne active : proposée d'office pour un nouvel opérant. */
+const onlyLine = (lines: Doc<"lines">[]) => {
+  const active = lines.filter((l) => l.active);
+  return active.length === 1 ? active[0]._id : "";
+};
+
 export function OperatorForm({ op, lines, onDone }: { op: Doc<"operators"> | null; lines: Doc<"lines">[]; onDone: () => void }) {
   const save = useMutation(api.operators.save);
   const { run, busy } = useRunner();
@@ -16,7 +22,7 @@ export function OperatorForm({ op, lines, onDone }: { op: Doc<"operators"> | nul
   const [fullName, setFullName] = useState(op?.fullName ?? "");
   const [site, setSite] = useState<"1" | "2" | undefined>(op?.site === "1" || op?.site === "2" ? op.site : undefined);
   const [dayOff, setDayOff] = useState(op?.dayOff !== undefined ? String(op.dayOff) : DAY_OFF_NONE);
-  const [lineId, setLineId] = useState<string>(op?.lineId ?? "");
+  const [lineId, setLineId] = useState<string>(op ? (op.lineId ?? "") : onlyLine(lines));
   const [active, setActive] = useState(op?.active ?? true);
 
   async function submit() {
@@ -47,7 +53,7 @@ export function OperatorForm({ op, lines, onDone }: { op: Doc<"operators"> | nul
         <p className="mb-1.5 text-sm text-fg2">Site</p>
         <Segmented label="Site" value={site} onChange={setSite} options={[{ value: "1", label: "Site 1" }, { value: "2", label: "Site 2" }]} />
       </div>
-      <Field label="Ligne" hint="Changer la ligne mute l'opérant : il apparaîtra dans l'appel de la nouvelle ligne.">
+      <Field label="Ligne" hint="L'opérant apparaît dans l'appel de sa ligne. Sans ligne, il apparaît dans l'appel de toutes les lignes jusqu'à ce qu'un chef le pointe.">
         <Select value={lineId} onChange={(e) => setLineId(e.target.value)}>
           <option value="">— Sans ligne —</option>
           {lines.filter((l) => l.active || l._id === lineId).map((l) => <option key={l._id} value={l._id}>Ligne {l.site} / {l.name}</option>)}

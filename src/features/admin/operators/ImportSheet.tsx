@@ -10,7 +10,10 @@ export function ImportSheet({ lines, onClose }: { lines: Doc<"lines">[]; onClose
   const toast = useToast();
   const { run, busy } = useRunner();
   const [text, setText] = useState("");
-  const [lineId, setLineId] = useState("");
+  const [lineId, setLineId] = useState(() => {
+    const active = lines.filter((l) => l.active);
+    return active.length === 1 ? active[0]._id : "";
+  });
   const rows = text
     .split(/\r?\n/)
     .map((l) => l.trim())

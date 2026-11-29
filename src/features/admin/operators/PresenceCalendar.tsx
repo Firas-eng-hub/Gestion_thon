@@ -103,22 +103,22 @@ export function PresenceCalendar({ op }: { op: Doc<"operators"> }) {
           <div className="flex items-baseline justify-between gap-2">
             <p className="text-sm font-medium first-letter:uppercase text-fg">{fmtDate(selected, { weekday: "long", day: "numeric", month: "long" })}</p>
             <p className="text-xs text-fg3">
-              {sel?.locked ? "Journée validée, verrouillée" : sel?.source === "appel" ? "Pointé dans l'appel" : sel ? "Planning" : "Pas de pointage"}
+              {sel?.validated ? "Journée validée, correction tracée" : sel?.source === "appel" ? "Pointé dans l'appel" : sel ? "Planning" : "Pas de pointage"}
             </p>
           </div>
-          <AttendancePicker label="Code du jour" value={sel?.status} disabled={busy || sel?.locked} onChange={(s) => void pick(s, sel?.motif)} />
+          <AttendancePicker label="Code du jour" value={sel?.status} disabled={busy} onChange={(s) => void pick(s, sel?.motif)} />
           {sel && sel.status !== "present" && (
             <Input
               key={`${selected}-${sel.status}`}
               placeholder={motifPlaceholder(sel.status)}
               defaultValue={sel.motif ?? ""}
-              disabled={busy || sel.locked}
+              disabled={busy}
               onBlur={(e) => {
                 if (e.target.value !== (sel.motif ?? "")) void pick(sel.status, e.target.value);
               }}
             />
           )}
-          {sel && !sel.locked && (
+          {sel && !sel.validated && (
             <Button size="sm" variant="secondary" disabled={busy} onClick={() => void pick(null)}>
               Effacer
             </Button>

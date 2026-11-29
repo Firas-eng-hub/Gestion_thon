@@ -45,7 +45,7 @@ export const {
     apiKey: env.RESEND_API_KEY ?? "",
     // Sans domaine vérifié chez Resend, seul onboarding@resend.dev est accepté,
     // et uniquement vers l'adresse du compte Resend.
-    from: env.AUTH_EMAIL_FROM ?? "Gestion Thon <onboarding@resend.dev>",
+    from: env.AUTH_EMAIL_FROM ?? "Gestion de stock <onboarding@resend.dev>",
   },
   urls: {
     signUp: `${siteUrl}/`, // inscription publique désactivée

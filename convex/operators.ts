@@ -3,7 +3,7 @@ import { mutation, query, type MutationCtx } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
 import { requireAdmin, requireUser } from "./lib/auth";
 
-/** Admin : tous les opérants. Chef : les opérants actifs de sa ligne. */
+/** Admin : tous les opérants. Chef : les opérants actifs de sa ligne et ceux sans ligne. */
 export const list = query({
   args: { includeInactive: v.optional(v.boolean()) },
   handler: async (ctx, { includeInactive }) => {
@@ -13,9 +13,11 @@ export const list = query({
       ops = await ctx.db.query("operators").collect();
       if (!includeInactive) ops = ops.filter((o) => o.active);
     } else {
-      ops = (await ctx.db.query("operators").withIndex("by_line", (q) => q.eq("lineId", user.lineId)).collect()).filter(
-        (o) => o.active,
-      );
+      const [mine, none] = await Promise.all([
+        ctx.db.query("operators").withIndex("by_line", (q) => q.eq("lineId", user.lineId)).collect(),
+        ctx.db.query("operators").withIndex("by_line", (q) => q.eq("lineId", undefined)).collect(),
+      ]);
+      ops = [...mine, ...none].filter((o) => o.active);
     }
     return ops.sort((a, b) => a.fullName.localeCompare(b.fullName, "fr"));
   },

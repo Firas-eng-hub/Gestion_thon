@@ -4,7 +4,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { requireAdmin } from "./lib/auth";
 import { isWorking } from "./lib/attendance";
 import { vAttendance } from "./schema";
-import { dropAssignments } from "./lib/dayAccess";
+import { dropAssignments, markValidatedEdit } from "./lib/dayAccess";
 
 /* ------------------------------------------------------------------ */
 /* Calendrier de présence (admin)                                      */
@@ -39,11 +39,11 @@ export const calendar = query({
         .withIndex("by_operator_date", (q) => q.eq("operatorId", operatorId).gte("date", from).lte("date", to))
         .take(62),
     ]);
-    const days: Record<string, { status: Doc<"attendance">["status"]; motif?: string; source: "appel" | "planning"; locked: boolean }> = {};
-    for (const p of planned) days[p.date] = { status: p.status, motif: p.motif, source: "planning", locked: false };
+    const days: Record<string, { status: Doc<"attendance">["status"]; motif?: string; source: "appel" | "planning"; validated: boolean }> = {};
+    for (const p of planned) days[p.date] = { status: p.status, motif: p.motif, source: "planning", validated: false };
     for (const { a, day } of att) {
       if (day.date < from || day.date > to) continue;
-      days[day.date] = { status: a.status, motif: a.motif, source: "appel", locked: day.status === "validated" };
+      days[day.date] = { status: a.status, motif: a.motif, source: "appel", validated: day.status === "validated" };
     }
     // Clés de date (YYYY-MM-DD) : ASCII, renvoyées en liste.
     return Object.entries(days)
@@ -55,7 +55,7 @@ export const calendar = query({
 /**
  * Admin : fixe le code d'un jour (status = null efface).
  * Enregistré dans le planning ; si le chef a déjà pointé ce jour, son appel est corrigé aussi
- * (sauf journée validée, verrouillée pour tout le monde).
+ * (journée validée comprise : la correction est tracée sur la journée).
  */
 export const setDay = mutation({
   args: {
@@ -65,15 +65,12 @@ export const setDay = mutation({
     motif: v.optional(v.string()),
   },
   handler: async (ctx, { operatorId, date, status, motif }) => {
-    await requireAdmin(ctx);
+    const admin = await requireAdmin(ctx);
     if (!isDate(date)) throw new ConvexError("Date invalide.");
     if (!(await ctx.db.get(operatorId))) throw new ConvexError("Opérant introuvable.");
     const cleanMotif = status === null || status === "present" ? undefined : motif?.trim() || undefined;
 
     const sameDay = (await attendanceWithDays(ctx, operatorId)).filter(({ day }) => day.date === date);
-    if (sameDay.some(({ day }) => day.status === "validated")) {
-      throw new ConvexError("Journée validée : la présence de ce jour n'est plus modifiable.");
-    }
 
     const plan = await ctx.db
       .query("plannedAttendance")
@@ -88,6 +85,7 @@ export const setDay = mutation({
     }
 
     for (const { a, day } of sameDay) {
+      await markValidatedEdit(ctx, day, admin);
       if (status === null) {
         await ctx.db.delete(a._id);
         await dropAssignments(ctx, day._id, operatorId);

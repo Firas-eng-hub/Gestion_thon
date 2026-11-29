@@ -34,7 +34,7 @@ export function ExportPage() {
           ],
         };
       });
-      const fileName = `gestion-thon_${from}_au_${to}.xlsx`;
+      const fileName = `gestion-de-stock_${from}_au_${to}.xlsx`;
       await writeXlsxFile(sheets).toFile(fileName);
       await markExported({ dayIds: res.dayIds });
       setLast(`${res.dayIds.length} journée(s) exportée(s) dans ${fileName}`);

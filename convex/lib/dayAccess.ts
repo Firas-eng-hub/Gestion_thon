@@ -1,6 +1,6 @@
 import { ConvexError } from "convex/values";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
-import type { Id } from "../_generated/dataModel";
+import type { Doc, Id } from "../_generated/dataModel";
 import { requireUser } from "./auth";
 import { isValidTime } from "./metrics";
 
@@ -22,13 +22,25 @@ export async function loadReadableDay(ctx: Ctx, dayId: Id<"productionDays">) {
 /**
  * Écriture :
  * - chef : sa ligne, statut brouillon uniquement ;
- * - admin : tant que la journée n'est pas validée.
+ * - admin : toujours, y compris après la validation (correction tracée, voir markValidatedEdit).
  */
 export async function loadEditableDay(ctx: MutationCtx, dayId: Id<"productionDays">) {
   const { user, day } = await loadReadableDay(ctx, dayId);
-  if (day.status === "validated") throw new ConvexError("Journée validée : elle n'est plus modifiable.");
-  if (user.role === "chef" && day.status !== "draft") throw new ConvexError("Journée déjà transmise à l'administrateur.");
+  if (user.role === "chef") {
+    if (day.status === "validated") throw new ConvexError("Journée validée : elle n'est plus modifiable.");
+    if (day.status !== "draft") throw new ConvexError("Journée déjà transmise à l'administrateur.");
+  }
+  await markValidatedEdit(ctx, day, user);
   return { user, day };
+}
+
+/**
+ * Correction d'une journée validée par l'admin : on note qui et quand, et la journée
+ * redevient « non exportée » pour que la purge attende un nouvel export à jour.
+ */
+export async function markValidatedEdit(ctx: MutationCtx, day: Doc<"productionDays">, user: Doc<"users">) {
+  if (day.status !== "validated") return;
+  await ctx.db.patch(day._id, { editedAfterValidationAt: Date.now(), editedAfterValidationBy: user._id, exportedAt: undefined });
 }
 
 export async function loadEditableRun(ctx: MutationCtx, runId: Id<"articleRuns">) {

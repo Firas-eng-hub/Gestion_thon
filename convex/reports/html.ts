@@ -90,7 +90,7 @@ export function reportHtml(r: PresenceReport): string {
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><style>${EMAIL_CSS}</style></head><body style="margin:0;background:#f3f1ec;font-family:Arial,Helvetica,sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f1ec"><tr><td align="center" style="padding:16px 8px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;background:#fbfaf7;border:1px solid #e3e0d8;border-radius:14px">
-<tr><td style="padding:24px 24px 0"><div style="font-size:12px;color:#656873">Gestion Thon · BK Food</div><h1 style="margin:4px 0 2px;font:600 22px Georgia,serif;color:#1a1f2b">${reportTitle(r)}</h1><div style="width:32px;height:2px;background:#b8945f;margin:8px 0"></div><div style="font-size:14px;color:#4a4f5c">${periodLabel(r)}</div></td></tr>
+<tr><td style="padding:24px 24px 0"><div style="font-size:12px;color:#656873">Gestion de stock · BK Food</div><h1 style="margin:4px 0 2px;font:600 22px Georgia,serif;color:#1a1f2b">${reportTitle(r)}</h1><div style="width:32px;height:2px;background:#b8945f;margin:8px 0"></div><div style="font-size:14px;color:#4a4f5c">${periodLabel(r)}</div></td></tr>
 ${body}
 <tr><td style="padding:22px 24px 24px;font-size:12px;line-height:1.5;color:#656873">Le fichier Excel joint contient le détail jour par jour : synthèse, calendrier en couleurs et totaux par jour.<br>Ce rapport est généré à l'envoi : aucun fichier n'est conservé sur le serveur.</td></tr>
 </table></td></tr></table></body></html>`;
