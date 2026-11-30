@@ -122,7 +122,7 @@ src/
       RecapTab                         observations, visas, signer / valider / renvoyer
       ValidatedNotice                  encadré de correction après validation
       ChefToday, ChefHistory           écrans du chef
-    admin/                   DaysList, Operators (+ operators/), Accounts, AdminEmail, Referentiel
+    admin/                   DaysList, Operators (+ operators/ : fiche, import Excel avec parseOperators), Accounts, AdminEmail, Referentiel
     dashboard/Dashboard.tsx  graphiques recharts (chargé à la demande)
     export/                  ExportPage (Excel), ReportsCard (rapports)
 ```
@@ -154,4 +154,4 @@ Après un nouveau module Convex : `npx convex codegen`. Avant de pousser : `npm 
 
 ## 9. Tests
 
-Vitest + `convex-test` (`npm test`) : `lib/metrics.test.ts` (formules), `dashboard.test.ts`, `presence.test.ts` (calendrier, correction d'une journée validée), `runs.test.ts` (un opérant par article en cours, reprise), `adminEdit.test.ts` (correction après validation), `appel.test.ts` (opérants de l'appel), `reports.test.ts` (taille de l'e-mail).
+Vitest + `convex-test` (`npm test`) : `lib/metrics.test.ts` (formules), `dashboard.test.ts`, `presence.test.ts` (calendrier, correction d'une journée validée), `runs.test.ts` (un opérant par article en cours, reprise), `adminEdit.test.ts` (correction après validation), `appel.test.ts` (opérants de l'appel), `src/features/admin/operators/parseOperators.test.ts` (import Excel), `reports.test.ts` (taille de l'e-mail).

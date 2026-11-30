@@ -26,7 +26,7 @@ export function DayPage({ dayId: dayIdProp, isAdmin }: { dayId?: Id<"productionD
   if (data === undefined || me === undefined) return <Spinner />;
   const admin = isAdmin ?? me?.role === "admin";
   const { day, line } = data;
-  const missing = data.operators.length - data.attendance.length;
+  const missing = data.toPoint;
   const runs = data.runs.length;
   const runsWithout = (key: "entries" | "controls") => data.runs.filter((r) => r[key].length === 0).length;
   const total = (key: "entries" | "controls") => data.runs.reduce((n, r) => n + r[key].length, 0);
@@ -67,7 +67,7 @@ export function DayPage({ dayId: dayIdProp, isAdmin }: { dayId?: Id<"productionD
         <DayHome
           onChoose={setSection}
           choices={[
-            { id: "appel", label: "Appel", icon: ClipboardCheck, detail: `${data.attendance.length}/${data.operators.length} pointés`, done: data.operators.length > 0 && !missing, todo: missing > 0 },
+            { id: "appel", label: "Appel", icon: ClipboardCheck, detail: `${data.requiredIds.length - missing}/${data.requiredIds.length} pointés`, done: data.requiredIds.length > 0 && !missing, todo: missing > 0 },
             { id: "prod", label: "Production", icon: Package, detail: runs ? `${runs} article(s) · ${total("entries")} chariot(s)` : "Aucun article", done: signed },
           ]}
         />

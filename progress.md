@@ -84,6 +84,15 @@ Ligne « 2 / Emb », articles « Sidi Ach HV » et « La Goulette HV », 4 opér
 - Une fois l'appel terminé (et toujours pour l'admin) : plus de choix P / A / C / R / AUTO / RC dans la liste ni de grille de chiffres ; une ligne de résumé, une recherche et la liste des noms avec leur code. Toucher un nom ouvre une fenêtre : choisir le code (et le motif), « Enregistrer », puis confirmer le changement.
 - Le chef corrige jusqu'à la signature ; l'admin à tout moment (même après validation).
 
+## Import des opérants depuis Excel (29/11/2026)
+- Avant, seules les lignes « matricule;nom » (matricule en première colonne) étaient comprises ; les autres étaient ignorées (58 opérants importés seulement).
+- Désormais : copier-coller direct d'Excel avec ou sans ligne d'en-tête, matricule dans n'importe quelle colonne (colonne N° d'ordre ignorée), nom et prénom dans deux colonnes, matricules « 6 083 » ou « 6083.0 », séparateurs tabulation / ; / , / espaces, ou fichier CSV. Les lignes refusées sont listées avec la raison, les doublons sont signalés (`operators/parseOperators.ts`, test).
+
+## Tous les opérants visibles sur chaque ligne (30/11/2026)
+- Appel : chaque ligne affiche tous les opérants actifs. En haut, ceux de la ligne (et ceux sans ligne pas encore pointés ailleurs), qui restent seuls obligatoires pour « Reste présent » et « Terminer l'appel ». Dessous, « Autres opérants », à pointer seulement s'ils viennent sur cette ligne. La ligne où chacun est déjà pointé est indiquée (« Pointé sur la ligne B : Présent »).
+- Affectation à un article : tous les opérants sont proposés (recherche par nom ou matricule). Ceux qui ne sont pas pointés sur la journée le sont automatiquement en présent quand on les affecte. Ceux pointés absents sur la journée ne sont pas affectables. La règle « un seul article en cours » reste valable sur toutes les lignes.
+- `days.get` renvoie aussi `requiredIds`, `toPoint` et `elsewhere` (`lib/dayOperators.ts`, test `appel.test.ts`).
+
 ## À faire ensuite
 - Production : avant de pousser, vérifier qu'aucun pointage « retard » n'existe (sinon le déploiement du schéma échoue) et que les opérants ont un matricule numérique (les « Test » T001 à T004 ne pourront plus être modifiés).
 - Rapports : l'admin doit confirmer son e-mail (Plus → E-mail de connexion) pour les recevoir ; sans domaine vérifié chez Resend, l'envoi ne marche que vers l'adresse du compte Resend.

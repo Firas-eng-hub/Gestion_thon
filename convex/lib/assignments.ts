@@ -10,12 +10,17 @@ export type AssignmentInput = { operatorId: Id<"operators">; task: Infer<typeof 
 /**
  * Vérifie que les opérants peuvent être ajoutés à `run` :
  * présents ce jour-là, et pas déjà sur un autre article en cours (toutes lignes).
+ * Un opérant pas encore pointé sur cette journée (autre ligne, renfort) est pointé présent.
  */
 export async function checkAssignable(ctx: MutationCtx, day: Doc<"productionDays">, run: Doc<"articleRuns">, operatorIds: Id<"operators">[]) {
   if (operatorIds.length === 0) return;
   const attendance = await ctx.db.query("attendance").withIndex("by_day", (q) => q.eq("dayId", day._id)).collect();
-  const working = new Set(attendance.filter((a) => isWorking(a.status)).map((a) => a.operatorId));
-  for (const id of operatorIds) if (!working.has(id)) throw new ConvexError("Seuls les opérants présents peuvent être affectés.");
+  const byOp = new Map(attendance.map((a) => [a.operatorId, a.status]));
+  for (const id of operatorIds) {
+    const status = byOp.get(id);
+    if (status === undefined) await ctx.db.insert("attendance", { dayId: day._id, operatorId: id, status: "present" });
+    else if (!isWorking(status)) throw new ConvexError("Seuls les opérants présents peuvent être affectés.");
+  }
   if (run.endTime) return; // article terminé : simple correction de l'historique
   const busy = (await busyOperators(ctx, day.date)).filter((b) => b.runId !== run._id);
   for (const id of operatorIds) {

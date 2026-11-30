@@ -23,7 +23,7 @@ export function RecapTab({ data, isAdmin }: { data: DayData; isAdmin: boolean })
   const opName = new Map(data.operators.map((o) => [o._id, o]));
   const absents = data.attendance.filter((a) => a.status === "absent");
   const notPresent = data.attendance.filter((a) => a.status !== "present");
-  const missing = data.operators.length - data.attendance.length;
+  const missing = data.toPoint;
   const incompleteChecklists = data.runs.filter((r) => Object.values(r.checklist).some((v) => !v));
 
   const signatureSlot = (label: string, signed: boolean, name: string | null, at?: number) => (

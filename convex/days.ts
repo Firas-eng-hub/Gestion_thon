@@ -4,7 +4,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { requireAdmin, requireChef, requireUser } from "./lib/auth";
 import { checkNonNegative, checkTime, dropAssignments, loadEditableDay, loadEditableRun, loadReadableDay } from "./lib/dayAccess";
 import { busyOperators } from "./lib/busy";
-import { dayOperators } from "./lib/dayOperators";
+import { allActiveOperators, dayOperators, pointedElsewhere } from "./lib/dayOperators";
 import { computeMetrics } from "./lib/metrics";
 import { vAttendance, vSupport } from "./schema";
 import { countByStatus, defaultStatus, isWorking, type AttendanceStatus } from "./lib/attendance";
@@ -59,9 +59,10 @@ export const get = query({
     const adminSigner = day.adminSignedBy ? await ctx.db.get(day.adminSignedBy) : null;
     const editor = day.editedAfterValidationBy ? await ctx.db.get(day.editedAfterValidationBy) : null;
 
-    // Opérants de la ligne (et sans ligne) + ceux déjà pointés (même s'ils ont changé de ligne depuis).
-    const lineOps = await dayOperators(ctx, day);
-    const known = new Map(lineOps.map((o) => [o._id, o]));
+    // Tous les opérants actifs (toutes lignes) + ceux déjà pointés (même désactivés depuis).
+    // Seuls ceux de `required` (ligne + sans ligne libres) doivent être pointés.
+    const [required, active, elsewhere] = await Promise.all([dayOperators(ctx, day), allActiveOperators(ctx), pointedElsewhere(ctx, day)]);
+    const known = new Map(active.map((o) => [o._id, o]));
     for (const a of [...attendance, ...assignments]) {
       if (!known.has(a.operatorId)) {
         const op = await ctx.db.get(a.operatorId);
@@ -107,6 +108,10 @@ export const get = query({
       adminSignerName: adminSigner?.fullName ?? null,
       editorName: editor?.fullName ?? null,
       operators,
+      requiredIds: required.map((o) => o._id),
+      toPoint: required.filter((o) => !attendance.some((a) => a.operatorId === o._id)).length,
+      // Pointage du même jour sur les autres lignes.
+      elsewhere: [...elsewhere].map(([operatorId, e]) => ({ operatorId, ...e })),
       attendance,
       planned,
       runs: runsOut,

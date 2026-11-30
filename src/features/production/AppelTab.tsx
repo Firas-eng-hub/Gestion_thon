@@ -32,10 +32,21 @@ export function AppelTab({ data }: { data: DayData }) {
 
   const counts = countByStatus(data.attendance);
   const working = data.attendance.filter((a) => isWorking(a.status)).length;
-  const missing = data.operators.length - data.attendance.length;
+  const missing = data.toPoint;
+  // La ligne (opérants à pointer + ceux déjà pointés ici), puis tous les autres opérants actifs.
+  const required = new Set(data.requiredIds);
+  const pointed = new Set(data.attendance.map((a) => a.operatorId));
+  const isMine = (o: Doc<"operators">) => required.has(o._id) || pointed.has(o._id);
 
   const f = filter.trim().toLowerCase();
   const ops = data.operators.filter((o) => !f || o.fullName.toLowerCase().includes(f) || o.matricule.includes(f));
+  const mine = ops.filter(isMine);
+  const others = ops.filter((o) => !isMine(o));
+  const othersTitle = others.length > 0 && (
+    <h3 className="pt-2 text-sm font-medium text-fg2">
+      Autres opérants <span className="font-normal text-fg3">· à pointer seulement s'ils travaillent sur cette ligne</span>
+    </h3>
+  );
   const set = (operatorId: Id<"operators">, status: AttendanceStatus, motif?: string) => void run(() => setAttendance({ dayId, operatorId, status, motif }));
 
   if (data.operators.length === 0) return <Empty>Aucun opérant pour cette ligne. L'administrateur doit les ajouter</Empty>;
@@ -43,7 +54,7 @@ export function AppelTab({ data }: { data: DayData }) {
   return (
     <div className="space-y-4">
       <p className="rounded-[14px] border border-line bg-card px-4 py-3 font-mono text-sm text-fg2">
-        {working}/{data.operators.length} au travail · <AttendanceSummary counts={counts} />
+        {working} au travail · <AttendanceSummary counts={counts} />
         {missing > 0 && <span className="text-warn"> · {missing} à pointer</span>}
       </p>
 
@@ -62,11 +73,15 @@ export function AppelTab({ data }: { data: DayData }) {
       {compact ? (
         <>
           {canEdit && <p className="text-xs text-fg3">Touchez un nom pour modifier sa présence.</p>}
-          <AppelList ops={ops} data={data} onPick={setPicked} />
+          <AppelList ops={mine} data={data} onPick={setPicked} />
+          {othersTitle}
+          {others.length > 0 && <AppelList ops={others} data={data} onPick={setPicked} optional />}
         </>
       ) : (
         <>
-          <AppelEntry ops={ops} data={data} set={set} />
+          <AppelEntry ops={mine} data={data} set={set} />
+          {othersTitle}
+          {others.length > 0 && <AppelEntry ops={others} data={data} set={set} optional />}
           <Button
             block
             disabled={busy || missing > 0}
