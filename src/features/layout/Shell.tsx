@@ -1,10 +1,10 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { NavLink } from "react-router";
 import { useConvexConnectionState } from "convex/react";
 import { useAuthActions } from "@convex-dev/auth/react";
 import { LogOut, WifiOff, type LucideIcon } from "lucide-react";
 import type { Doc } from "../../../convex/_generated/dataModel";
 import { BrandMark } from "../../components/brand/BrandLogo";
+import { BottomNav } from "./BottomNav";
 
 export type NavItem = { to: string; label: string; icon: LucideIcon; end?: boolean };
 
@@ -41,7 +41,7 @@ function OfflineBanner() {
 export function Shell({ user, nav, children }: { user: Doc<"users"> & { line: Doc<"lines"> | null }; nav: NavItem[]; children: ReactNode }) {
   const { signOut } = useAuthActions();
   return (
-    <div className="min-h-dvh pb-24">
+    <div className="min-h-dvh pb-32">
       <OfflineBanner />
       <header className="border-b border-line bg-card pt-[env(safe-area-inset-top)]">
         <div className="mx-auto flex h-16 max-w-3xl items-center justify-between gap-3 px-4">
@@ -66,23 +66,7 @@ export function Shell({ user, nav, children }: { user: Doc<"users"> & { line: Do
         </div>
       </header>
       <main className="mx-auto max-w-3xl animate-rise px-4 py-6">{children}</main>
-      <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-card pb-[env(safe-area-inset-bottom)]">
-        <div className="mx-auto flex max-w-3xl">
-          {nav.map(({ to, label, icon: Icon, end }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={end}
-              className={({ isActive }) =>
-                `flex h-16 flex-1 flex-col items-center justify-center gap-1 text-xs transition-colors duration-150 ${isActive ? "font-medium text-accent" : "text-fg3 hover:text-fg2"}`
-              }
-            >
-              <Icon size={20} strokeWidth={1.5} aria-hidden />
-              {label}
-            </NavLink>
-          ))}
-        </div>
-      </nav>
+      <BottomNav nav={nav} />
     </div>
   );
 }

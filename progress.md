@@ -139,3 +139,6 @@ Ligne « 2 / Emb », articles « Sidi Ach HV » et « La Goulette HV », 4 opér
 - Le jour de congé hebdomadaire est pointé « C » (congé), comme demandé, et non « R » (repos) : à confirmer.
 - Le temps de l'article (somme des durées des chariots) correspond-il à ce que vous calculez sur papier ?
 - Les e-mails de Resend sont en anglais (« Validate your email address ») : la bibliothèque ne permet pas encore de les traduire.
+
+## Barre d'onglets flottante (01/12/2026)
+- Barre du bas redessinée (`src/features/layout/BottomNav.tsx`) : l'onglet actif monte dans un rond marine et la barre se creuse dessous ; le rond glisse d'un onglet à l'autre. Mêmes icônes lucide, couleurs « Atelier ». Vérifié sur un téléphone simulé (390 px, 5 onglets admin).

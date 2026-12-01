@@ -42,6 +42,9 @@ Un filet `gold` de 1 px × 32 px, sous « Gestion de stock » sur l'écran de co
 - **Partout ailleurs** : logo fixe, `BrandMark` (en-tête de l'app), aucune animation.
 - Icône de l'app : `public/favicon.svg` (disque sur carré marine), puis `npm run generate-pwa-assets`.
 
+## Barre d'onglets
+`BottomNav` (`features/layout/BottomNav.tsx`) : barre flottante `card` aux coins de 20 px, posée à 12 px des bords. L'onglet actif monte dans un rond marine (52 px, icône `card`) et la barre se creuse dessous ; le rond et le creux glissent d'un onglet à l'autre (300 ms, coupé si les animations sont réduites). Seule exception à la règle « bordures plutôt qu'ombres » : un contour d'1 px et une ombre douce en `drop-shadow`, qui suit le creux.
+
 ## Le tampon
 `Stamp`, en marine, uniquement pour les visas et les journées validées.
 
