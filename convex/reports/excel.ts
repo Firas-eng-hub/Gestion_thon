@@ -1,9 +1,15 @@
-import writeXlsxFile from "write-excel-file/universal";
 import type { Cell, Sheet } from "write-excel-file/universal";
 import { ATTENDANCE_INFO, ATTENDANCE_STATUSES } from "../lib/attendance";
 import { REPORT_COLORS, dateStats, operatorStats, totals, type PresenceReport } from "../lib/reportStats";
+import type { Overview } from "../lib/overview";
+import { buildWorkbook, toBase64 } from "../lib/xlsx/build";
+import { frDate } from "../lib/xlsx/dataSheet";
+import { cellRef } from "../lib/xlsx/refs";
+import { presenceBook } from "../lib/xlsx/presenceBook";
+import { productionBook } from "../lib/xlsx/productionBook";
+import { headCell, XL } from "../lib/xlsx/theme";
 
-const head = (value: string): Cell => ({ value, fontWeight: "bold", backgroundColor: "#ece9e2" });
+const head = headCell;
 const ddmm = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
@@ -24,7 +30,7 @@ function summarySheet(r: PresenceReport): Sheet<never> {
   });
   const t = totals(r);
   rows.push([
-    { value: "Total", fontWeight: "bold" },
+    { value: "Total", fontWeight: "bold", textColor: XL.marine, topBorderStyle: "medium", topBorderColor: XL.gold },
     { value: `${t.operators} opérants` },
     { value: undefined },
     { value: undefined },
@@ -35,6 +41,7 @@ function summarySheet(r: PresenceReport): Sheet<never> {
   return {
     sheet: "Synthèse",
     stickyRowsCount: 1,
+    showGridLines: false,
     columns: [{ width: 11 }, { width: 28 }, { width: 6 }, { width: 12 }, ...ATTENDANCE_STATUSES.map(() => ({ width: 7 })), { width: 11 }, { width: 11 }],
     data: [headers.map(head), ...rows],
   };
@@ -78,14 +85,22 @@ function byDateSheet(r: PresenceReport): Sheet<never> {
   };
 }
 
-function toBase64(bytes: Uint8Array): string {
-  let bin = "";
-  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  return btoa(bin);
-}
+export { toBase64 };
 
-/** Le classeur Excel du rapport, encodé en base64 pour la pièce jointe. */
-export async function reportWorkbook(r: PresenceReport): Promise<string> {
-  const blob = await writeXlsxFile([summarySheet(r), calendarSheet(r), byDateSheet(r)]).toBlob();
-  return toBase64(new Uint8Array(await blob.arrayBuffer()));
+/**
+ * Le classeur du rapport, encodé en base64 pour la pièce jointe : feuilles Présence et Production
+ * (indicateurs + graphiques Excel), puis Synthèse, Calendrier, Par jour et les données des graphiques.
+ */
+export async function reportWorkbook(r: PresenceReport, production?: Overview): Promise<string> {
+  const subtitle = `${r.kind === "weekly" ? "Semaine" : "Mois"} du ${frDate(r.from)} au ${frDate(r.to)}`;
+  const pres = presenceBook(r, subtitle);
+  const prod = production ? productionBook(production, { dash: "Production", data: "Données production" }, subtitle) : null;
+  const summary = summarySheet(r);
+  const rateCol = ATTENDANCE_STATUSES.length + 6;
+  const rateVisual = r.operators.length
+    ? [{ kind: "scale" as const, sqref: `${cellRef(2, rateCol)}:${cellRef(r.operators.length + 1, rateCol)}`, low: "#f3c6c1", high: "#dcefe3" }]
+    : [];
+  const sheets = [pres.sheets[0], ...(prod ? [prod.sheets[0]] : []), summary, calendarSheet(r), byDateSheet(r), pres.sheets[1], ...(prod ? [prod.sheets[1]] : [])];
+  const extras = [pres.extras[0], ...(prod ? [prod.extras[0]] : []), { visuals: rateVisual }, {}, {}, pres.extras[1], ...(prod ? [prod.extras[1]] : [])];
+  return toBase64(await buildWorkbook(sheets, extras));
 }

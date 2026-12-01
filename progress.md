@@ -1,6 +1,6 @@
 # Avancement
 
-Dernière mise à jour : 2026-11-28
+Dernière mise à jour : 2026-12-01
 
 ## Étapes
 - [x] Scaffold Vite + React 19 + TypeScript + PWA, git initialisé
@@ -92,6 +92,28 @@ Ligne « 2 / Emb », articles « Sidi Ach HV » et « La Goulette HV », 4 opér
 - Appel : chaque ligne affiche tous les opérants actifs. En haut, ceux de la ligne (et ceux sans ligne pas encore pointés ailleurs), qui restent seuls obligatoires pour « Reste présent » et « Terminer l'appel ». Dessous, « Autres opérants », à pointer seulement s'ils viennent sur cette ligne. La ligne où chacun est déjà pointé est indiquée (« Pointé sur la ligne B : Présent »).
 - Affectation à un article : tous les opérants sont proposés (recherche par nom ou matricule). Ceux qui ne sont pas pointés sur la journée le sont automatiquement en présent quand on les affecte. Ceux pointés absents sur la journée ne sont pas affectables. La règle « un seul article en cours » reste valable sur toutes les lignes.
 - `days.get` renvoie aussi `requiredIds`, `toPoint` et `elsewhere` (`lib/dayOperators.ts`, test `appel.test.ts`).
+
+
+## Historique conservé et export de secours (01/12/2026)
+- Offre gratuite de Convex : la base ne grossit pas avec le temps. Seules les journées de moins de 30 jours (ou pas encore exportées) gardent leur détail.
+- **Résumé de journée** (table `dailyStats`, ≈ 1 Ko par ligne et par jour, gardé sans limite) : la purge l'enregistre juste avant de supprimer une journée (`convex/lib/daySummary.ts`). Le tableau de bord additionne les journées encore présentes (calculées depuis le détail) et les résumés des journées purgées (`convex/lib/overview.ts`) : mêmes chiffres avant et après la purge. Nouvelles périodes « 3 mois » et « 1 an ». Sommes additionnables `Totals` / `metricsFromTotals` dans `lib/metrics.ts`.
+- **Export de secours** (`convex/backup.ts`, cron 01:30 heure de Tunis, avant la purge) : une journée de plus de 30 jours jamais exportée part en Excel (mêmes feuilles que l'export manuel) par e-mail aux admins à e-mail confirmé, est marquée exportée, puis la purge la supprime. Sans destinataire ou si Resend refuse l'envoi, rien n'est marqué et la journée reste en base. 31 journées au plus par e-mail, la suite part dans la foulée.
+- Feuilles de l'export déplacées dans `convex/lib/exportSheets.ts`, mise en forme Excel partagée navigateur / serveur dans `convex/lib/excelSheets.ts`.
+- Test `convex/backup.test.ts` (31 tests au total) ; typage, lint et build OK. Envoi réel de l'e-mail de secours pas encore vérifié.
+
+## Excel avec graphiques (01/12/2026)
+- Tous les Excel (export manuel, export de secours, rapports hebdo / mensuel) ouvrent sur une feuille **tableau de bord** : bandeau marine, filet or, tuiles d'indicateurs, puis des **graphiques Excel natifs** (barres, courbes, anneaux, secteurs) liés à une feuille « Données … » (tableaux avec barres de données et échelles de couleurs).
+- Export : cartons, cadence, déchets % par jour, présents/absents, cartons par article, déchets par type, appel, cartons par heure, postes R/S/P, checklist, lignes. Fiches détaillées : en-têtes marine, lignes alternées, codes de présence et statuts colorés, barres de données sur cartons et cadence.
+- Rapport hebdo / mensuel : feuille **Présence** (pointages par jour, taux de présence par jour, répartition, opérants les plus absents, présence par ligne) et, nouveau, feuille **Production** de la période (mêmes chiffres que le tableau de bord, journées purgées comprises). L'e-mail HTML ne change pas.
+- write-excel-file ne fait pas de graphiques : `convex/lib/xlsx/inject.ts` ajoute au fichier les parties DrawingML (graphiques avec valeurs en cache) et les règles de mise en forme conditionnelle. Dépendance directe `fflate`.
+- Vérifié : XML de chaque partie bien formé, test dans `backup.test.ts`, rendu contrôlé dans LibreOffice (conversion PDF d'un export et d'un rapport d'exemple) ; axes des valeurs forcés à partir de 0. Pas encore ouvert dans Microsoft Excel ni Google Sheets.
+
+
+## Installer l'application (01/12/2026)
+- La PWA était déjà installable (manifeste et service worker en ligne), mais Chrome n'affiche plus de lui-même la proposition sur téléphone. Carte « Installer l'application » sous la connexion : sur Chrome / Edge / Samsung Internet, elle ouvre la fenêtre d'installation du navigateur (`beforeinstallprompt`, gardé dès le chargement par `src/lib/pwaInstall.ts`) ; sur iPhone (Safari, pas d'installation automatique) et ailleurs, un mode d'emploi en 3 étapes. Cachée une fois l'app ouverte depuis l'écran d'accueil.
+- Animation : l'icône BK Food descend se poser sur l'écran d'accueil d'un petit téléphone (SVG, `InstallPhone` + `install.css`), rejouée au survol et au toucher, coche or après installation ; coupée si les animations sont réduites.
+- Manifeste complété : `id`, `scope`, `orientation: portrait`, `display_override`, `categories`.
+- Vérifié sur téléphone simulé (playwright-cli, 390 × 844) : carte, animation, mode d'emploi. La fenêtre d'installation réelle de Chrome reste à essayer sur un vrai téléphone après déploiement.
 
 ## À faire ensuite
 - Production : avant de pousser, vérifier qu'aucun pointage « retard » n'existe (sinon le déploiement du schéma échoue) et que les opérants ont un matricule numérique (les « Test » T001 à T004 ne pourront plus être modifiés).

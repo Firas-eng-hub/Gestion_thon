@@ -72,6 +72,7 @@ Contrôles côté serveur (pas de RLS chez Convex) :
 | `runAssignments` | affectation R / S / P (FOR-024) | `by_run`, `by_day` |
 | `cartonEntries` | un chariot (FOR-012 : quantités, déchets) | `by_run`, `by_day` |
 | `printControls` | contrôle impression et datage (FOR-013) | `by_run`, `by_day` |
+| `dailyStats` | résumé d'une journée purgée (sommes, appel, absences, tâches, checklist), gardé sans limite pour le tableau de bord | `by_date` |
 
 Règles : opérants et comptes **désactivés, jamais supprimés** ; clés renvoyées au front en ASCII ; heures `HH:MM`, dates `YYYY-MM-DD` (heure de Tunis, `lib/dates.ts`).
 
@@ -86,11 +87,13 @@ Règles : opérants et comptes **désactivés, jamais supprimés** ; clés renvo
 | `operators.ts` | `list`, `save`, `importMany` | opérants |
 | `presence.ts` | `calendar`, `setDay` | calendrier / planning de l'opérant |
 | `referentiel.ts` | `listLines`, `saveLine`, `listArticles`, `saveArticle` | lignes et articles |
-| `dashboard.ts` | `overview` | indicateurs de l'admin |
-| `exports.ts` | `data`, `markExported` | Excel manuel (7 feuilles) |
-| `purge.ts` | `upcoming` ; interne `run` | purge 30 jours des journées exportées |
+| `dashboard.ts` | `overview` | indicateurs de l'admin (journées présentes + résumés `dailyStats` ; calcul dans `lib/daySummary.ts`, `lib/overview.ts`) |
+| `exports.ts` | `data`, `markExported` | Excel manuel (7 feuilles, construites par `lib/exportSheets.ts`) |
+| `lib/xlsx/` | — | tous les Excel : feuille tableau de bord (indicateurs + graphiques Excel natifs), fiches stylées, feuille de données des graphiques ; graphiques ajoutés au fichier de write-excel-file par `inject.ts` (fflate) |
+| `backup.ts` | internes `pending`, `markExported`, `run` | export de secours par e-mail des journées de 30 jours jamais exportées |
+| `purge.ts` | `upcoming` ; interne `run` | purge 30 jours des journées exportées (résumé gardé dans `dailyStats`) |
 | `reports/` | `send.sendNow` ; interne `send.scheduled` | rapports e-mail (`data`, `excel`, `charts`, `html`, `mailer`) |
-| `crons.ts` | — | purge 02:00, rapport lundi 06:00, rapport le 1er 06:30 (Tunis) |
+| `crons.ts` | — | export de secours 01:30, purge 02:00, rapport lundi 06:00, rapport le 1er 06:30 (Tunis) |
 
 Bibliothèque partagée `convex/lib/` (seules sources, à importer, jamais recopier) :
 - `metrics.ts` : formules (déchets %, temps, cadence).
@@ -135,14 +138,14 @@ Données : chaque écran lit par `useQuery(api.…)` (temps réel) et écrit par
 
 1. **Journée du chef** : `days.open` → appel (`setAttendance`, `markAllPresent` qui applique planning et jour de congé, puis `finishAppel` ; ensuite chaque correction passe par la fenêtre d'un opérant et une confirmation) → articles (`runs.saveRun` avec affectations, `endRun`) → chariots (`saveEntry`) → datage (`saveControl`) → `submit`.
 2. **Visa de l'admin** : `/admin/journees` → journée → onglet Visa → `validate` ou `sendBack` ; ensuite correction directe si besoin (section 3).
-3. **Export et purge** : `exports.data` (période) → Excel côté navigateur (`write-excel-file`) → `markExported`. La nuit, `purge.run` supprime les journées de plus de 30 jours **déjà exportées**.
+3. **Export et purge** : `exports.data` (période) → Excel côté navigateur (`write-excel-file`) → `markExported`. La nuit, `backup.run` envoie par e-mail aux admins l'Excel des journées de plus de 30 jours jamais exportées et les marque exportées (seulement si l'envoi réussit), puis `purge.run` enregistre le résumé de chaque journée de plus de 30 jours **déjà exportée** dans `dailyStats` et supprime son détail.
 4. **Rapports** : cron → `reports/send.scheduled` → `data.presence` (internalQuery) → HTML (< 100 Ko) + Excel → Resend vers les admins à e-mail confirmé. Rien n'est stocké.
 
 ## 8. Modifier le projet : où aller
 
 | Je veux… | Fichiers |
 |---|---|
-| ajouter un champ à une fiche | `schema.ts` (champ optionnel), mutation dans `days.ts` / `runs.ts`, formulaire dans `production/…`, colonne dans `exports.ts` |
+| ajouter un champ à une fiche | `schema.ts` (champ optionnel), mutation dans `days.ts` / `runs.ts`, formulaire dans `production/…`, colonne dans `lib/exportSheets.ts` |
 | changer une formule | `convex/lib/metrics.ts` (+ `metrics.test.ts`), affichage `MetricsCard.tsx` |
 | ajouter un code de présence | `schema.ts` (`vAttendance`) + `lib/attendance.ts` uniquement |
 | changer un droit | `lib/auth.ts`, `lib/dayAccess.ts`, puis `canEdit` dans `days.get` |
@@ -154,4 +157,4 @@ Après un nouveau module Convex : `npx convex codegen`. Avant de pousser : `npm 
 
 ## 9. Tests
 
-Vitest + `convex-test` (`npm test`) : `lib/metrics.test.ts` (formules), `dashboard.test.ts`, `presence.test.ts` (calendrier, correction d'une journée validée), `runs.test.ts` (un opérant par article en cours, reprise), `adminEdit.test.ts` (correction après validation), `appel.test.ts` (opérants de l'appel), `src/features/admin/operators/parseOperators.test.ts` (import Excel), `reports.test.ts` (taille de l'e-mail).
+Vitest + `convex-test` (`npm test`) : `lib/metrics.test.ts` (formules), `dashboard.test.ts`, `presence.test.ts` (calendrier, correction d'une journée validée), `runs.test.ts` (un opérant par article en cours, reprise), `adminEdit.test.ts` (correction après validation), `appel.test.ts` (opérants de l'appel), `src/features/admin/operators/parseOperators.test.ts` (import Excel), `reports.test.ts` (taille de l'e-mail), `backup.test.ts` (résumé gardé par la purge, export de secours).

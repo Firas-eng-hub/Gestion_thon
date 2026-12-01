@@ -3,6 +3,7 @@ import { action, internalAction, type ActionCtx } from "../_generated/server";
 import { internal } from "../_generated/api";
 import { previousMonth, previousWeek, tunisDate } from "../lib/dates";
 import type { PresenceReport, ReportKind } from "../lib/reportStats";
+import type { Overview } from "../lib/overview";
 import { reportWorkbook } from "./excel";
 import { periodLabel, reportHtml, reportTitle } from "./html";
 import { sendWithResend } from "./mailer";
@@ -24,7 +25,8 @@ async function buildAndSend(ctx: ActionCtx, kind: ReportKind, to: string[]): Pro
   const { from, to: until } = reportPeriod(kind, tunisDate());
   const data: Pick<PresenceReport, "dates" | "operators"> = await ctx.runQuery(internal.reports.data.presence, { from, to: until });
   const report: PresenceReport = { kind, from, to: until, ...data };
-  const content = await reportWorkbook(report);
+  const production: Overview = await ctx.runQuery(internal.reports.data.production, { from, to: until });
+  const content = await reportWorkbook(report, production);
   const id = await sendWithResend({
     to,
     subject: `${reportTitle(report)} · ${periodLabel(report)}`,

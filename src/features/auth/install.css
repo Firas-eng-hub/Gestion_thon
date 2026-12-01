@@ -1,0 +1,59 @@
+/* Carte « Installer l'application » (écran de connexion) : l'icône BK Food descend se poser sur l'écran d'accueil du téléphone. */
+.pwa-phone .pwa-drop {
+  transform: translateY(-44px);
+  opacity: 0;
+}
+.pwa-phone.is-landing .pwa-drop {
+  animation: pwa-land 900ms var(--ease-out) forwards;
+}
+.pwa-phone.is-landed .pwa-drop,
+.pwa-phone.is-installed .pwa-drop {
+  transform: none;
+  opacity: 1;
+}
+.pwa-phone .pwa-arrow {
+  opacity: 0;
+}
+.pwa-phone.is-landing .pwa-arrow {
+  animation: pwa-arrow 900ms var(--ease-out);
+}
+.pwa-phone .pwa-tile {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.pwa-phone.is-landing .pwa-tile {
+  animation: pwa-make-room 900ms var(--ease-out);
+}
+.pwa-phone .pwa-check {
+  stroke-dasharray: 20;
+  stroke-dashoffset: 20;
+}
+.pwa-phone.is-installed .pwa-check {
+  animation: pwa-check 400ms 200ms var(--ease-out) forwards;
+}
+
+@keyframes pwa-land {
+  0% { transform: translateY(-44px); opacity: 0; }
+  35% { opacity: 1; }
+  70% { transform: translateY(3px); }
+  85% { transform: translateY(-1.5px); }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes pwa-arrow {
+  0% { opacity: 0; transform: translateY(-6px); }
+  30% { opacity: 1; }
+  70% { opacity: 0; transform: translateY(8px); }
+  100% { opacity: 0; }
+}
+@keyframes pwa-make-room {
+  60% { transform: scale(1); }
+  72% { transform: scale(0.88); }
+  100% { transform: scale(1); }
+}
+@keyframes pwa-check {
+  to { stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pwa-phone .pwa-drop { transform: none; opacity: 1; }
+}

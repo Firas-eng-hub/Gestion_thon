@@ -6,6 +6,8 @@ import { requireAdmin } from "../lib/auth";
 import type { AttendanceStatus } from "../lib/attendance";
 import { datesBetween } from "../lib/dates";
 import type { ReportOperator } from "../lib/reportStats";
+import { loadSummaries } from "../lib/daySummary";
+import { buildOverview } from "../lib/overview";
 
 /** Présence de tous les opérants sur la période : l'appel des chefs, à défaut le planning de l'admin. */
 export const presence = internalQuery({
@@ -54,6 +56,12 @@ export const presence = internalQuery({
       .sort((a, b) => a.fullName.localeCompare(b.fullName, "fr"));
     return { dates, operators };
   },
+});
+
+/** Indicateurs de production de la période (mêmes chiffres que le tableau de bord), pour l'Excel du rapport. */
+export const production = internalQuery({
+  args: { from: v.string(), to: v.string() },
+  handler: async (ctx, { from, to }) => buildOverview(ctx, await loadSummaries(ctx, from, to)),
 });
 
 /** Les adresses des admins actifs qui ont confirmé leur e-mail (Réglages → E-mail de connexion). */

@@ -13,6 +13,8 @@ import "@fontsource/ibm-plex-mono/latin-400.css";
 import "@fontsource/ibm-plex-mono/latin-500.css";
 import "@fontsource/doto/latin-700.css";
 import "./index.css";
+// Garde l'événement d'installation de Chrome dès le chargement (bouton « Installer » de la connexion).
+import "./lib/pwaInstall";
 
 const convex = new ConvexReactClient(import.meta.env.VITE_CONVEX_URL as string);
 

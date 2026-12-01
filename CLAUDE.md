@@ -32,7 +32,7 @@ PWA mobile-first **en français** qui remplace les fiches papier de l'atelier em
 |---|---|---|
 | Schéma, validateurs | `schema.ts` | — |
 | Rôles, droits | `lib/auth.ts` (`requireAdmin`, `requireChef`, `requireUser`) | `App.tsx` (routes, gardes) |
-| Connexion, comptes | `auth.ts`, `users.ts` | `features/auth/*`, `admin/Accounts.tsx`, `admin/AdminEmail.tsx` |
+| Connexion, comptes | `auth.ts`, `users.ts` | `features/auth/*` (dont `InstallApp` + `InstallPhone` : carte animée « Installer l'application » ; événement d'installation gardé par `lib/pwaInstall.ts`, importé dans `main.tsx`), `admin/Accounts.tsx`, `admin/AdminEmail.tsx` |
 | Journée (appel, articles, chariots, datage, visas) | `days.ts` (`get`, `setAttendance`, `markAllPresent`, `finishAppel`, `saveEntry`, `saveControl`, `submit`, `recall` (le chef reprend sa journée transmise), `validate`, `sendBack`, `list`) ; articles et affectations : `runs.ts` (`saveRun`, `endRun`, `removeRun`, `setAssignment`) ; droits de la journée et trace des corrections après validation `lib/dayAccess.ts` (`markValidatedEdit`) ; opérants de l'appel (tous affichés ; à pointer : ligne + sans ligne) `lib/dayOperators.ts` ; règle « un opérant sur un seul article en cours » `lib/assignments.ts`, `lib/busy.ts` | `features/production/DayPage.tsx` + onglets ci-dessous |
 | Onglets de la journée | — | `DayHome.tsx` (accueil : tuiles Appel / Production, retour), `DayTabs.tsx`, `useDayTabs.ts` (URL `?s=appel` ou `?s=prod&t=…`, sans `s` = accueil) ; Appel : `AppelTab` (`production/appel/` : `AppelEntry` saisie, `AppelList` liste après « Terminer l'appel », `AttendanceSheet` fenêtre de correction avec confirmation) ; Production : `ArticlesTab` (FOR-023/024 + mise en carton FOR-012 dans chaque article ; `production/articles/` : `RunSheet`, `AssignSheet`, `TaskAssigner`, `RunCartons` ; fiche chariot `production/carton/EntrySheet`), `DatageTab` (FOR-013), `RecapTab` (visa), `ValidatedNotice` (journée validée corrigée) |
 | Codes de présence P A C R AUTO RC | `lib/attendance.ts` (seule source : libellés, `isWorking`, `defaultStatus`, `WEEKDAYS`) | `production/AttendancePicker.tsx` |
@@ -40,17 +40,18 @@ PWA mobile-first **en français** qui remplace les fiches papier de l'atelier em
 | Calendrier / planning de l'opérant | `presence.ts` (`calendar`, `setDay`, table `plannedAttendance`) | `admin/operators/PresenceCalendar.tsx` |
 | Lignes, articles | `referentiel.ts` | `admin/Referentiel.tsx` |
 | Formules (déchets %, cadence) | `lib/metrics.ts` (seule source) | `production/MetricsCard.tsx` |
-| Tableau de bord | `dashboard.ts` (`overview`) | `features/dashboard/Dashboard.tsx` |
-| Export Excel manuel | `exports.ts` (`data`, `markExported`) | `features/export/ExportPage.tsx` |
+| Tableau de bord | `dashboard.ts` (`overview`) ; résumé d'une journée `lib/daySummary.ts`, calcul des indicateurs depuis les résumés `lib/overview.ts` | `features/dashboard/Dashboard.tsx` |
+| Export Excel manuel | `exports.ts` (`data`, `markExported`) ; feuilles `lib/exportSheets.ts` | `features/export/ExportPage.tsx` |
+| Classeurs Excel avec graphiques (tous les Excel : export, secours, rapports) | `lib/xlsx/` : `build.ts` (`buildWorkbook`, `exportWorkbook`), `productionBook.ts` et `presenceBook.ts` (feuilles tableau de bord + données), `detailSheets.ts` (fiches stylées), `chartXml.ts` + `inject.ts` (graphiques Excel natifs et barres de données ajoutés au fichier de write-excel-file), `theme.ts`, `dataSheet.ts`, `refs.ts` | `export/ExportPage.tsx` |
 | Rapports e-mail hebdo / mensuel | `reports/` : `data.ts`, `excel.ts`, `charts.ts`, `html.ts`, `mailer.ts` (API Resend), `send.ts` ; stats `lib/reportStats.ts` | `export/ReportsCard.tsx` |
-| Purge 30 jours, crons | `purge.ts`, `crons.ts` | — |
+| Purge 30 jours (garde un résumé dans `dailyStats`), export de secours par e-mail, crons | `purge.ts`, `backup.ts`, `crons.ts` | — |
 | Dates (Tunis UTC+1, périodes) | `lib/dates.ts` | `lib/format.ts` (affichage fr, erreurs) |
 | Logo BK Food | — | `components/brand/` : `AnimatedLogo` (SVG interactif, écran de connexion seulement), `BrandMark` (logo fixe, en-tête) ; `assets/bkfood/mark.svg` |
 | Composants UI | — | `components/ui.tsx` (Button, Field, Input, Select, Sheet, Segmented, Badge, useToast, useConfirm, useRunner), `Stamp.tsx`, `layout/Shell.tsx` |
 | Types du front | — | `production/types.ts` (`DayData` = retour de `days.get`) |
-| Tests | `lib/metrics.test.ts`, `dashboard.test.ts`, `presence.test.ts`, `runs.test.ts`, `adminEdit.test.ts`, `appel.test.ts`, `reports.test.ts` | — |
+| Tests | `lib/metrics.test.ts`, `dashboard.test.ts`, `presence.test.ts`, `runs.test.ts`, `adminEdit.test.ts`, `appel.test.ts`, `reports.test.ts`, `backup.test.ts` | — |
 
-**Tables** : `users`, `lines`, `articles`, `operators` (matricule, site, dayOff, lineId), `productionDays` (statut draft → submitted → validated, `appelDoneAt`, `exportedAt`, `editedAfterValidationAt/By`), `attendance`, `plannedAttendance`, `articleRuns` (`endTime` absent = en cours), `runAssignments` (R/S/P), `cartonEntries`, `printControls`.
+**Tables** : `users`, `lines`, `articles`, `operators` (matricule, site, dayOff, lineId), `productionDays` (statut draft → submitted → validated, `appelDoneAt`, `exportedAt`, `editedAfterValidationAt/By`), `attendance`, `plannedAttendance`, `articleRuns` (`endTime` absent = en cours), `runAssignments` (R/S/P), `cartonEntries`, `printControls`, `dailyStats` (résumé des journées purgées, gardé sans limite).
 
 ## Règles du projet
 - **Interface 100 % en français**, pensée pour le téléphone (voir Contraintes) ; fichiers < 200 lignes (voir Architecture).

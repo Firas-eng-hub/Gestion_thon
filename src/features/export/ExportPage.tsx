@@ -21,21 +21,14 @@ export function ExportPage() {
     await run(async () => {
       const res = await convex.query(api.exports.data, { from, to });
       if (res.dayIds.length === 0) throw new ConvexError("Aucune journée sur cette période.");
-      const { default: writeXlsxFile } = await import("write-excel-file/browser");
-      const sheets = res.sheets.map(({ name, headers: h, rows }) => {
-        const headers = h.length ? h : ["(aucune donnée)"];
-        return {
-          sheet: name.slice(0, 31),
-          stickyRowsCount: 1,
-          columns: headers.map((x) => ({ width: Math.min(40, Math.max(10, x.length + 2)) })),
-          data: [
-            headers.map((x) => ({ value: x, fontWeight: "bold" as const })),
-            ...rows.map((r) => r.map((v) => ({ value: v === "" ? undefined : v }))),
-          ],
-        };
-      });
+      // Chargé à la demande : tableau de bord avec graphiques Excel, fiches détaillées, données des graphiques.
+      const { exportWorkbook } = await import("../../../convex/lib/xlsx/build");
+      const bytes = await exportWorkbook({ ...res, from, to });
       const fileName = `gestion-de-stock_${from}_au_${to}.xlsx`;
-      await writeXlsxFile(sheets).toFile(fileName);
+      const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+      const a = Object.assign(document.createElement("a"), { href: url, download: fileName });
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 10_000);
       await markExported({ dayIds: res.dayIds });
       setLast(`${res.dayIds.length} journée(s) exportée(s) dans ${fileName}`);
     }, "Export terminé");
@@ -51,7 +44,7 @@ export function ExportPage() {
       )}
       <Card className="space-y-4">
         <p className="text-sm text-fg2">
-          Appel, FOR-PRD-012, 013, 023 et 024, et indicateurs. Une fois exportées, les journées sont supprimées automatiquement 30 jours après leur date.
+          Appel, FOR-PRD-012, 013, 023 et 024, et indicateurs. Une fois exportées, les journées sont supprimées automatiquement 30 jours après leur date ; le tableau de bord garde leur résumé. Une journée jamais exportée à 30 jours est envoyée en Excel par e-mail aux admins (export de secours), puis supprimée.
         </p>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Du"><Input type="date" value={from} max={to} onChange={(e) => setFrom(e.target.value)} /></Field>

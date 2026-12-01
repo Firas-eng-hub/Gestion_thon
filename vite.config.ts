@@ -20,7 +20,12 @@ export default defineConfig({
         theme_color: '#f3f1ec',
         background_color: '#f3f1ec',
         display: 'standalone',
+        id: '/',
         start_url: '/',
+        scope: '/',
+        orientation: 'portrait',
+        display_override: ['standalone'],
+        categories: ['business', 'productivity'],
         icons: [
           { src: 'pwa-64x64.png', sizes: '64x64', type: 'image/png' },
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },

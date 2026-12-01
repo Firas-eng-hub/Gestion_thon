@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { AnimatedLogo } from "../../components/brand/AnimatedLogo";
+import { InstallApp } from "./InstallApp";
 
 /** Cadre commun des écrans hors connexion (connexion, nouveau mot de passe). */
 export function AuthCard({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
@@ -16,6 +17,7 @@ export function AuthCard({ children, footer }: { children: ReactNode; footer?: R
         </div>
         <div className="animate-rise space-y-4 rounded-[14px] border border-line bg-card p-6">{children}</div>
         {footer && <div className="mt-4 text-center text-sm text-fg3">{footer}</div>}
+        <InstallApp />
       </div>
     </div>
   );

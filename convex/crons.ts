@@ -3,6 +3,8 @@ import { internal } from "./_generated/api";
 
 const crons = cronJobs();
 
+// Chaque nuit à 01:30 heure de Tunis : export de secours par e-mail des journées de 30 jours jamais exportées.
+crons.daily("export-secours", { hourUTC: 0, minuteUTC: 30 }, internal.backup.run, {});
 // Chaque nuit à 02:00 heure de Tunis (01:00 UTC).
 crons.daily("purge-journees-30-jours", { hourUTC: 1, minuteUTC: 0 }, internal.purge.run, {});
 

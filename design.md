@@ -51,5 +51,8 @@ Un filet `gold` de 1 px × 32 px, sous « Gestion de stock » sur l'écran de co
 - Feuilles modales : `Sheet` (portail). Confirmations et messages : `useConfirm`, `useToast` (jamais `window.confirm` / `alert`).
 - Icônes lucide 16 à 20 px, trait 1.5.
 
+## Installer l'application
+Carte sous la connexion (`InstallApp`) : petit téléphone en SVG où l'icône BK Food descend se poser sur l'écran d'accueil (à l'apparition, au survol, au toucher), coche or une fois installée. Bouton secondaire (l'action principale de l'écran reste « Se connecter »). Cachée quand l'app est ouverte depuis l'écran d'accueil.
+
 ## Mouvement
 Entrées courtes (`rise`, `fade`, `sheet`, 200 à 400 ms, ease-out), désactivées par `prefers-reduced-motion`. Rien qui clignote ou pulse.

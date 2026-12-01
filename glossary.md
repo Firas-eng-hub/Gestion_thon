@@ -67,6 +67,11 @@
 - **DB** : total des déchets boîtes (DS + BE + BQ)
 - **Déchet conservé** : la colonne de la même fiche pour les déchets gardés
 
+## Conservation des données
+- **Purge** : chaque nuit, suppression du détail des journées de plus de 30 jours déjà exportées.
+- **Résumé de journée** : les chiffres d'une journée purgée (cartons, déchets, temps, appel, absences, tâches, checklist), gardés pour le tableau de bord.
+- **Export de secours** : l'Excel envoyé par e-mail aux admins pour une journée de 30 jours jamais exportée, juste avant sa purge.
+
 ## Formules
 - **% déchet CF** = qté CF / (qté CF + total cartons emballés) × 100
 - **% déchet MC** = qté MC / (qté MC + total cartons emballés) × 100

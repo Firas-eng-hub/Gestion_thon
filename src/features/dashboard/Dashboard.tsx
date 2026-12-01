@@ -105,7 +105,7 @@ function Notice({ to, icon, children, tone = "neutral" }: { to: string; icon: Re
 
 export function Dashboard() {
   const today = todayLocal();
-  const [period, setPeriod] = useState<"1" | "7" | "30">("7");
+  const [period, setPeriod] = useState<"1" | "7" | "30" | "90" | "365">("7");
   const [lineId, setLineId] = useState("");
   const lines = useQuery(api.referentiel.listLines);
   const from = addDaysLocal(today, -(Number(period) - 1));
@@ -114,7 +114,7 @@ export function Dashboard() {
 
   const short = (d: string) => fmtDate(d, { day: "2-digit", month: "2-digit" });
   const lineLabel = lineId ? `Ligne ${lines?.find((l) => l._id === lineId)?.name ?? ""}` : "Toutes les lignes";
-  const periodLabel = period === "1" ? "Aujourd'hui" : `${period} derniers jours`;
+  const periodLabel = period === "1" ? "Aujourd'hui" : period === "365" ? "12 derniers mois" : `${period} derniers jours`;
   const maxCartons = Math.max(1, ...(data?.byArticle ?? []).map((a) => a.totalCartons));
 
   return (
@@ -127,9 +127,11 @@ export function Dashboard() {
           value={period}
           onChange={setPeriod}
           options={[
-            { value: "1", label: "Aujourd'hui" },
-            { value: "7", label: "7 jours" },
-            { value: "30", label: "30 jours" },
+            { value: "1", label: "Jour" },
+            { value: "7", label: "7 j" },
+            { value: "30", label: "30 j" },
+            { value: "90", label: "3 mois" },
+            { value: "365", label: "1 an" },
           ]}
         />
         <Select aria-label="Ligne" value={lineId} onChange={(e) => setLineId(e.target.value)}>

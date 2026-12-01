@@ -26,6 +26,36 @@ export const vChecklist = v.object({
   suiviEffectifs: v.boolean(),
 });
 
+/** Sommes d'indicateurs (voir Totals dans lib/metrics.ts). */
+export const vTotals = v.object({
+  entries: v.number(),
+  cartons: v.number(),
+  boites: v.number(),
+  cf: v.number(),
+  mc: v.number(),
+  ds: v.number(),
+  be: v.number(),
+  bq: v.number(),
+  minutes: v.number(),
+});
+const vCount = v.number();
+
+/** Résumé d'une journée (une ligne, une date) : ce qu'il faut au tableau de bord, sans le détail. */
+export const vDaySummary = v.object({
+  date: v.string(),
+  lineId: v.id("lines"),
+  status: vDayStatus,
+  totals: vTotals,
+  byArticle: v.array(v.object({ articleId: v.id("articles"), totals: vTotals })),
+  byHour: v.array(v.object({ hour: v.number(), cartons: v.number() })),
+  attendance: v.object({ present: vCount, absent: vCount, conge: vCount, repos: vCount, autorisation: vCount, recuperation: vCount }),
+  absences: v.array(v.object({ operatorId: v.id("operators"), absences: vCount, autorisations: vCount })),
+  tasks: v.object({ R: vCount, S: vCount, P: vCount }),
+  runsCount: vCount,
+  /** Nombre d'articles dont le point de la checklist est coché, par clé de vChecklist. */
+  checklist: v.record(v.string(), vCount),
+});
+
 export default defineSchema({
   /** Comptes (admin, chef). Les opérants n'ont PAS de compte. */
   users: defineTable({
@@ -162,4 +192,7 @@ export default defineSchema({
   })
     .index("by_run", ["runId"])
     .index("by_day", ["dayId"]),
+
+  /** Résumé conservé sans limite quand la purge supprime une journée (≈ 1 Ko par ligne et par jour). */
+  dailyStats: defineTable(vDaySummary).index("by_date", ["date"]),
 });

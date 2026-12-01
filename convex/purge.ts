@@ -4,12 +4,14 @@ import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { requireAdmin } from "./lib/auth";
 import { addDays, PURGE_WARNING_DAYS, RETENTION_DAYS, tunisDate } from "./lib/dates";
+import { loadDayRows, summarizeDay } from "./lib/daySummary";
 
 const BATCH = 10;
 
 /**
  * Supprime, par lots, les journées de plus de 30 jours DÉJÀ EXPORTÉES, avec tout leur contenu.
- * Une journée jamais exportée est conservée jusqu'à son export.
+ * Une journée jamais exportée est conservée jusqu'à son export (ou l'export de secours, backup.ts).
+ * Avant la suppression, son résumé est gardé dans dailyStats pour l'historique du tableau de bord.
  */
 export const run = internalMutation({
   args: {},
@@ -23,10 +25,9 @@ export const run = internalMutation({
       .take(BATCH);
     for (const d of old) {
       const dayId: Id<"productionDays"> = d._id;
-      for (const table of ["attendance", "articleRuns", "runAssignments", "cartonEntries", "printControls"] as const) {
-        const rows = await ctx.db.query(table).withIndex("by_day", (q) => q.eq("dayId", dayId)).collect();
-        for (const r of rows) await ctx.db.delete(r._id);
-      }
+      const rows = await loadDayRows(ctx, dayId);
+      await ctx.db.insert("dailyStats", summarizeDay(d, rows));
+      for (const r of [...rows.attendance, ...rows.runs, ...rows.assignments, ...rows.entries, ...rows.controls]) await ctx.db.delete(r._id);
       await ctx.db.delete(dayId);
     }
     // Planning des opérants : purgé avec les journées. Il reste tant qu'une journée de la même date attend l'export.

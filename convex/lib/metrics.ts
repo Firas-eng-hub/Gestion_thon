@@ -82,16 +82,42 @@ export function cadence(qte: number, minutes: number): number {
 
 const sum = <T>(xs: T[], f: (x: T) => number) => xs.reduce((acc, x) => acc + f(x), 0);
 
+/**
+ * Sommes brutes d'un ensemble de lignes FOR-PRD-012. Additionnables d'une journée à l'autre :
+ * c'est ce que garde le résumé d'une journée purgée (table dailyStats).
+ */
+export type Totals = { entries: number; cartons: number; boites: number; cf: number; mc: number; ds: number; be: number; bq: number; minutes: number };
+
+export const ZERO_TOTALS: Totals = { entries: 0, cartons: 0, boites: 0, cf: 0, mc: 0, ds: 0, be: 0, bq: 0, minutes: 0 };
+
+export function sumEntries(entries: EntryLike[]): Totals {
+  return {
+    entries: entries.length,
+    cartons: sum(entries, (e) => e.qCartons),
+    boites: sum(entries, (e) => e.nbBoites),
+    cf: sum(entries, (e) => e.dechetCF),
+    mc: sum(entries, (e) => e.dechetMC),
+    ds: sum(entries, (e) => e.dechetDS),
+    be: sum(entries, (e) => e.dechetBE),
+    bq: sum(entries, (e) => e.dechetBQ),
+    minutes: sum(entries, (e) => durationMinutes(e.hDebut, e.hFin)),
+  };
+}
+
+export function addTotals(a: Totals, b: Totals): Totals {
+  const out = { ...a };
+  for (const k of Object.keys(out) as (keyof Totals)[]) out[k] += b[k];
+  return out;
+}
+
 /** Indicateurs pour un ensemble de lignes FOR-PRD-012 (un article, une journée, une période…). */
 export function computeMetrics(entries: EntryLike[]): Metrics {
-  const totalCartons = sum(entries, (e) => e.qCartons);
-  const totalBoites = sum(entries, (e) => e.nbBoites);
-  const qteCF = sum(entries, (e) => e.dechetCF);
-  const qteMC = sum(entries, (e) => e.dechetMC);
-  const qteDS = sum(entries, (e) => e.dechetDS);
-  const qteBE = sum(entries, (e) => e.dechetBE);
-  const qteBQ = sum(entries, (e) => e.dechetBQ);
-  const minutes = sum(entries, (e) => durationMinutes(e.hDebut, e.hFin));
+  return metricsFromTotals(sumEntries(entries));
+}
+
+/** Les mêmes indicateurs à partir des sommes (journées purgées comprises). */
+export function metricsFromTotals(t: Totals): Metrics {
+  const { cartons: totalCartons, boites: totalBoites, cf: qteCF, mc: qteMC, ds: qteDS, be: qteBE, bq: qteBQ, minutes } = t;
 
   const pctCF = pctDechet(qteCF, totalCartons);
   const pctMC = pctDechet(qteMC, totalCartons);
