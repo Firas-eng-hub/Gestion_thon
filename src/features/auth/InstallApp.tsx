@@ -5,7 +5,7 @@ import { useInstallApp, type Platform } from "../../lib/pwaInstall";
 import { InstallPhone, type PhonePhase } from "./InstallPhone";
 
 /**
- * Carte « Installer l'application » de l'écran de connexion.
+ * Ligne « Installer l'application » de l'écran de connexion (téléphones seulement).
  * Chrome / Edge : ouvre la fenêtre d'installation du navigateur. iPhone et autres : mode d'emploi en 3 étapes.
  * Cachée quand l'application est déjà ouverte depuis l'écran d'accueil.
  */
@@ -23,7 +23,8 @@ export function InstallApp() {
     return () => clearTimeout(t);
   }, []);
 
-  if (installed && !done) return null;
+  // Sur ordinateur (surtout l'admin), pas de ligne d'installation.
+  if ((installed && !done) || platform === "desktop") return null;
 
   async function install() {
     replay();
@@ -37,30 +38,24 @@ export function InstallApp() {
   return (
     <>
       <div
-        className="mt-4 flex animate-rise items-center gap-4 rounded-[14px] border border-line bg-card p-4 [animation-delay:250ms]"
+        className="mt-4 flex animate-rise items-center gap-3 rounded-[14px] border border-line bg-card/80 py-2 pl-2 pr-3 [animation-delay:250ms]"
         onPointerEnter={(e) => e.pointerType === "mouse" && replay()}
       >
         <button type="button" onClick={replay} aria-label="Animer l'icône" className="rounded-[10px] outline-none focus-visible:ring-2 focus-visible:ring-gold/60">
-          <InstallPhone phase={phase} onLanded={() => setPhase((p) => (p === "landing" ? "landed" : p))} />
+          <InstallPhone phase={phase} className="h-14 w-10" onLanded={() => setPhase((p) => (p === "landing" ? "landed" : p))} />
         </button>
-        <div className="min-w-0 flex-1 space-y-2.5">
-          <div>
-            <p className="font-serif text-base font-medium text-fg">{done ? "Application installée" : "Installer l'application"}</p>
-            <p className="text-xs leading-5 text-fg3">
-              {done ? "Ouvrez-la depuis l'écran d'accueil de votre téléphone." : "Une icône sur l'écran d'accueil, ouverture en plein écran, sans passer par le navigateur."}
-            </p>
-          </div>
-          {done ? (
-            <p className="flex items-center gap-1.5 text-sm font-medium text-ok">
-              <Check size={16} strokeWidth={1.5} aria-hidden /> C'est fait
-            </p>
-          ) : (
-            <Button variant="secondary" onClick={() => void install()}>
-              <Download size={16} strokeWidth={1.5} aria-hidden />
-              Installer
-            </Button>
-          )}
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-medium text-fg">{done ? "Application installée" : "Installer l'application"}</p>
+          <p className="truncate text-xs text-fg3">{done ? "Ouvrez-la depuis l'écran d'accueil." : "Sur l'écran d'accueil, en plein écran."}</p>
         </div>
+        {done ? (
+          <Check size={18} strokeWidth={1.5} aria-label="C'est fait" className="shrink-0 text-ok" />
+        ) : (
+          <Button variant="secondary" size="sm" onClick={() => void install()} className="shrink-0">
+            <Download size={16} strokeWidth={1.5} aria-hidden />
+            Installer
+          </Button>
+        )}
       </div>
       <Sheet open={help} title="Installer l'application" onClose={() => setHelp(false)}>
         <InstallSteps platform={platform} />

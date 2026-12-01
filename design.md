@@ -54,8 +54,11 @@ Un filet `gold` de 1 px × 32 px, sous « Gestion de stock » sur l'écran de co
 - Feuilles modales : `Sheet` (portail). Confirmations et messages : `useConfirm`, `useToast` (jamais `window.confirm` / `alert`).
 - Icônes lucide 16 à 20 px, trait 1.5.
 
+## Écran de connexion
+Fond `auth-bg` (`features/auth/auth.css`) : couvercles de boîtes de thon au trait, `fg` à 6 %, en quinconce, sans animation ; seuls les écrans hors connexion l'ont. En-tête compact (logo 200 px, « Gestion de stock » + filet or + « Atelier emballage » sur une ligne) pour que le formulaire tienne au-dessus du clavier. Choix du profil « Chef de ligne / Administrateur » (`Segmented`) : chef = matricule au clavier numérique (bouton « abc » pour les lettres), admin = e-mail ou matricule et « Mot de passe oublié ». Profil et matricule du chef retenus sur le téléphone (jamais le mot de passe), « Ce n'est pas vous ? » pour changer. Avertissement « Majuscules activées », message hors connexion, roue dans le bouton pendant la connexion.
+
 ## Installer l'application
-Carte sous la connexion (`InstallApp`) : petit téléphone en SVG où l'icône BK Food descend se poser sur l'écran d'accueil (à l'apparition, au survol, au toucher), coche or une fois installée. Bouton secondaire (l'action principale de l'écran reste « Se connecter »). Cachée quand l'app est ouverte depuis l'écran d'accueil.
+Ligne sous la connexion, téléphones seulement (`InstallApp`) : petit téléphone en SVG où l'icône BK Food descend se poser sur l'écran d'accueil (à l'apparition, au survol, au toucher), coche or une fois installée. Bouton secondaire (l'action principale de l'écran reste « Se connecter »). Cachée quand l'app est ouverte depuis l'écran d'accueil.
 
 ## Mouvement
 Entrées courtes (`rise`, `fade`, `sheet`, 200 à 400 ms, ease-out), désactivées par `prefers-reduced-motion`. Rien qui clignote ou pulse.

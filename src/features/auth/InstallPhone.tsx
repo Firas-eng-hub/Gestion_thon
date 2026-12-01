@@ -7,7 +7,7 @@ import { cx } from "../../components/ui";
  */
 export type PhonePhase = "hidden" | "landing" | "landed" | "installed";
 
-export function InstallPhone({ phase, onLanded }: { phase: PhonePhase; onLanded?: () => void }) {
+export function InstallPhone({ phase, onLanded, className = "h-28 w-[4.75rem]" }: { phase: PhonePhase; onLanded?: () => void; className?: string }) {
   const tiles = [
     [44, 30], [60, 30], [76, 30],
     [44, 46], [76, 46],
@@ -17,7 +17,7 @@ export function InstallPhone({ phase, onLanded }: { phase: PhonePhase; onLanded?
     <svg
       viewBox="20 0 80 120"
       aria-hidden
-      className={cx("pwa-phone h-28 w-[4.75rem] shrink-0", phase !== "hidden" && `is-${phase}`)}
+      className={cx("pwa-phone shrink-0", className, phase !== "hidden" && `is-${phase}`)}
       onAnimationEnd={(e) => (e.target as Element).classList.contains("pwa-drop") && onLanded?.()}
     >
       <rect x="34" y="8" width="52" height="104" rx="10" fill="#fbfaf7" stroke="#00233a" strokeWidth="2.5" />

@@ -1,34 +1,16 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { useConvexConnectionState } from "convex/react";
+import type { ReactNode } from "react";
 import { useAuthActions } from "@convex-dev/auth/react";
 import { LogOut, WifiOff, type LucideIcon } from "lucide-react";
 import type { Doc } from "../../../convex/_generated/dataModel";
 import { BrandMark } from "../../components/brand/BrandLogo";
 import { BottomNav } from "./BottomNav";
+import { useDisconnected } from "../../lib/useConnection";
 
 export type NavItem = { to: string; label: string; icon: LucideIcon; end?: boolean };
 
 /** Bandeau affiché quand la connexion au serveur est perdue. */
 function OfflineBanner() {
-  const conn = useConvexConnectionState();
-  const [online, setOnline] = useState(navigator.onLine);
-  useEffect(() => {
-    const on = () => setOnline(true);
-    const off = () => setOnline(false);
-    window.addEventListener("online", on);
-    window.addEventListener("offline", off);
-    return () => {
-      window.removeEventListener("online", on);
-      window.removeEventListener("offline", off);
-    };
-  }, []);
-  // Laisse quelques secondes au premier démarrage avant d'alerter.
-  const [grace, setGrace] = useState(true);
-  useEffect(() => {
-    const t = setTimeout(() => setGrace(false), 4000);
-    return () => clearTimeout(t);
-  }, []);
-  const disconnected = !online || (!grace && !conn.isWebSocketConnected);
+  const disconnected = useDisconnected();
   if (!disconnected) return null;
   return (
     <div role="alert" className="sticky top-0 z-30 flex items-center justify-center gap-2 border-b border-warn/20 bg-[#fdf6ec] px-4 py-2 text-sm text-warn">

@@ -142,3 +142,10 @@ Ligne « 2 / Emb », articles « Sidi Ach HV » et « La Goulette HV », 4 opér
 
 ## Barre d'onglets flottante (01/12/2026)
 - Barre du bas redessinée (`src/features/layout/BottomNav.tsx`) : l'onglet actif monte dans un rond marine et la barre se creuse dessous ; le rond glisse d'un onglet à l'autre. Mêmes icônes lucide, couleurs « Atelier ». Vérifié sur un téléphone simulé (390 px, 5 onglets admin).
+
+## Écran de connexion revu (01/12/2026)
+- Choix « Chef de ligne / Administrateur » : clavier numérique pour le matricule du chef (bouton « abc » si lettres), « Mot de passe oublié » seulement pour l'admin.
+- Profil et matricule du dernier chef retenus sur le téléphone (`lastLogin.ts`, jamais le mot de passe), « Ce n'est pas vous ? ».
+- En-tête compact (tient sur 360 × 640), fond à motif de couvercles (`auth.css`), ligne d'installation compacte et cachée sur ordinateur.
+- Message hors connexion (`lib/useConnection.ts`, partagé avec le bandeau du `Shell`), roue dans le bouton, avertissement « Majuscules activées ».
+- Vérifié sur téléphone simulé (dev) : profil chef, matricule retenu, mode admin, erreur d'identifiants, hors connexion. Non vu à l'écran : la roue (trop brève), l'avertissement majuscules, la ligne d'installation (navigateur de test vu comme un ordinateur).

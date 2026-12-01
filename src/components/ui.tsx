@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode, type ButtonHTMLAttributes, type InputHTMLAttributes, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode, type ComponentProps, type ButtonHTMLAttributes, type InputHTMLAttributes, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 import { createPortal } from "react-dom";
 import { ChevronDown, Eye, EyeOff, X } from "lucide-react";
 import { errorMessage } from "../lib/format";
@@ -56,7 +56,7 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
 const inputCls =
   "block w-full h-12 rounded-[10px] border border-line-strong bg-card px-3 text-[15px] text-fg placeholder:text-fg3 outline-none transition-colors duration-150 focus:border-accent focus:ring-2 focus:ring-accent/20 disabled:bg-raised disabled:text-fg2";
 
-export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
+export function Input(props: ComponentProps<"input">) {
   return <input {...props} className={cx(inputCls, props.className)} />;
 }
 
