@@ -3,7 +3,8 @@ import { useMutation, useQuery } from "convex/react";
 import { ChevronLeft } from "lucide-react";
 import { useSearchParams } from "react-router";
 import { api } from "../../../convex/_generated/api";
-import { Button, Card, Field, Input, Spinner, useRunner } from "../../components/ui";
+import { Button, Card, Field, Input, useRunner } from "../../components/ui";
+import { DaySkeleton } from "../../components/Skeleton";
 import { fmtDate, todayLocal } from "../../lib/format";
 import { DayPage } from "./DayPage";
 
@@ -15,7 +16,7 @@ export function ChefToday() {
   const isToday = date === todayLocal();
   const [, setParams] = useSearchParams();
 
-  if (day === undefined) return <Spinner />;
+  if (day === undefined) return <DaySkeleton />;
   if (day) {
     return (
       <>

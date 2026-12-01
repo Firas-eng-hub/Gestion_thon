@@ -63,6 +63,7 @@ export function IdentifierField({
       <div className="relative">
         <Input
           ref={ref}
+          aria-label="Matricule"
           id="username"
           name="username"
           type="text"

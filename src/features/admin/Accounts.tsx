@@ -3,7 +3,8 @@ import { useMutation, useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import type { Doc, Id } from "../../../convex/_generated/dataModel";
 import { ChevronRight, Plus } from "lucide-react";
-import { Badge, Button, Field, Input, List, PageTitle, Segmented, Select, Sheet, Spinner, useRunner } from "../../components/ui";
+import { Badge, Button, Field, Input, List, PageTitle, Segmented, Select, Sheet, useRunner } from "../../components/ui";
+import { ListSkeleton } from "../../components/Skeleton";
 
 type Account = Doc<"users"> & { line: Doc<"lines"> | null };
 
@@ -12,7 +13,7 @@ export function Accounts() {
   const lines = useQuery(api.referentiel.listLines);
   const me = useQuery(api.users.me);
   const [editing, setEditing] = useState<Account | "new" | null>(null);
-  if (accounts === undefined || lines === undefined) return <Spinner />;
+  if (accounts === undefined || lines === undefined) return <ListSkeleton rows={4} filters={false} />;
   const sorted = [...accounts].sort((a, b) => a.role.localeCompare(b.role) || a.fullName.localeCompare(b.fullName, "fr"));
 
   return (

@@ -54,6 +54,15 @@ Un filet `gold` de 1 px × 32 px, sous « Gestion de stock » sur l'écran de co
 - Feuilles modales : `Sheet` (portail). Confirmations et messages : `useConfirm`, `useToast` (jamais `window.confirm` / `alert`).
 - Icônes lucide 16 à 20 px, trait 1.5.
 
+## Journée du chef
+- **Frise d'avancement** (`DayProgress`) : Appel → Articles → Datage → Visa, ronds de 30 px (coche `ok`, point `warn`, numéro `fg3`), étape ouverte cerclée de marine. Sur l'accueil de la journée sous le titre ; dans une fiche, collée en haut avec « Accueil » (remplace les sous-onglets).
+- **Stepper** (`components/Stepper.tsx`) : − / + de 48 px autour d'un nombre en IBM Plex Mono, pour les petites quantités (déchets). Les grandes quantités restent au clavier numérique.
+- **Vérifier et signer** (`recap/SignSheet`) : feuille avec chiffres clés, contrôles (icône `ok` / `warn` / `bad`), puis l'action. Signature bloquée = bouton « Aller à l'appel », jamais un bouton grisé sans issue.
+
+## Chargement et retour
+- **Squelettes** (`components/Skeleton.tsx`) : la forme de l'écran en `raised`, fixe (rien ne pulse), à la place du texte « Chargement ».
+- **Vibration** (`lib/haptics.ts`) : 12 ms quand une action est enregistrée, double impulsion pour une signature ou une validation, motif plus long en cas d'erreur. Android seulement (iPhone ne vibre pas depuis le web).
+
 ## Écran de connexion
 Fond `auth-bg` (`features/auth/auth.css`) : couvercles de boîtes de thon au trait, `fg` à 6 %, en quinconce, sans animation ; seuls les écrans hors connexion l'ont. En-tête compact (logo 200 px, « Gestion de stock » + filet or + « Atelier emballage » sur une ligne) pour que le formulaire tienne au-dessus du clavier. Choix du profil « Chef de ligne / Administrateur » (`Segmented`) : chef = matricule au clavier numérique (bouton « abc » pour les lettres), admin = e-mail ou matricule et « Mot de passe oublié ». Profil et matricule du chef retenus sur le téléphone (jamais le mot de passe), « Ce n'est pas vous ? » pour changer. Avertissement « Majuscules activées », message hors connexion, roue dans le bouton pendant la connexion.
 

@@ -149,3 +149,13 @@ Ligne « 2 / Emb », articles « Sidi Ach HV » et « La Goulette HV », 4 opér
 - En-tête compact (tient sur 360 × 640), fond à motif de couvercles (`auth.css`), ligne d'installation compacte et cachée sur ordinateur.
 - Message hors connexion (`lib/useConnection.ts`, partagé avec le bandeau du `Shell`), roue dans le bouton, avertissement « Majuscules activées ».
 - Vérifié sur téléphone simulé (dev) : profil chef, matricule retenu, mode admin, erreur d'identifiants, hors connexion. Non vu à l'écran : la roue (trop brève), l'avertissement majuscules, la ligne d'installation (navigateur de test vu comme un ordinateur).
+
+## Interface : journée, chariots, visa, admin (01/12/2026)
+- Frise d'avancement Appel → Articles → Datage → Visa en haut de la journée (`DayProgress`), collée en haut dans les fiches ; remplace les sous-onglets.
+- Fiche chariot : numéro suivant, début = fin du précédent, curseur sur « Q. cartons », déchets en − / + (`Stepper`), « Enregistrer et chariot suivant » avec confirmation dans la fiche. Test `entryForm.test.ts`.
+- « Vérifier et signer » : chiffres clés et contrôles avant le visa (`recap/SignSheet`) ; appel incomplet = bouton « Aller à l'appel ».
+- Tableau de bord : bloc « À faire » (`TodoCard`) ; `Dashboard.tsx` découpé (`parts.tsx`, `DetailPanels.tsx`).
+- Opérants : filtre par site, nombre de résultats, « Effacer les filtres », recherche sans accents, croix d'effacement.
+- Squelettes de chargement (`components/Skeleton.tsx`) ; vibrations (`lib/haptics.ts`).
+- Barre du bas : l'onglet reste allumé sur les pages filles (détail d'une journée → Journées, export → Réglages).
+- Vérifié sur téléphone simulé (dev, données de test supprimées ensuite) : chef (frise, 2 chariots enchaînés, récapitulatif bloqué puis signature), admin (À faire, tableau de bord, recherche « hedi » + site, validation). Squelettes vus sur une page d'aperçu. Vibrations non vérifiables dans le navigateur de test.

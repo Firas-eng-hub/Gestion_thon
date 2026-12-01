@@ -3,8 +3,9 @@ import { useQuery } from "convex/react";
 import { AlertTriangle, ChevronLeft, ClipboardCheck, Package } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
-import { Spinner } from "../../components/ui";
-import { NextStep, SubTabs } from "./DayTabs";
+import { DaySkeleton } from "../../components/Skeleton";
+import { DayProgress, type StepId } from "./DayProgress";
+import { NextStep } from "./DayTabs";
 import { BackHome, DayHome } from "./DayHome";
 import { useDayTabs } from "./useDayTabs";
 import { fmtDate } from "../../lib/format";
@@ -23,15 +24,31 @@ export function DayPage({ dayId: dayIdProp, isAdmin }: { dayId?: Id<"productionD
   const me = useQuery(api.users.me);
   const { section, prodTab, setSection, setProdTab, go } = useDayTabs();
 
-  if (data === undefined || me === undefined) return <Spinner />;
+  if (data === undefined || me === undefined) return <DaySkeleton />;
   const admin = isAdmin ?? me?.role === "admin";
   const { day, line } = data;
   const missing = data.toPoint;
   const runs = data.runs.length;
   const runsWithout = (key: "entries" | "controls") => data.runs.filter((r) => r[key].length === 0).length;
   const total = (key: "entries" | "controls") => data.runs.reduce((n, r) => n + r[key].length, 0);
-  const progress = (key: "entries" | "controls") => (runs === 0 ? null : runsWithout(key) ? "todo" : "done");
   const signed = day.status !== "draft";
+  const appelState = missing > 0 ? "todo" : data.requiredIds.length > 0 ? "done" : "empty";
+  const runState = (key: "entries" | "controls") => (runs === 0 ? "empty" : runsWithout(key) ? "todo" : "done");
+  const current: StepId | null = section === "home" ? null : section === "appel" ? "appel" : prodTab;
+  const goStep = (id: StepId) => (id === "appel" ? setSection("appel") : go("prod", id));
+  const progress = (className?: string) => (
+    <DayProgress
+      className={className}
+      current={current}
+      onGo={goStep}
+      steps={[
+        { id: "appel", label: "Appel", state: appelState },
+        { id: "articles", label: "Articles", state: runState("entries") },
+        { id: "datage", label: "Datage", state: runState("controls") },
+        { id: "recap", label: "Visa", state: signed ? "done" : "empty" },
+      ]}
+    />
+  );
 
 
   return (
@@ -63,6 +80,8 @@ export function DayPage({ dayId: dayIdProp, isAdmin }: { dayId?: Id<"productionD
 
       <ValidatedNotice data={data} isAdmin={admin} />
 
+
+      {section === "home" && progress()}
       {section === "home" && (
         <DayHome
           onChoose={setSection}
@@ -76,18 +95,7 @@ export function DayPage({ dayId: dayIdProp, isAdmin }: { dayId?: Id<"productionD
       {section !== "home" && (
       <div className="sticky top-0 z-10 -mx-4 mb-5 space-y-1 bg-page/95 px-4 py-2 backdrop-blur-sm">
         <BackHome label={section === "appel" ? "Appel" : "Production"} onClick={() => setSection("home")} />
-        {section === "prod" && (
-          <SubTabs
-            label="Fiches de production"
-            value={prodTab}
-            onChange={setProdTab}
-            tabs={[
-              { id: "articles", label: "Articles", count: runs ? String(runs) : null, state: runs ? null : "todo" },
-              { id: "datage", label: "Datage", count: total("controls") ? String(total("controls")) : null, state: progress("controls") === "todo" ? "todo" : null },
-              { id: "recap", label: "Visa", state: signed ? "done" : null },
-            ]}
-          />
-        )}
+        {progress("")}
       </div>
       )}
 

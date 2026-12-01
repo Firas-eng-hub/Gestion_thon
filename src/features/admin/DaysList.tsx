@@ -3,7 +3,8 @@ import { Link } from "react-router";
 import { useQuery } from "convex/react";
 import { ChevronRight } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
-import { Empty, List, PageTitle, Segmented, Spinner } from "../../components/ui";
+import { Empty, List, PageTitle, Segmented } from "../../components/ui";
+import { ListSkeleton } from "../../components/Skeleton";
 import { addDaysLocal, fmtDate, fmtDateTime, todayLocal } from "../../lib/format";
 import { StatusBadge } from "../production/StatusBadge";
 import { AttendanceSummary } from "../production/AttendancePicker";
@@ -14,7 +15,7 @@ export function DaysList() {
   const today = todayLocal();
   const days = useQuery(api.days.list, { from: addDaysLocal(today, -31), to: today });
   const [filter, setFilter] = useState<F>("submitted");
-  if (days === undefined) return <Spinner />;
+  if (days === undefined) return <ListSkeleton />;
   const shown = filter === "all" ? days : days.filter((d) => d.status === filter);
   const count = (s: F) => days.filter((d) => d.status === s).length;
   const n = (s: F) => <span className="ml-1 font-mono text-xs font-normal text-fg3">{count(s)}</span>;

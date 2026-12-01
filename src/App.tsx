@@ -21,16 +21,16 @@ import { ExportPage } from "./features/export/ExportPage";
 const Dashboard = lazy(() => import("./features/dashboard/Dashboard").then((m) => ({ default: m.Dashboard })));
 
 const CHEF_NAV: NavItem[] = [
-  { to: "/chef", label: "Aujourd'hui", icon: ClipboardList, end: true },
+  { to: "/chef", label: "Aujourd'hui", icon: ClipboardList, end: true, also: ["/chef/journee/:dayId"] },
   { to: "/chef/historique", label: "Historique", icon: History },
 ];
 
 const ADMIN_NAV: NavItem[] = [
   { to: "/admin", label: "Tableau", icon: LayoutDashboard, end: true },
-  { to: "/admin/journees", label: "Journées", icon: CalendarDays },
+  { to: "/admin/journees", label: "Journées", icon: CalendarDays, also: ["/admin/journee/:dayId"] },
   { to: "/admin/operants", label: "Opérants", icon: Users },
   { to: "/admin/comptes", label: "Comptes", icon: KeyRound },
-  { to: "/admin/plus", label: "Réglages", icon: SlidersHorizontal },
+  { to: "/admin/plus", label: "Réglages", icon: SlidersHorizontal, also: ["/admin/export", "/confirmer-email"] },
 ];
 
 function Routed() {

@@ -2,7 +2,8 @@ import { Link } from "react-router";
 import { useQuery } from "convex/react";
 import { ChevronRight } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
-import { Empty, List, PageTitle, Spinner } from "../../components/ui";
+import { Empty, List, PageTitle } from "../../components/ui";
+import { ListSkeleton } from "../../components/Skeleton";
 import { addDaysLocal, fmtDate, todayLocal } from "../../lib/format";
 import { StatusBadge } from "./StatusBadge";
 import { AttendanceSummary } from "./AttendancePicker";
@@ -10,7 +11,7 @@ import { AttendanceSummary } from "./AttendancePicker";
 export function ChefHistory() {
   const today = todayLocal();
   const days = useQuery(api.days.list, { from: addDaysLocal(today, -31), to: today });
-  if (days === undefined) return <Spinner />;
+  if (days === undefined) return <ListSkeleton filters={false} />;
   return (
     <div>
       <PageTitle meta="Les 30 derniers jours de votre ligne">Historique</PageTitle>

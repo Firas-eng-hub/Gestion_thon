@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { createPortal } from "react-dom";
 import { ChevronDown, Eye, EyeOff, X } from "lucide-react";
 import { errorMessage } from "../lib/format";
+import { haptic } from "../lib/haptics";
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
@@ -88,7 +89,7 @@ export function NumberInput({
   value,
   onChange,
   ...props
-}: Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange" | "type"> & { value: number | undefined; onChange: (n: number | undefined) => void }) {
+}: Omit<ComponentProps<"input">, "value" | "onChange" | "type"> & { value: number | undefined; onChange: (n: number | undefined) => void }) {
   return (
     <input
       {...props}
@@ -292,11 +293,15 @@ export function useRunner() {
       setBusy(true);
       try {
         const r = await fn();
-        if (okText) toast(okText);
+        if (okText) {
+          toast(okText);
+          haptic("tap");
+        }
         return r;
       } catch (e) {
         console.error(e);
         toast(errorMessage(e), "error");
+        haptic("error");
         return undefined;
       } finally {
         setBusy(false);

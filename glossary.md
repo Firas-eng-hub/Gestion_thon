@@ -44,7 +44,10 @@
 ## Termes de production
 - **Article** : le produit conditionné (ex. Sidi Ach HV, La Goulette HV).
 - **Lot** : le numéro de lot de production.
-- **Chariot** : le chariot de boîtes amené à la mise en carton (n° chariot).
+- **Chariot** : le chariot de boîtes amené à la mise en carton (n° chariot). Un nouveau chariot reprend le numéro suivant, l'heure de fin, la date, le lot et la palette du précédent ; « Enregistrer et chariot suivant » enchaîne la saisie.
+- **Frise d'avancement** : en haut de la journée, les étapes Appel → Articles → Datage → Visa (coche = fait, point orange = à compléter) ; chaque étape ouvre sa fiche.
+- **Vérifier et signer** : récapitulatif présenté au chef avant le visa (chiffres clés, contrôles). Un appel incomplet bloque la signature ; les autres points (article sans heure de fin, sans chariot, sans datage, checklist incomplète) la laissent passer.
+- **À faire** : bloc en tête du tableau de bord de l'admin (journées à valider, à exporter, renvoyées, lignes pas encore ouvertes, purge proche).
 - **Qté visuel** : la quantité de boîtes du chariot contrôlée visuellement.
 - **Palette** : le numéro de la palette de cartons.
 - **Agrément sanitaire** : le numéro d'agrément imprimé sur l'emballage.

@@ -6,7 +6,8 @@ import { BrandMark } from "../../components/brand/BrandLogo";
 import { BottomNav } from "./BottomNav";
 import { useDisconnected } from "../../lib/useConnection";
 
-export type NavItem = { to: string; label: string; icon: LucideIcon; end?: boolean };
+/** also : autres chemins qui allument cet onglet (ex. le détail d'une journée pour « Journées »). */
+export type NavItem = { to: string; label: string; icon: LucideIcon; end?: boolean; also?: string[] };
 
 /** Bandeau affiché quand la connexion au serveur est perdue. */
 function OfflineBanner() {

@@ -5,7 +5,8 @@ import { ChevronRight, Download, Plus } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
 import type { Doc } from "../../../convex/_generated/dataModel";
 import { AdminEmail } from "./AdminEmail";
-import { Badge, Button, Field, Input, List, PageTitle, Sheet, Spinner, useRunner } from "../../components/ui";
+import { Badge, Button, Field, Input, List, PageTitle, Sheet, useRunner } from "../../components/ui";
+import { ListSkeleton } from "../../components/Skeleton";
 
 function Section({ title, onAdd, addLabel, children }: { title: string; onAdd: () => void; addLabel: string; children: React.ReactNode }) {
   return (
@@ -29,7 +30,7 @@ export function Referentiel() {
   const articles = useQuery(api.referentiel.listArticles);
   const [line, setLine] = useState<Doc<"lines"> | "new" | null>(null);
   const [article, setArticle] = useState<Doc<"articles"> | "new" | null>(null);
-  if (lines === undefined || articles === undefined) return <Spinner />;
+  if (lines === undefined || articles === undefined) return <ListSkeleton rows={4} filters={false} />;
 
   return (
     <div className="space-y-8">

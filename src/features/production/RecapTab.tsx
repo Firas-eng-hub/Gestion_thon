@@ -1,30 +1,30 @@
 import { useState } from "react";
 import { useMutation } from "convex/react";
-import { AlertTriangle, PenLine, Stamp as StampIcon, Undo2 } from "lucide-react";
+import { PenLine, Stamp as StampIcon, Undo2 } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
 import { Button, Card, Dot, Sheet, SectionTitle, Textarea, useConfirm, useRunner } from "../../components/ui";
 import { Stamp } from "../../components/Stamp";
 import { fmtDateTime } from "../../lib/format";
+import { haptic } from "../../lib/haptics";
 import { MetricsCard } from "./MetricsCard";
+import { SignSheet } from "./recap/SignSheet";
 import type { DayData } from "./types";
 import { ATTENDANCE_INFO } from "../../../convex/lib/attendance";
 
 export function RecapTab({ data, isAdmin }: { data: DayData; isAdmin: boolean }) {
   const { day } = data;
-  const submit = useMutation(api.days.submit);
   const validate = useMutation(api.days.validate);
   const sendBack = useMutation(api.days.sendBack);
   const setObservations = useMutation(api.days.setObservations);
   const { run, busy } = useRunner();
   const confirm = useConfirm();
   const [backOpen, setBackOpen] = useState(false);
+  const [signOpen, setSignOpen] = useState(false);
   const [comment, setComment] = useState("");
 
   const opName = new Map(data.operators.map((o) => [o._id, o]));
-  const absents = data.attendance.filter((a) => a.status === "absent");
   const notPresent = data.attendance.filter((a) => a.status !== "present");
   const missing = data.toPoint;
-  const incompleteChecklists = data.runs.filter((r) => Object.values(r.checklist).some((v) => !v));
 
   const signatureSlot = (label: string, signed: boolean, name: string | null, at?: number) => (
     <div className="flex min-h-20 flex-col gap-2 px-4 py-3">
@@ -89,37 +89,17 @@ export function RecapTab({ data, isAdmin }: { data: DayData; isAdmin: boolean })
       </section>
 
       {!isAdmin && day.status === "draft" && (
-        <Card className="space-y-4">
-          {(missing > 0 || incompleteChecklists.length > 0) && (
-            <div className="space-y-1.5">
-              {missing > 0 && (
-                <p className="flex items-center gap-2 text-sm text-warn">
-                  <AlertTriangle size={16} strokeWidth={1.5} aria-hidden /> Appel incomplet, {missing} opérant(s) à pointer
-                </p>
-              )}
-              {incompleteChecklists.length > 0 && (
-                <p className="flex items-center gap-2 text-sm text-warn">
-                  <AlertTriangle size={16} strokeWidth={1.5} aria-hidden /> Checklist incomplète : {incompleteChecklists.map((r) => r.articleName).join(", ")}
-                </p>
-              )}
-            </div>
-          )}
+        <Card className="space-y-3">
           <p className="text-sm text-fg2">
-            En signant, vous confirmez l'appel ({absents.length} absent(s)) et les fiches de la journée. Elles ne seront plus modifiables.
+            {missing > 0 ? `Encore ${missing} opérant(s) à pointer avant de signer.` : "Relisez le récapitulatif de la journée, puis signez pour la transmettre à l'administrateur."}
           </p>
-          <Button
-            block
-            disabled={busy || missing > 0}
-            onClick={async () => {
-              if (await confirm("Signer et transmettre la journée à l'administrateur ? Elle ne sera plus modifiable.", { okLabel: "Signer" }))
-                void run(() => submit({ dayId: day._id }), "Journée signée et transmise");
-            }}
-          >
+          <Button block disabled={busy} onClick={() => setSignOpen(true)}>
             <PenLine size={18} strokeWidth={1.5} aria-hidden />
-            Signer et transmettre
+            Vérifier et signer
           </Button>
         </Card>
       )}
+      <SignSheet data={data} open={signOpen} onClose={() => setSignOpen(false)} />
 
       {isAdmin && day.status === "submitted" && (
         <div className="grid grid-cols-2 gap-3">
@@ -130,7 +110,10 @@ export function RecapTab({ data, isAdmin }: { data: DayData; isAdmin: boolean })
           <Button
             disabled={busy}
             onClick={async () => {
-              if (await confirm("Valider définitivement cette journée ?", { okLabel: "Valider" })) void run(() => validate({ dayId: day._id }), "Journée validée");
+              if (await confirm("Valider définitivement cette journée ?", { okLabel: "Valider" })) void run(async () => {
+                  await validate({ dayId: day._id });
+                  haptic("success");
+                }, "Journée validée");
             }}
           >
             <StampIcon size={18} strokeWidth={1.5} aria-hidden />
